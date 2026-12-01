@@ -785,10 +785,7 @@ async function audiences(browser) {
   console.log('\nBusinesses and audiences 390 x 844 (touch)');
   const phone = await open(browser, { width: 390, height: 844, touch: true });
   await wait(phone.page, 2000);
-  check('phone: the "Start here" routes scroll sideways inside the hero, not the page', await phone.page.evaluate(() => {
-    const list = document.querySelector('.audience__list');
-    return getComputedStyle(list).overflowX === 'auto' && list.scrollWidth > list.clientWidth && document.documentElement.scrollWidth === innerWidth;
-  }));
+  check('phone: all five "Start here" routes are visible below the photograph, none cut off', await phone.page.evaluate(() => [...document.querySelectorAll('.audience__chip')].every((c) => { const b = c.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.height >= 40; }) && document.documentElement.scrollWidth === innerWidth));
   await phone.page.tap('[data-menu-toggle]');
   await wait(phone.page, 1400);
   check('phone: the menu lists Our Businesses with all seven business pages', await phone.page.evaluate(() => {
