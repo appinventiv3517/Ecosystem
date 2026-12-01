@@ -106,7 +106,7 @@ async function desktop(browser) {
   check('the hero words have risen into place', await page.evaluate(() => [...document.querySelectorAll('.hero__word')].every((word) => Math.abs(word.getBoundingClientRect().top - word.parentElement.getBoundingClientRect().top - parseFloat(getComputedStyle(word.parentElement).paddingTop)) < 4)));
   check('the photograph has opened inside its rounded frame', await page.evaluate(() => {
     const bg = document.querySelector('[data-hero-bg]');
-    return bg.complete && bg.naturalWidth > 1000 && /inset\(0(%|px)? 0(%|px)? 0(%|px)? 0(%|px)?\)|^none$/.test(getComputedStyle(document.querySelector('[data-hero-reveal]')).clipPath) && /round/.test(getComputedStyle(document.querySelector('[data-hero-media]')).clipPath);
+    return bg.complete && bg.naturalWidth > 1000 && /^(inset\(0(%|px)?( 0(%|px)?){0,3}\)|none)$/.test(getComputedStyle(document.querySelector('[data-hero-reveal]')).clipPath) && /round/.test(getComputedStyle(document.querySelector('[data-hero-media]')).clipPath);
   }));
   check('over the cream hero the header shows ink type and the red wordmark, with no capsule yet', await page.evaluate(() => !document.querySelector('[data-header]').classList.contains('is-solid') && getComputedStyle(document.querySelector('.nav-item__link')).color === 'rgb(29, 26, 23)' && Number(getComputedStyle(document.querySelector('.brand__mark--red')).opacity) > 0.99));
   const frameBefore = await page.evaluate(() => document.querySelector('[data-hero-media]').getBoundingClientRect().width);
