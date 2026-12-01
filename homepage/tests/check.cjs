@@ -90,32 +90,41 @@ async function desktop(browser) {
   await shot(page, 'desktop-hero');
 
   // Hero
-  check('hero is a full-screen photograph with the proposition on it', await page.evaluate(() => {
-    const hero = document.querySelector('.hero').getBoundingClientRect();
-    const bg = document.querySelector('[data-hero-bg]');
-    return hero.height >= innerHeight - 1 && bg.complete && bg.naturalWidth > 1000 && getComputedStyle(document.querySelector('.hero__title')).color === 'rgb(248, 246, 234)';
+  check('the hero welcomes visitors to Bloom World on cream, with Curated Community Living beside it', await page.evaluate(() => {
+    const title = document.querySelector('.hero__title').textContent.replace(/\s+/g, ' ').trim();
+    return title === 'Welcome to Bloom World' && getComputedStyle(document.querySelector('.hero')).backgroundColor === 'rgb(248, 246, 234)' && document.querySelector('.hero__tagline').textContent.trim() === 'Curated Community Living';
   }));
-  check('headline, lede and both actions are on the first screen', await page.evaluate(() => [...document.querySelectorAll('.hero__title, .hero__lede, .hero__actions .btn')].every((element) => {
+  check('headline, introduction, both actions and the photograph are on the first screen', await page.evaluate(() => [...document.querySelectorAll('.hero__title, .hero__lede, .hero__actions > *, [data-hero-media]')].every((element) => {
     const box = element.getBoundingClientRect();
-    return box.top >= 0 && box.bottom <= innerHeight && Number(getComputedStyle(element.closest('[data-hero-fade]') || element).opacity) > 0.95;
+    return box.top >= 0 && box.bottom <= innerHeight + 1 && Number(getComputedStyle(element.closest('[data-hero-fade]') || element).opacity) > 0.95;
   })));
+  check('"Bloom World" sits on one line and never runs into the introduction', await page.evaluate(() => {
+    const name = document.querySelector('.hero__line--name').getBoundingClientRect();
+    const words = [...document.querySelectorAll('.hero__line--name .hero__word')].map((w) => w.getBoundingClientRect());
+    return Math.abs(words[0].top - words[1].top) < 2 && words[1].right <= document.querySelector('.hero__aside').getBoundingClientRect().left && name.height < 300;
+  }));
   check('the hero words have risen into place', await page.evaluate(() => [...document.querySelectorAll('.hero__word')].every((word) => Math.abs(word.getBoundingClientRect().top - word.parentElement.getBoundingClientRect().top - parseFloat(getComputedStyle(word.parentElement).paddingTop)) < 4)));
-  check('the arch window has opened', await page.evaluate(() => /inset\(0(%|px)? /.test(getComputedStyle(document.querySelector('[data-hero-window]')).clipPath)));
-  check('header is dark glass over the hero', await page.evaluate(() => !document.querySelector('[data-header]').classList.contains('is-solid')));
-  const before = await page.evaluate(() => document.querySelector('[data-hero-window]').getBoundingClientRect().top);
-  await page.evaluate(() => window.scrollTo({ top: innerHeight * 0.5, behavior: 'instant' }));
-  await wait(page, 600);
-  check('scrolling away parts the layers at different speeds', await page.evaluate((b) => {
-    const frame = document.querySelector('[data-hero-window]').getBoundingClientRect().top;
-    const title = document.querySelector('.hero__inner').getBoundingClientRect().top;
-    return b - frame > innerHeight * 0.5 + 20 && Number(getComputedStyle(document.querySelector('.hero__inner')).opacity) < 0.8 && title < innerHeight;
-  }, before));
+  check('the photograph has opened inside its rounded frame', await page.evaluate(() => {
+    const bg = document.querySelector('[data-hero-bg]');
+    return bg.complete && bg.naturalWidth > 1000 && /inset\(0(%|px)? 0(%|px)? 0(%|px)? 0(%|px)?\)|^none$/.test(getComputedStyle(document.querySelector('[data-hero-reveal]')).clipPath) && /round/.test(getComputedStyle(document.querySelector('[data-hero-media]')).clipPath);
+  }));
+  check('over the cream hero the header shows ink type and the red wordmark, with no capsule yet', await page.evaluate(() => !document.querySelector('[data-header]').classList.contains('is-solid') && getComputedStyle(document.querySelector('.nav-item__link')).color === 'rgb(29, 26, 23)' && Number(getComputedStyle(document.querySelector('.brand__mark--red')).opacity) > 0.99));
+  const frameBefore = await page.evaluate(() => document.querySelector('[data-hero-media]').getBoundingClientRect().width);
+  await page.evaluate(() => window.scrollTo({ top: innerHeight * 0.45, behavior: 'instant' }));
+  await wait(page, 1200);
+  await shot(page, 'desktop-hero-scrolled');
+  check('scrolling away opens the photograph out to the edges of the screen and lifts the headline', await page.evaluate(() => {
+    const clip = getComputedStyle(document.querySelector('[data-hero-media]')).clipPath;
+    const side = Number((clip.match(/inset\(([\d.]+)px ([\d.]+)px/) || [0, 0, 99])[2]);
+    return side < 30 && Number(getComputedStyle(document.querySelector('[data-hero-head]')).opacity) < 0.8;
+  }), await page.evaluate(() => getComputedStyle(document.querySelector('[data-hero-media]')).clipPath));
+  check('the capsule floats in as soon as the page moves', await page.evaluate(() => document.querySelector('[data-header]').classList.contains('is-solid')));
 
   // Navigation
   await page.click('.primary-nav a[href="#services"]');
   await wait(page, 2400);
   check('nav link scrolls to its section', await page.evaluate(() => Math.abs(document.querySelector('#services').getBoundingClientRect().top) < 80));
-  check('header turns light past the hero and marks the active section', await page.evaluate(() => document.querySelector('[data-header]').classList.contains('is-solid') && document.querySelector('[data-nav-item="services"]').classList.contains('is-current')));
+  check('past the hero the header marks the active section', await page.evaluate(() => document.querySelector('[data-header]').classList.contains('is-solid') && document.querySelector('[data-nav-item="services"]').classList.contains('is-current')));
   check('the nav is a full-width bar with a reading-progress hairline', await page.evaluate(() => {
     const bar = document.querySelector('.site-header').getBoundingClientRect();
     const p = parseFloat(getComputedStyle(document.querySelector('[data-header-progress]')).getPropertyValue('--p'));
@@ -271,35 +280,38 @@ async function desktop(browser) {
   await toTrack(page, '[data-gallery-track]', 1);
   check('the rail ends on its closing panel', await page.evaluate(() => { const box = document.querySelector('.gallery__end').getBoundingClientRect(); return box.right <= innerWidth + 1 && box.left > innerWidth * 0.4; }));
 
-  // Ecosystem
-  await toTrack(page, '[data-eco-track]', 0.02);
+  // Our businesses
+  await goTo(page, '#ecosystem', 0);
+  await wait(page, 1600);
   await shot(page, 'desktop-ecosystem-1');
-  check('ecosystem holds still and starts on Real Estate', await page.evaluate(() => Math.abs(document.querySelector('[data-eco-stage]').getBoundingClientRect().top) < 2) && (await activeVertical(page)) === 'real-estate');
-  const ecoFit = await stageFits(page, '[data-eco-stage]', '[data-eco-stage] .eco__left *, [data-eco-frame]');
-  check('the seven businesses and the photograph fit one laptop screen', ecoFit.deepest <= ecoFit.limit - 4, ecoFit);
-  check('all seven businesses are listed and numbered', await page.evaluate(() => [...document.querySelectorAll('.eco-row__num')].map((n) => n.textContent).join(' ') === '01 02 03 04 05 06 07'));
-  await toTrack(page, '[data-eco-track]', 0.5);
+  check('all seven businesses are on screen at once, side by side, numbered', await page.evaluate(() => {
+    const panels = [...document.querySelectorAll('[data-eco-row]')];
+    const boxes = panels.map((p) => p.getBoundingClientRect());
+    return panels.length === 7 && [...document.querySelectorAll('.eco-panel__num')].map((n) => n.textContent).join(' ') === '01 02 03 04 05 06 07' && boxes.every((b, i) => b.top >= 0 && b.bottom <= innerHeight && (i === 0 || b.left > boxes[i - 1].right - 1));
+  }));
+  check('nothing in the section is pinned: the page scrolls normally', await page.evaluate(() => [...document.querySelectorAll('#ecosystem, #ecosystem *')].every((el) => getComputedStyle(el).position !== 'sticky')));
+  check('it opens on Real Estate, wide, with its name, words, figure and link', (await activeVertical(page)) === 'real-estate' && await page.evaluate(() => {
+    const open = document.querySelector('#panel-real-estate');
+    const others = [...document.querySelectorAll('[data-eco-row]:not(.is-active)')].map((p) => p.getBoundingClientRect().width);
+    const detail = open.querySelector('.eco-panel__detail');
+    return open.getBoundingClientRect().width > Math.max(...others) * 4 && Number(getComputedStyle(detail).opacity) > 0.95 && detail.querySelector('.eco-row__fact') && detail.querySelector('[data-demo-page]');
+  }));
+  await page.hover('#panel-hospitality');
+  await wait(page, 1800);
   await shot(page, 'desktop-ecosystem-2');
-  check('scrolling moves the selection down the list', (await activeVertical(page)) === 'retail', await activeVertical(page));
-  check('the photograph, details and counter follow the selection', await page.evaluate(() => {
-    const image = document.querySelector('[data-eco-img="retail"]');
-    const detail = document.querySelector('#eco-detail-retail');
-    return image.classList.contains('is-active') && Number(getComputedStyle(image).opacity) > 0.95 && Number(getComputedStyle(detail).opacity) > 0.95 && document.querySelector('[data-eco-num]').textContent === '04';
+  check('pointing at a business opens it and the counter follows', (await activeVertical(page)) === 'hospitality' && await page.evaluate(() => document.querySelector('[data-eco-num]').textContent === '03' && document.querySelector('#panel-hospitality .eco-panel__tab').getAttribute('aria-expanded') === 'true' && Number(getComputedStyle(document.querySelector('#eco-detail-hospitality')).opacity) > 0.95));
+  check('the closed panels show their names, the open one fills with colour', await page.evaluate(() => {
+    const closed = document.querySelector('#panel-retail');
+    return getComputedStyle(closed.querySelector('.eco-panel__name')).writingMode === 'vertical-rl' && getComputedStyle(closed.querySelector('#eco-detail-retail')).visibility === 'hidden' && getComputedStyle(document.querySelector('#panel-hospitality .eco-panel__img')).filter === 'none';
   }));
-  check('a wire joins the selected business to the photograph', await page.evaluate(() => {
-    const d = document.querySelector('[data-eco-wire-path]').getAttribute('d');
-    const head = document.querySelector('#panel-retail .eco-row__head').getBoundingClientRect();
-    const stage = document.querySelector('[data-eco-stage]').getBoundingClientRect();
-    const y = Number(d.split(' ')[1]);
-    return d.startsWith('M') && Math.abs(stage.top + y - (head.top + head.height / 2)) < 3;
-  }));
-  check('the orbit turns to the business and the ground colour changes', await page.evaluate(() => {
-    const dots = [...document.querySelectorAll('.eco__orbit-dot')];
-    return dots[3].classList.contains('is-on') && dots.filter((d) => d.classList.contains('is-on')).length === 1 && getComputedStyle(document.querySelector('[data-eco]')).getPropertyValue('--eco-bg').trim() === '#22150F';
-  }));
-  await page.click('#panel-landscaping .eco-row__head');
-  await wait(page, 2600);
-  check('clicking a business scrolls to it and selects it', (await activeVertical(page)) === 'landscaping' && await page.evaluate(() => Math.abs(document.querySelector('[data-eco-stage]').getBoundingClientRect().top) < 2));
+  await page.mouse.move(700, 120);
+  await page.focus('#panel-hospitality .eco-panel__tab');
+  await page.keyboard.press('ArrowRight');
+  await wait(page, 600);
+  check('arrow keys move between businesses', (await activeVertical(page)) === 'retail' && await page.evaluate(() => document.activeElement === document.querySelector('#panel-retail .eco-panel__tab')));
+  await page.click('#panel-landscaping');
+  await wait(page, 1600);
+  check('clicking a business opens it', (await activeVertical(page)) === 'landscaping');
 
   // Life at Bloom
   await toTrack(page, '[data-life-track]', 0.15);
@@ -456,7 +468,7 @@ async function opening(browser) {
   const { context, page } = await open(browser, { width: 1440, height: 900, ready: false });
   check('there is no loading screen', await page.evaluate(() => !document.querySelector('[data-intro]') && !document.documentElement.classList.contains('is-locked')));
   const textAtOnce = await page.evaluate(() => document.querySelector('.hero__title').textContent.replace(/\s+/g, ' ').trim());
-  check('the headline is in the page from the first paint', textAtOnce === 'Curated Community Living', textAtOnce);
+  check('the headline is in the page from the first paint', textAtOnce === 'Welcome to Bloom World', textAtOnce);
   await wait(page, 1600);
   check('the headline has risen within a second and a half', await page.evaluate(() => [...document.querySelectorAll('.hero__word')].every((word) => {
     const offset = word.getBoundingClientRect().top - word.parentElement.getBoundingClientRect().top - parseFloat(getComputedStyle(word.parentElement).paddingTop);
@@ -476,7 +488,8 @@ async function laptop(browser) {
       const items = [...document.querySelectorAll('.nav-item')].map((i) => i.getBoundingClientRect());
       return items.length === 5 && items[0].left > document.querySelector('.brand').getBoundingClientRect().right + 8 && items.at(-1).right < document.querySelector('.site-header__tools').getBoundingClientRect().left - 8;
     }));
-    check(`${width}: hero headline and actions fit the first screen`, await page.evaluate(() => [...document.querySelectorAll('.hero__title, .hero__actions .btn')].every((el) => el.getBoundingClientRect().bottom <= innerHeight - 40)));
+    check(`${width}: hero headline and actions fit the first screen, with the photograph below`, await page.evaluate(() => [...document.querySelectorAll('.hero__title, .hero__actions > *')].every((el) => el.getBoundingClientRect().bottom <= innerHeight * 0.62) && document.querySelector('[data-hero-media]').getBoundingClientRect().height >= innerHeight * 0.3));
+    check(`${width}: "Bloom World" never runs into the introduction`, await page.evaluate(() => [...document.querySelectorAll('.hero__line--name .hero__word')].at(-1).getBoundingClientRect().right <= document.querySelector('.hero__aside').getBoundingClientRect().left));
     await goTo(page, '#find', 0);
     const findFold = await page.evaluate(() => {
       const section = document.querySelector('#find').getBoundingClientRect();
@@ -494,9 +507,10 @@ async function laptop(browser) {
       check(`${width}: gallery cards fit the screen at ${fraction}`, fit.deepest <= fit.limit - 8, fit);
     }
     await shot(page, `laptop-${width}-gallery`);
-    await toTrack(page, '[data-eco-track]', 0.3);
-    const eco = await stageFits(page, '[data-eco-stage]', '[data-eco-stage] .eco__left *, [data-eco-frame]');
-    check(`${width}: ecosystem fits one screen`, eco.deepest <= eco.limit, eco);
+    await goTo(page, '#ecosystem', 0);
+    await wait(page, 900);
+    const eco = await page.evaluate(() => ({ deepest: Math.round(Math.max(...[...document.querySelectorAll('[data-eco-row], .eco-row__detail [data-demo-page]')].map((el) => el.getBoundingClientRect().bottom))), limit: innerHeight }));
+    check(`${width}: the seven businesses and the open one's link fit one screen`, eco.deepest <= eco.limit, eco);
     await shot(page, `laptop-${width}-ecosystem`);
     check(`${width}: no horizontal overflow`, (await overflow(page)) === 0, await overflow(page));
     check(`${width}: no console errors`, problems.length === 0, problems);
@@ -509,8 +523,8 @@ async function phone(browser) {
   const { context, page, problems } = await open(browser, { width: 390, height: 844, touch: true });
   await wait(page, 2200);
   await shot(page, 'phone-hero');
-  check('phone: headline and both buttons fit on the first screen', await page.evaluate(() => [...document.querySelectorAll('.hero__title, .hero__actions .btn')].every((element) => { const box = element.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight; })));
-  check('phone: the eyebrow sits clear of the arch window', await page.evaluate(() => document.querySelector('.hero__eyebrow').getBoundingClientRect().right <= document.querySelector('[data-hero-window]').getBoundingClientRect().left + 1 || document.querySelector('.hero__eyebrow').getBoundingClientRect().top > document.querySelector('[data-hero-window]').getBoundingClientRect().bottom));
+  check('phone: headline and both actions fit on the first screen', await page.evaluate(() => [...document.querySelectorAll('.hero__title, .hero__actions > *')].every((element) => { const box = element.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight; })));
+  check('phone: "Bloom World" fits the screen on one line', await page.evaluate(() => { const words = [...document.querySelectorAll('.hero__line--name .hero__word')].map((w) => w.getBoundingClientRect()); return Math.abs(words[0].top - words[1].top) < 2 && words[1].right <= innerWidth - 8; }));
   check('desktop navigation is replaced by the menu button', await page.evaluate(() => getComputedStyle(document.querySelector('.primary-nav')).display === 'none' && getComputedStyle(document.querySelector('[data-menu-toggle]')).display !== 'none'));
   await page.tap('[data-menu-toggle]');
   await wait(page, 1500);
@@ -556,7 +570,10 @@ async function phone(browser) {
 
   await goTo(page, '#ecosystem', 0);
   await shot(page, 'phone-ecosystem');
-  check('on a phone every business shows its photograph and words', await page.evaluate(() => [...document.querySelectorAll('[data-eco-row]')].every((row) => row.querySelector('.eco-row__media').getBoundingClientRect().height > 150 && getComputedStyle(row.querySelector('.eco-row__detail')).visibility === 'visible')));
+  check('on a phone the businesses are cards to swipe, each with its photograph and words', await page.evaluate(() => {
+    const list = document.querySelector('[data-eco-panels]');
+    return getComputedStyle(list).overflowX === 'auto' && list.scrollWidth > list.clientWidth * 3 && [...document.querySelectorAll('[data-eco-row]')].every((row) => row.getBoundingClientRect().height > 300 && getComputedStyle(row.querySelector('.eco-row__detail')).visibility === 'visible') && document.documentElement.scrollWidth === innerWidth;
+  }));
 
   await toTrack(page, '[data-life-track]', 0.4);
   await shot(page, 'phone-life');
@@ -623,20 +640,20 @@ async function reducedMotion(browser) {
   console.log('\nReduced motion');
   const { context, page, problems } = await open(browser, { width: 1280, height: 800, reducedMotion: 'reduce' });
   check('animated mode is off', await page.evaluate(() => !document.documentElement.classList.contains('motion')));
-  const hidden = await page.evaluate(() => [...document.querySelectorAll('[data-reveal], [data-split], .hero__word, [data-hero-fade], [data-pcard], [data-pcard-media], .pcard__body > *, .gcard, .eco-row, .lshot, .life__open-copy > *, .figure__value, .path, .closing__title')].filter((element) => {
+  const hidden = await page.evaluate(() => [...document.querySelectorAll('[data-reveal], [data-split], .hero__word, [data-hero-fade], [data-pcard], [data-pcard-media], .pcard__body > *, .gcard, .eco-panel, .lshot, .life__open-copy > *, .figure__value, .path, .closing__title')].filter((element) => {
     const style = getComputedStyle(element);
     return style.visibility === 'hidden' || Number(style.opacity) < 0.99;
   }).map((el) => el.className));
   check('all content is visible without animation', hidden.length === 0, hidden.slice(0, 8));
-  check('no section is pinned or scroll-jacked', await page.evaluate(() => ['#story', '[data-gallery-stage]', '[data-eco-stage]', '[data-life-stage]', '.closing__stage'].every((sel) => getComputedStyle(document.querySelector(sel)).position !== 'sticky')));
+  check('no section is pinned or scroll-jacked', await page.evaluate(() => ['#story', '[data-gallery-stage]', '[data-eco-panels]', '[data-life-stage]', '.closing__stage'].every((sel) => getComputedStyle(document.querySelector(sel)).position !== 'sticky')));
   await goTo(page, '[data-search]', 200);
   await page.click('[data-search-submit]');
   await wait(page, 400);
   check('search still works', (await page.textContent('[data-result-summary]')) === 'Homes to buy across all Bloom communities');
   await goTo(page, '#ecosystem', 0);
-  await page.click('#panel-landscaping .eco-row__head');
+  await page.click('#panel-landscaping');
   await wait(page, 300);
-  check('ecosystem still selects by click', (await activeVertical(page)) === 'landscaping' && await page.evaluate(() => document.querySelector('[data-eco-img="landscaping"]').classList.contains('is-active')));
+  check('businesses still open by click', (await activeVertical(page)) === 'landscaping' && await page.evaluate(() => getComputedStyle(document.querySelector('#eco-detail-landscaping')).visibility === 'visible'));
   await goTo(page, '#communities', 0);
   await page.click('[data-gallery-next]');
   await wait(page, 500);
@@ -747,12 +764,10 @@ async function audiences(browser) {
   await wait(page, 2600);
   check('"Brokers and agencies" goes to the Bloom Partners App', await page.evaluate(() => { const row = document.querySelector('#service-partners-app'); const b = row.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }));
 
-  await toTrack(page, '[data-eco-track]', 0.5);
+  await goTo(page, '#ecosystem', 0);
+  await wait(page, 1400);
   check('Our Businesses is marked while the businesses are on screen', await page.evaluate(() => document.querySelector('[data-nav-item="businesses"]').classList.contains('is-current')));
-  check('the business stage counts its own rows: scroll length and counter follow the number of businesses', await page.evaluate(() => {
-    const rows = document.querySelectorAll('[data-eco-row]').length;
-    return Number(document.querySelector('[data-eco-track]').style.getPropertyValue('--eco-count')) === rows && document.querySelector('.eco__frame-num').textContent.trim().endsWith(String(rows).padStart(2, '0'));
-  }));
+  check('the counter reads the number of businesses, not a fixed seven', await page.evaluate(() => document.querySelector('[data-eco-total]').textContent === String(document.querySelectorAll('[data-eco-row]').length).padStart(2, '0')));
   const ecoLink = await page.evaluate(() => { const link = document.querySelector('[data-eco-row].is-active .eco-row__detail [data-demo-page]'); return link && link.dataset.demoPage; });
   await page.click('[data-eco-row].is-active .eco-row__detail [data-demo-page]');
   await wait(page, 500);
@@ -784,9 +799,10 @@ async function audiences(browser) {
   await phone.context.close();
 }
 
-// Marketing will add, remove and reorder content in the CMS, so the pinned sections must hold up
-// with more and longer content than today. This serves the page with an eighth business (long name,
-// long description) and a longer heading, then checks every pinned stage still fits the screen.
+// Marketing will add, remove and reorder content in the CMS, so the big visual sections must hold
+// up with more and longer content than today. This serves the page with an eighth business (long
+// name, long description) and a longer heading, then checks the business panels and the pinned
+// stages still fit the screen.
 async function content(browser) {
   for (const [width, height] of [[1366, 768], [1536, 730], [1280, 800]]) {
     console.log(`\nMore content ${width} x ${height}`);
@@ -797,13 +813,14 @@ async function content(browser) {
     await page.route(PAGE, async (route) => {
       const res = await route.fetch();
       let html = await res.text();
-      const start = html.indexOf('<li class="eco-row" id="panel-landscaping"');
+      const start = html.indexOf('<li class="eco-panel" id="panel-landscaping"');
       const end = html.indexOf('</li>', start) + 5;
       const extra = html.slice(start, end)
         .replace(/panel-landscaping/g, 'panel-extra').replace(/eco-detail-landscaping/g, 'eco-detail-extra')
         .replace('data-vertical-item="landscaping"', 'data-vertical-item="extra"').replace('data-name="Landscaping"', 'data-name="Extra business"')
-        .replace('data-eco-go="6"', 'data-eco-go="7"').replace('<span class="eco-row__num">07</span>', '<span class="eco-row__num">08</span>')
-        .replace(/<span class="eco-row__name">[^<]*<\/span>/, '<span class="eco-row__name">Sustainability and Community Services</span>')
+        .replace('data-eco-go="6"', 'data-eco-go="7"').replace(/>07</g, '>08<')
+        .replace(/<span class="eco-panel__name">[^<]*<\/span>/, '<span class="eco-panel__name">Sustainability and Community Services</span>')
+        .replace(/<h3 class="eco-panel__title">[^<]*<\/h3>/, '<h3 class="eco-panel__title">Sustainability and Community Services</h3>')
         .replace(/<p class="eco-row__text">[^<]*<\/p>/, '<p class="eco-row__text">A longer description, the length Marketing might reasonably enter: services that look after the parks, streets and shared spaces of every community, every day of the year.</p>');
       html = html.slice(0, end) + extra + html.slice(end);
       html = html.replace('Seven businesses. One connected <em>world.</em>', 'Seven businesses and more. One connected, curated <em>world.</em>');
@@ -822,14 +839,19 @@ async function content(browser) {
       }
       return { deepest: Math.round(deepest), limit: innerHeight };
     }, stage);
-    for (const fraction of [0.05, 0.5, 0.95]) {
-      await toTrack(page, '[data-eco-track]', fraction, 1400);
-      const fit = await textBottom('[data-eco-stage]');
-      check(`${width}: eight businesses and a longer heading still fit one screen at ${fraction}`, fit.deepest <= fit.limit, fit);
-    }
+    await goTo(page, '#ecosystem', 0);
+    await wait(page, 1600);
+    const ecoFit = await page.evaluate(() => ({ deepest: Math.round(Math.max(...[...document.querySelectorAll('[data-eco-row]')].map((p) => p.getBoundingClientRect().bottom))), limit: innerHeight, panels: document.querySelectorAll('[data-eco-row]').length }));
+    check(`${width}: eight businesses and a longer heading still fit one screen`, ecoFit.panels === 8 && ecoFit.deepest <= ecoFit.limit, ecoFit);
+    check(`${width}: a long business name still fits its closed panel`, await page.evaluate(() => { const panel = document.querySelector('#panel-extra'); const name = panel.querySelector('.eco-panel__name').getBoundingClientRect(); const box = panel.getBoundingClientRect(); return name.top >= box.top && name.bottom <= box.bottom; }));
+    await page.click('#panel-extra');
+    await wait(page, 1600);
     await shot(page, `content-${width}-ecosystem`);
-    await toTrack(page, '[data-eco-track]', 0.98, 1400);
-    check(`${width}: scrolling still reaches the last business, and the counter reads 08`, await page.evaluate(() => document.querySelector('[data-eco-row].is-active')?.dataset.name === 'Extra business' && document.querySelector('.eco__frame-num').textContent.trim().endsWith('08')));
+    check(`${width}: the eighth business opens with its longer words inside its panel, and the counter reads 08`, await page.evaluate(() => {
+      const panel = document.querySelector('#panel-extra').getBoundingClientRect();
+      const detail = document.querySelector('#eco-detail-extra').getBoundingClientRect();
+      return detail.top >= panel.top && detail.bottom <= panel.bottom + 1 && detail.right <= panel.right + 1 && document.querySelector('[data-eco-num]').textContent === '08' && document.querySelector('[data-eco-total]').textContent === '08';
+    }));
     for (const [track, stage] of [['[data-gallery-track]', '[data-gallery-stage]'], ['[data-life-track]', '[data-life-stage]']]) {
       await toTrack(page, track, 0.5, 1400);
       const fit = await textBottom(stage);

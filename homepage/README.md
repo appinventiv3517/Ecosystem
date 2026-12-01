@@ -54,10 +54,10 @@ and the footer can drive the ecosystem without the modules importing one another
 
 | Discovery finding | In the design |
 |---|---|
-| Unclear brand positioning | A full-screen photographic hero states Curated Community Living at once; Our philosophy then answers "What does Curated Community Living mean?" in three plain cards, one per word, each backed by a verified figure and linked to the part of the page that shows it |
+| Unclear brand positioning | The hero welcomes visitors to Bloom World on cream, with Curated Community Living beside the headline and one large photograph below; Our philosophy then answers "What does Curated Community Living mean?" in three plain cards, one per word, each backed by a verified figure and linked to the part of the page that shows it |
 | Limited visibility of user journeys | Find a Home and Explore Communities are the hero's two actions and the next two sections; the always-visible header and its mega menu reach every part of the page |
 | Fragmented property discovery | One search console with a Buy / Rent switch, community, type and bedrooms, replacing today's separate sales and leasing journeys |
-| Disconnected ecosystem storytelling | "Seven businesses. One connected world.": a numbered index of all seven, with a wire from the selected business to its photograph and an orbit that turns to it |
+| Disconnected ecosystem storytelling | "Seven businesses. One connected world.": all seven side by side as tall photo panels, so the group is seen at once; the one in focus opens wide with what it does, a verified figure and a link to its page |
 | Limited community discovery | A horizontal gallery of the five communities in mixed proportions, with location, developments and a link into the search for each |
 | Customer service discoverability | A full section of six numbered pathways (three apps, construction updates, phone, enquiry), followed by a closing enquiry screen |
 
@@ -67,7 +67,7 @@ and the footer can drive the ecosystem without the modules importing one another
 |---|---|
 | All business verticals on the main site, one design system, shared navigation, no subdomains | "Our Businesses" is a top-level nav item. Its menu lists all seven business pages at their planned addresses on the main domain (`/businesses/retail` and so on), and each row in the businesses section links to its page. These are explained by a notice, since the prototype is the homepage only |
 | Layouts per page type from flexible, reusable sections that Marketing reorders in Contentful | Recommended model: page types built from one section library, with guardrails. See [`docs/contentful-content-model.md`](../docs/contentful-content-model.md) |
-| Stay within brand guidelines | Every section uses the shared tokens (colours, fonts, spacing). The pinned sections size themselves to their content: the businesses stage counts its own rows and scales to fit, and the `content` test suite proves it with an eighth business and longer copy |
+| Stay within brand guidelines | Every section uses the shared tokens (colours, fonts, spacing). The big visual sections hold up when content changes: the business panels take any number of businesses and count their own, and the `content` test suite proves it with an eighth business and longer copy |
 | Buyers and investors first; clear rental journeys; brokers and corporate contact points | "Start here" routes in the hero: Buy a home, Invest with Bloom, Rent a home, Brokers and agencies, Corporate and media. The same routes appear in an "I'm here to" footer column, About Bloom's menu covers investors, partners and the press, and the enquiry form has Investing and Corporate and media topics |
 | Retail and Healthcare each get their own section | Both sit among the seven businesses with equal weight, each with its own business page link, and are tagged as sample content with full content and portfolio to follow in discovery |
 
@@ -78,11 +78,11 @@ scrolling (sticky CSS stages, no scroll hijacking):
 
 | Section | Motion |
 |---|---|
-| Hero | The photograph settles from a slow push-in, the headline rises out of line masks, an arch window wipes open and its outline draws; scrolling away parts the layers at different speeds; a mouse adds slight depth |
+| Hero | "Welcome to Bloom World" rises out of line masks; the photograph opens upwards inside its rounded frame while it settles from a slow push-in; scrolling away, the frame opens out to the full width of the screen and the headline lifts away. No loader |
 | 01 Our philosophy | Nothing pinned: one screen with a question, a one-line answer and three cards (Curated, Community, Living). The cards rise in one after another as they arrive and each photograph opens inside its arch; on hover the photograph eases closer and the arrow moves. The whole card is a link |
 | 02 Find a Home | A search studio: a full-height photograph wipes in from the left and holds still (sticky) beside four numbered questions; Buy / Rent wipes the photograph and swaps the large word on it; rows slide in, lift onto ivory as they are answered, and the dropdowns open in place |
 | 03 Communities | Sticky horizontal rail moved by the scroll (drag and sideways trackpad swipes scroll the page by the same amount); the crop slides inside each frame; the centred card scales up; custom progress. Phones and tablets swipe natively |
-| 04 Ecosystem | Sticky two columns; scroll walks the selection down seven numbered rows; images wipe in from the direction of travel; a wire draws to the photograph; the orbit turns; the ground tint changes |
+| 04 Our businesses | Nothing pinned. Seven photo panels rise in one after another; pointing at one (or clicking, tapping or using the arrow keys) opens it wide and brings its photograph into full colour while the others narrow to strips with their names set vertically. Phones and tablets swipe a row of cards |
 | 05 Life at Bloom | Six photographs drift past the headline at different depths, then a doorway-shaped frame opens to the whole screen |
 | 06 About Bloom | The largest figure across a full-bleed aerial photograph that opens from an inset card as it scrolls in; the other six in a ledger with their businesses' photographs; every number rolls into place like an odometer; hovering a cell fills it with brick red and brings its photograph into colour |
 | 07 Customer Services | Rows slide in; hover fills a row with cream and a screenshot follows the pointer |

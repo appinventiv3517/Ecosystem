@@ -67,7 +67,7 @@ for example `/businesses/retail`.
 
 | Page type | Purpose | Required fields | Sections allowed |
 |---|---|---|---|
-| **Home** | The front door; routes every audience | Title, search settings | Hero, Intro cards, Property search, Card rail, Business index, Story band, Image band with figure, Figures grid, Service routes, Closing call to action |
+| **Home** | The front door; routes every audience | Title, search settings | Hero, Intro cards, Property search, Card rail, Business panels, Story band, Image band with figure, Figures grid, Service routes, Closing call to action |
 | **Business landing** | One per business, all on the same layout | Business name, brand line, one-line summary, contact point | Hero, Intro cards, Text and image, Figures grid, Card rail, Gallery, Service routes, Contact points, Other businesses, Closing call to action |
 | **Community** | A place and what it offers | Name, emirate, location, developments | Hero, Text and image, Card rail (developments), Amenities and location, Gallery, Figures grid, Property search (preset), Closing call to action |
 | **Development** | A project for sale or lease | Name, community, status, unit types | Hero, Unit types and floor plans, Gallery, Amenities and location, Payment plan, Downloads, Construction updates, Enquiry call to action |
@@ -88,11 +88,11 @@ Bloom supplies it.
 
 | Section | What it does | In prototype | Approved options | Content limits (proposed) | Motion |
 |---|---|---|---|---|---|
-| **Hero** | Full-screen photograph, headline, two actions, optional "Start here" routes | Yes (home) | Photograph or video; routes on or off | Headline 3 short lines; summary 160 characters; 2 actions | Headline rises in; no loader |
+| **Hero** | Headline on cream with a short introduction and two actions, then one large photograph carrying the "Start here" routes | Yes (home: "Welcome to Bloom World") | Photograph or video; routes on or off | Headline 2 short lines; summary 160 characters; 2 actions | Headline rises in; the photograph opens to full width on scroll; no loader |
 | **Intro cards** | A question and 2 to 4 plain cards, each with a photo, a sentence, one figure and a link | Yes (Our philosophy) | 2, 3 or 4 cards | Sentence 140 characters; one verified figure per card | Cards rise in once |
 | **Property search** | Buy or rent search | Yes (Find a Home) | Preset community or type | Uses listings data | Light arrival |
 | **Card rail** | Horizontal strip of cards (communities, developments) | Yes (Communities) | Pinned on desktop or plain strip | 3 to 8 cards; name 40 characters | Pinned scroll on desktop; native swipe on touch |
-| **Business index** | Numbered list with a large photograph, wire and orbit | Yes (Seven businesses) | None | 3 to 10 rows; name 40 characters; description 180 characters | Pinned; sizes itself to fit the screen; counts its own rows |
+| **Business panels** | Tall photo panels side by side; the one in focus opens wide with its name, words, one figure and a link | Yes (Our businesses) | None | 3 to 9 businesses; name 40 characters; description 180 characters | Not pinned; opens on pointer, click, tap or arrow keys; swipe on phones |
 | **Story band** | Drifting photographs and a doorway that opens to a full-screen image | Yes (Life at Bloom) | None | Headline 2 lines; 4 to 6 photographs | Pinned; scrubbed |
 | **Image band with figure** | Full-width photograph with one large figure | Yes (About Bloom) | None | One figure, with its source | Opens from an inset card |
 | **Figures grid** | 3 to 9 figures with labels and small photographs | Yes (figures ledger) | 2 or 3 columns | Every figure needs a source note | Numbers roll in |
@@ -128,20 +128,21 @@ Bloom supplies it.
 - **Arabic:** every section has English and Arabic fields, with the Arabic layout mirrored right to
   left.
 
-## Why the pinned sections are safe to reorder and fill
+## Why the big visual sections are safe to reorder and fill
 
-The cinematic sections (Card rail, Business index and Story band) are the ones most likely to break
-when content changes. The prototype now proves they hold up:
+The cinematic sections are the ones most likely to break when content changes. The prototype shows
+they hold up:
 
-- The **Business index** counts its own rows. Its scroll length and its "01 / 07" counter follow the
-  number of businesses. It scales its heading and rows down just enough to keep everything on one
-  screen, and a business without a photograph keeps the current one on screen instead of failing.
-- The **Card rail** already sizes its cards to the screen height.
+- The **Business panels** are not pinned at all, so they work in any position on any page. They
+  take any number of businesses and count their own. A long name still fits its closed panel, and a
+  longer description still fits the open one.
+- The **Card rail** sizes its cards to the screen height.
 - The **`content` test suite** serves the page with an eighth business, a long name and a longer
-  heading. It checks every pinned stage at three laptop sizes: no text below the screen, the last
-  business reachable, and no errors.
+  heading. At three laptop sizes it checks that the business panels still fit one screen, that the
+  eighth business opens with its words inside its panel and the counter reads 08, and that the
+  pinned stages still fit.
 
-Recommendation: keep pinned, scroll-driven motion for the home page and a few signature moments,
+Recommendation: keep pinned, scroll-driven motion to a few signature moments on the home page,
 with the limits above. Every other section flows normally, so any order works.
 
 ## Questions for Bloom

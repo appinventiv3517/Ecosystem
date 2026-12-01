@@ -17,7 +17,7 @@ export function initHeader() {
   const bar = $('.site-header__bar', header);
   const progress = $('[data-header-progress]', header);
 
-  /** Past the hero the bar turns from a shade over the photograph to cream glass. Only colours change. */
+  /** Once the page scrolls, a capsule of cream glass settles in behind the bar. Nothing else moves. */
   function setSolid(on) {
     header.classList.toggle('is-solid', on);
   }
@@ -29,7 +29,8 @@ export function initHeader() {
     // Reading progress: a transform only, so it never touches layout.
     const range = document.documentElement.scrollHeight - window.innerHeight;
     if (progress) progress.style.setProperty('--p', range > 0 ? Math.min(1, y / range).toFixed(4) : 0);
-    setSolid(!hero || y > hero.offsetHeight - 90);
+    // The hero is cream, so the capsule can float in as soon as the page moves.
+    setSolid(!hero || y > 24);
   });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);

@@ -1,45 +1,21 @@
 /* 01 · Navigation & header: an editorial bar across the full width of the page.
-   Over the hero it is transparent with cream type and a soft shade behind it; past the hero a
-   floating capsule of cream glass settles in behind it. The wordmark, links and buttons never
+   At the very top it sits directly on the cream hero with ink type and the red wordmark; as soon
+   as the page scrolls, a floating capsule of cream glass settles in behind it. The wordmark, links and buttons never
    move, hide or change size. A red rule marks the section being read (never on the hero), and a
    hairline of brick red grows along the top edge of the screen as the page is read
    (js/sections/header.js). */
 
 .site-header {
-  --hd-fg: var(--cream);
-  --hd-fg-inverse: var(--ink);
-  --hd-rule: var(--cream);
-  --hd-num: #F2C9BE;
+  --hd-fg: var(--ink);
+  --hd-fg-inverse: var(--cream);
+  --hd-rule: var(--red);
+  --hd-num: var(--red);
   position: fixed;
   inset: 0 0 auto 0;
   padding-top: env(safe-area-inset-top, 0px);
   z-index: var(--z-header);
   color: var(--hd-fg);
   transition: color 500ms var(--ease-out);
-}
-
-/* Over the hero: a soft shade behind the bar, the full width of the page. */
-.site-header::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 -2.5rem 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(14, 13, 12, 0.5) 0%, rgba(14, 13, 12, 0.18) 60%, rgba(14, 13, 12, 0) 100%);
-  pointer-events: none;
-  transition: opacity 600ms var(--ease-out);
-}
-
-.site-header.is-solid,
-.site-header.is-menu-open {
-  --hd-fg: var(--ink);
-  --hd-fg-inverse: var(--cream);
-  --hd-rule: var(--red);
-  --hd-num: var(--red);
-}
-
-.site-header.is-solid::after,
-.site-header.is-menu-open::after {
-  opacity: 0;
 }
 
 .site-header__bar {
@@ -125,17 +101,8 @@
   mask-position: 100% 0;
 }
 
-.brand__mark--red {
-  opacity: 0;
-}
-
-.site-header.is-solid .brand__mark--red,
-.site-header.is-menu-open .brand__mark--red {
-  opacity: 1;
-}
-
-.site-header.is-solid .brand__mark--cream,
-.site-header.is-menu-open .brand__mark--cream {
+/* The hero is cream, so the red wordmark shows from the start. */
+.brand__mark--cream {
   opacity: 0;
 }
 
@@ -212,8 +179,8 @@
   opacity: 1;
 }
 
-.site-header.is-solid .nav-item.is-lit .nav-item__link,
-.site-header.is-solid .nav-item.is-open .nav-item__link {
+.nav-item.is-lit .nav-item__link,
+.nav-item.is-open .nav-item__link {
   color: var(--red);
 }
 
@@ -332,11 +299,6 @@
   --btn-hover-bg: var(--ink);
 }
 
-.site-header:not(.is-solid):not(.is-menu-open) .site-header__enquire {
-  --btn-hover-bg: var(--cream);
-  --btn-hover-fg: var(--ink);
-  --btn-hover-border: var(--cream);
-}
 
 /* ---------- Menu button (smaller screens) ---------- */
 
