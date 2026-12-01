@@ -415,7 +415,7 @@ async function desktop(browser) {
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   await wait(page, 1800);
   await shot(page, 'desktop-footer');
-  check('the footer ends on the Bloom wordmark at its own size', await page.evaluate(() => { const mark = document.querySelector('[data-footer-mark] img'); return mark.getBoundingClientRect().width <= 762 && mark.naturalWidth === 762; }));
+  check('the footer shows the wordmark only at a size it stays sharp at, and no giant wordmark', await page.evaluate(() => { const logo = document.querySelector('.footer__logo img'); return logo.getBoundingClientRect().width * 2 <= logo.naturalWidth && getComputedStyle(document.querySelector('[data-footer-mark]')).display === 'none'; }));
   await page.click('.lang--footer [data-lang-option="ar"]');
   await wait(page, 400);
   check('language switch explains Arabic is out of scope', (await toastText(page)).includes('Arabic'));
