@@ -839,3 +839,272 @@
     padding-left: 1.5rem;
   }
 }
+
+/* ==========================================================================
+   Redesign: the photograph fills the section, the heading sits on it in cream,
+   and the search is one floating cream bar with every choice side by side.
+   This layer overrides the split layout above; the form and its logic are unchanged.
+   ========================================================================== */
+
+.find {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--near-black);
+}
+
+.find .find__split {
+  display: block;
+  min-height: 100svh;
+}
+
+.find .find__visual {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  height: auto;
+  min-height: 0;
+  clip-path: none;
+}
+
+.find .find__photos img {
+  object-position: 50% 40%;
+}
+
+.find .find__shade {
+  background:
+    linear-gradient(90deg, rgba(14, 13, 12, 0.72) 0%, rgba(14, 13, 12, 0.35) 55%, rgba(14, 13, 12, 0.15) 100%),
+    linear-gradient(0deg, rgba(14, 13, 12, 0.55) 0%, rgba(14, 13, 12, 0) 45%);
+}
+
+.find .find__word {
+  display: none;
+}
+
+.find .find__caption {
+  left: auto;
+  right: var(--gutter);
+  bottom: 1.25rem;
+  color: rgba(248, 246, 234, 0.75);
+}
+
+.find .find__panel {
+  display: grid;
+  align-content: end;
+  gap: clamp(1.25rem, 3.5vh, 2.25rem);
+  min-height: 100svh;
+  max-width: none;
+  margin: 0;
+  padding: calc(var(--header-h) + 2rem) var(--gutter) clamp(2.5rem, 7vh, 4.5rem);
+  background: none;
+}
+
+.find .find__intro {
+  max-width: 44rem;
+  color: var(--cream);
+}
+
+.find .find__intro .sec-label,
+.find .find__title,
+.find .find__title em {
+  color: var(--cream);
+}
+
+.find .find__title em {
+  color: #F2C9BE;
+}
+
+.find .find__lede {
+  color: rgba(248, 246, 234, 0.85);
+}
+
+/* The bar */
+.find .search {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 1.75rem;
+  background: var(--cream);
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.6);
+}
+
+.find .qrows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  border: 0;
+}
+
+.find .qrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.25rem;
+  min-height: 0;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-right: 1px solid var(--line);
+}
+
+.find .qrow:last-child {
+  border-right: 0;
+}
+
+.find .qrow__num {
+  display: none;
+}
+
+.find .qrow__label,
+.find .select__label,
+.find .beds legend {
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+}
+
+.find .select {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125rem;
+}
+
+.find .select__value {
+  font-size: 1.125rem;
+}
+
+.find .mode__option span {
+  font-size: 1rem;
+}
+
+.find .beds__chip span {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  font-size: 0.8125rem;
+}
+
+.find .search__submit {
+  grid-column: 2;
+  grid-row: 1;
+  width: auto;
+  min-height: 0;
+  padding-inline: 1.75rem 0.75rem;
+  border-radius: 1.375rem;
+}
+
+.find .search__quick {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  padding: 0.25rem 0.75rem 0.5rem;
+}
+
+.find .search-result {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1199px) {
+  .find .search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .find .qrows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .find .qrow {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .find .search__submit {
+    grid-column: 1;
+    grid-row: auto;
+    min-height: 3.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .find .qrows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .find .find__panel {
+    min-height: 0;
+    padding-top: calc(var(--header-h) + 8rem);
+  }
+}
+
+/* Redesign, continued: the backdrop is always fully shown, and the fields keep their full values. */
+.find .find__visual {
+  clip-path: none !important;
+}
+
+.find .find__photos {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.find .qrows {
+  grid-template-columns: auto minmax(9rem, 1fr) minmax(8rem, 1fr) auto;
+}
+
+.find .qrow {
+  padding: 0.625rem 1rem;
+}
+
+.find .mode__option span {
+  padding-inline: 1.125rem;
+  min-height: 2.5rem;
+}
+
+.find .beds {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.find .beds__options {
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+}
+
+.find .beds__chip span {
+  min-width: 2rem;
+  height: 2rem;
+  padding-inline: 0.5rem;
+}
+
+.find .search__submit {
+  padding-inline: 1.25rem 0.625rem;
+}
+
+.find .search__submit-label {
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 1199px) {
+  .find .qrows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .find .beds__options {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .find .qrows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.find .find__split {
+  position: relative;
+}
+
+.find .find__split > .find__visual {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
