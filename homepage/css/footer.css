@@ -368,3 +368,161 @@ html.motion .closing__window {
     grid-row: auto;
   }
 }
+
+/* ==========================================================================
+   Redesign: brand red, a top strip with the brand line and language switch, four even
+   columns, the wordmark centred as the signature, and one aligned bottom row.
+   ========================================================================== */
+
+.footer .footer__body {
+  background: var(--red-deep);
+  color: var(--cream);
+}
+
+.footer .footer__grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2.5rem clamp(1.5rem, 3vw, 3rem);
+  padding-top: clamp(3rem, 6vw, 5rem);
+}
+
+/* Top strip: the brand line, large, and the language switch. */
+.footer .footer__brand {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid rgba(248, 246, 234, 0.2);
+}
+
+.footer .footer__logo {
+  display: none;
+}
+
+.footer .footer__tagline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+  font-style: normal;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--cream);
+}
+
+.footer .lang--footer {
+  display: inline-flex;
+  flex: none;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid rgba(248, 246, 234, 0.35);
+  border-radius: var(--radius-pill);
+}
+
+.footer .lang--footer .lang__pill {
+  display: none;
+}
+
+.footer .lang--footer .lang__option {
+  width: auto;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+}
+
+.footer .lang--footer .lang__option.is-active {
+  background: var(--cream);
+  color: var(--red-deep);
+}
+
+/* Columns */
+.footer .footer__heading {
+  margin-bottom: 1.25rem;
+  color: rgba(248, 246, 234, 0.65);
+}
+
+.footer .footer__link,
+.footer .footer__address {
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+
+.footer .footer__address {
+  color: rgba(248, 246, 234, 0.8);
+}
+
+.footer .footer__link small {
+  color: rgba(248, 246, 234, 0.65);
+}
+
+/* Signature: the wordmark, centred, once. */
+.footer .footer__mark {
+  display: flex;
+  justify-content: center;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid rgba(248, 246, 234, 0.2);
+}
+
+.footer .footer__mark-line {
+  display: none;
+}
+
+/* Bottom row */
+.footer .footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  border-top-color: rgba(248, 246, 234, 0.2);
+}
+
+.footer .footer__legal,
+.footer .footer__social {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.footer .footer__social a,
+.footer .footer__social button {
+  border-color: rgba(248, 246, 234, 0.35);
+  color: var(--cream);
+}
+
+.footer .footer__note {
+  flex-basis: 100%;
+  order: 9;
+  color: rgba(248, 246, 234, 0.6);
+}
+
+.footer .footer__top {
+  margin: 0;
+  color: var(--cream);
+}
+
+@media (max-width: 900px) {
+  .footer .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .footer .footer__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer .footer__brand {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.footer .footer__social {
+  gap: 0.5rem;
+}
