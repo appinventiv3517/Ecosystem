@@ -851,6 +851,9 @@ async function content(browser) {
       const panel = document.querySelector('#panel-extra').getBoundingClientRect();
       const detail = document.querySelector('#eco-detail-extra').getBoundingClientRect();
       return detail.top >= panel.top && detail.bottom <= panel.bottom + 1 && detail.right <= panel.right + 1 && document.querySelector('[data-eco-num]').textContent === '08' && document.querySelector('[data-eco-total]').textContent === '08';
+    }), await page.evaluate(() => {
+      const r = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round).join(','); };
+      return { panel: r(document.querySelector('#panel-extra')), detail: r(document.querySelector('#eco-detail-extra')), num: document.querySelector('[data-eco-num]').textContent };
     }));
     for (const [track, stage] of [['[data-gallery-track]', '[data-gallery-stage]'], ['[data-life-track]', '[data-life-stage]']]) {
       await toTrack(page, track, 0.5, 1400);
