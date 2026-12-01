@@ -212,7 +212,7 @@
   justify-items: start;
   /* A fixed width, so the words are already laid out at their final size while the panel opens
      (and never squeeze into a narrow strip while hidden). */
-  width: clamp(19rem, 38vw, 36rem);
+  width: clamp(19rem, 36vw, 34rem);
   max-height: 100%;
   padding: clamp(1rem, min(2.4vw, 3.6vh), 2.25rem);
   opacity: 0;
