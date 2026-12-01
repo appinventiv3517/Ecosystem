@@ -162,8 +162,16 @@
 
 .eco-row__detail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
   justify-items: start;
+}
+
+/* A longer sample-content note wraps rather than widening the row past the screen. */
+.eco-row__flag .tag {
+  white-space: normal;
+  line-height: 1.4;
+  border-radius: 0.875rem;
 }
 
 .eco-row__text {
