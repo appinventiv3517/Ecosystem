@@ -210,7 +210,9 @@
   display: grid;
   gap: clamp(0.4rem, 1.1vh, 0.75rem);
   justify-items: start;
-  width: min(36rem, 100%);
+  /* A fixed width, so the words are already laid out at their final size while the panel opens
+     (and never squeeze into a narrow strip while hidden). */
+  width: clamp(19rem, 38vw, 36rem);
   max-height: 100%;
   padding: clamp(1rem, min(2.4vw, 3.6vh), 2.25rem);
   opacity: 0;
@@ -336,6 +338,7 @@
 
   .eco-panel__detail,
   .eco-panel.is-active .eco-panel__detail {
+    width: 100%;
     opacity: 1;
     visibility: visible;
     transform: none;

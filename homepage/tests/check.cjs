@@ -509,7 +509,7 @@ async function laptop(browser) {
     await shot(page, `laptop-${width}-gallery`);
     await goTo(page, '#ecosystem', 0);
     await wait(page, 900);
-    const eco = await page.evaluate(() => ({ deepest: Math.round(Math.max(...[...document.querySelectorAll('[data-eco-row], .eco-row__detail [data-demo-page]')].map((el) => el.getBoundingClientRect().bottom))), limit: innerHeight }));
+    const eco = await page.evaluate(() => ({ deepest: Math.round(Math.max(...[...document.querySelectorAll('[data-eco-row], .eco-row__detail [data-demo-page]')].filter((el) => getComputedStyle(el).visibility === 'visible').map((el) => el.getBoundingClientRect().bottom))), limit: innerHeight }));
     check(`${width}: the seven businesses and the open one's link fit one screen`, eco.deepest <= eco.limit, eco);
     await shot(page, `laptop-${width}-ecosystem`);
     check(`${width}: no horizontal overflow`, (await overflow(page)) === 0, await overflow(page));
