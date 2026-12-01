@@ -33,8 +33,9 @@
 }
 
 @media (min-width: 900px) {
+  /* One stretch of scrolling per business (60vh each), whatever the number. */
   html.motion .eco__track {
-    height: 460vh;
+    height: calc(var(--eco-count, 7) * 60vh + 40vh);
   }
 
   html.motion .eco__stage {
@@ -57,7 +58,7 @@
 .eco__title {
   max-width: 13em;
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, min(3.6vw, 6.6vh), 4rem);
+  font-size: calc(clamp(2.25rem, min(3.6vw, 6.6vh), 4rem) * var(--eco-fit, 1));
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.025em;
@@ -82,7 +83,7 @@
   align-items: baseline;
   gap: 1rem;
   width: 100%;
-  padding: clamp(0.45rem, 1.15vh, 0.8rem) 0;
+  padding: calc(clamp(0.45rem, 1.15vh, 0.8rem) * var(--eco-fit, 1)) 0;
   border-top: 1px solid var(--line-on-dark);
   text-align: left;
   color: inherit;
@@ -117,7 +118,7 @@
 
 .eco-row__name {
   font-family: var(--font-display);
-  font-size: clamp(1.375rem, min(2.1vw, 3.7vh), 2.125rem);
+  font-size: calc(clamp(1.375rem, min(2.1vw, 3.7vh), 2.125rem) * var(--eco-fit, 1));
   line-height: 1.15;
   letter-spacing: -0.01em;
   color: rgba(248, 246, 234, 0.42);
@@ -431,11 +432,11 @@
   }
 
   .eco__title {
-    font-size: clamp(2rem, min(3.4vw, 5.6vh), 3.5rem);
+    font-size: calc(clamp(2rem, min(3.4vw, 5.6vh), 3.5rem) * var(--eco-fit, 1));
   }
 
   .eco-row__head {
-    padding-block: 0.3rem;
+    padding-block: calc(0.3rem * var(--eco-fit, 1));
   }
 
   .eco__list {

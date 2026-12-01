@@ -221,6 +221,53 @@
   55%, 100% { transform: translateY(100%); }
 }
 
+/* "Start here": one route for each kind of visitor (buyers, investors, tenants, brokers,
+   corporate and media), so nobody has to guess which menu holds their journey. */
+.audience {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.audience__label {
+  flex: none;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  font-weight: 700;
+}
+
+.audience__list {
+  display: flex;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.audience__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(248, 246, 234, 0.32);
+  border-radius: var(--radius-pill);
+  background: rgba(248, 246, 234, 0.08);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--cream);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+
+.audience__chip:hover,
+.audience__chip:focus-visible {
+  border-color: var(--cream);
+  background: var(--cream);
+  color: var(--ink);
+}
+
 /* Starting states for the opening, only when the animated experience runs. */
 html.motion .hero__word {
   transform: translateY(110%);
@@ -245,6 +292,35 @@ html.motion .hero__arc path {
 
 @media (max-width: 1099px) {
   .hero__chip {
+    display: none;
+  }
+}
+
+@media (max-width: 1399px) {
+  .hero__caption {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero__bar {
+    display: block;
+  }
+
+  .audience {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .audience__list {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+
+  .audience__list::-webkit-scrollbar {
     display: none;
   }
 }

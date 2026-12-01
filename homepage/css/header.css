@@ -45,7 +45,9 @@
 .site-header__bar {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* Brand | nav | tools: the five destinations take the room between the wordmark and the tools,
+     so they never run into the language switch. */
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(1rem, 2.5vw, 2.5rem);
   height: 4.75rem;
@@ -160,13 +162,14 @@
 .primary-nav {
   position: relative;
   align-self: stretch;
+  justify-self: center;
   display: flex;
 }
 
 .primary-nav__list {
   display: flex;
   align-items: stretch;
-  gap: clamp(1.25rem, 2.6vw, 2.75rem);
+  gap: clamp(1rem, 1.9vw, 2.5rem);
   counter-reset: nav;
 }
 
@@ -479,7 +482,8 @@
   gap: 0.125rem;
 }
 
-.mega__links a {
+.mega__links :is(a, button) {
+  text-align: left;
   position: relative;
   display: flex;
   align-items: baseline;
@@ -490,7 +494,7 @@
   transition: color var(--dur) ease, transform 480ms var(--ease-out);
 }
 
-.mega__links a::before {
+.mega__links :is(a, button)::before {
   content: "";
   position: absolute;
   left: -1rem;
@@ -503,14 +507,14 @@
   transition: transform 420ms var(--ease-out);
 }
 
-.mega__links a:hover,
-.mega__links a:focus-visible {
+.mega__links :is(a, button):hover,
+.mega__links :is(a, button):focus-visible {
   color: var(--red);
   transform: translateX(1rem);
 }
 
-.mega__links a:hover::before,
-.mega__links a:focus-visible::before {
+.mega__links :is(a, button):hover::before,
+.mega__links :is(a, button):focus-visible::before {
   transform: translateY(-50%) scale(1);
 }
 
@@ -628,7 +632,7 @@ html:not(.motion) .mobile-menu__panel {
   padding-left: 2rem;
 }
 
-.mobile-menu__sub a {
+.mobile-menu__sub :is(a, button) {
   padding: 0.5rem 0.875rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-pill);
@@ -637,7 +641,7 @@ html:not(.motion) .mobile-menu__panel {
   color: var(--muted);
 }
 
-.mobile-menu__sub a:active {
+.mobile-menu__sub :is(a, button):active {
   background: var(--sand);
   color: var(--ink);
 }
@@ -656,7 +660,18 @@ html:not(.motion) .mobile-menu__panel {
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 1099px) {
+/* Narrower laptops: the numbers step aside so all five destinations keep their full names. */
+@media (max-width: 1439px) {
+  .nav-item::before {
+    display: none;
+  }
+
+  .nav-item__link {
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 1199px) {
   .lang__option,
   .lang__pill {
     width: 2.75rem;
@@ -688,7 +703,7 @@ html:not(.motion) .mobile-menu__panel {
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1200px) {
   .mobile-menu {
     display: none;
   }

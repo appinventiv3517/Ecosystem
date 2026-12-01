@@ -28,6 +28,35 @@ export function initEcosystem() {
   let active = 0;
   let trigger = null;
 
+  // The list comes from the CMS, so nothing assumes seven: the scroll length (one stretch per
+  // business) and the "01 / 07" counter follow the number of rows.
+  track.style.setProperty('--eco-count', count);
+  const total = $('.eco__frame-num', section)?.lastChild;
+  if (total && total.nodeType === Node.TEXT_NODE) total.textContent = pad2(count);
+
+  // Longer names, a longer heading or more businesses must still fit one screen: scale the heading
+  // and the rows down just enough (never below 62%) so the list and its open detail stay in view.
+  const left = $('.eco__left', section);
+  const list = $('[data-eco-list]', section);
+  function fitStage() {
+    stage.style.setProperty('--eco-fit', 1);
+    if (!wide.matches || !motionOK) return;
+    let fit = 1;
+    for (let pass = 0; pass < 6; pass += 1) {
+      const box = stage.getBoundingClientRect();
+      const floor = box.top + stage.clientHeight - parseFloat(getComputedStyle(stage).paddingBottom) - 8;
+      const overflow = list.getBoundingClientRect().bottom - floor;
+      if (overflow <= 0) break;
+      const detail = parseFloat(getComputedStyle(list).paddingBottom) || 0;
+      const scalable = list.getBoundingClientRect().bottom - detail - left.getBoundingClientRect().top;
+      fit = Math.max(0.62, fit * (1 - overflow / Math.max(scalable, 1)) - 0.01);
+      stage.style.setProperty('--eco-fit', fit.toFixed(3));
+      if (fit === 0.62) break;
+    }
+  }
+  fitStage();
+  window.addEventListener('resize', fitStage);
+
   // Seven points around the orbit, the first at the top.
   const points = rows.map((row, i) => {
     const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
@@ -67,12 +96,18 @@ export function initEcosystem() {
 
   /* ---------- Selection ---------- */
 
+  const photoFor = (i) => images.find((image) => image.dataset.ecoImg === rows[i]?.dataset.verticalItem);
+  let shown = images.find((image) => image.classList.contains('is-active')) || photoFor(0);
+
   function select(index) {
     index = clamp(index, 0, count - 1);
     if (index === active) return;
     const forward = index > active;
-    const incoming = images[index];
-    const outgoing = images[active];
+    // Photographs are matched to their business by name, not position. A business without a
+    // photograph of its own (as can happen in the CMS) keeps the current one on screen.
+    const outgoing = shown;
+    const incoming = photoFor(index) || outgoing;
+    shown = incoming;
     active = index;
 
     rows.forEach((row, i) => {
@@ -83,8 +118,8 @@ export function initEcosystem() {
     num.textContent = pad2(index + 1);
     section.style.setProperty('--eco-bg', rows[index].dataset.tone);
 
-    if (!motionOK) {
-      images.forEach((image) => image.classList.toggle('is-active', image === incoming));
+    if (!motionOK || !incoming || incoming === outgoing) {
+      if (incoming) images.forEach((image) => image.classList.toggle('is-active', image === incoming));
       drawWire(false);
       return;
     }

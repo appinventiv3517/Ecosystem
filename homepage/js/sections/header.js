@@ -294,7 +294,7 @@ export function initHeader() {
     }
   });
 
-  window.matchMedia('(min-width: 1100px)').addEventListener('change', (event) => {
+  window.matchMedia('(min-width: 1200px)').addEventListener('change', (event) => {
     if (event.matches) closeMenu({ refocus: false });
     else closeMega();
   });

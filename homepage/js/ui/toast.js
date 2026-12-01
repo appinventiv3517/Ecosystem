@@ -22,6 +22,8 @@ export function showToast(message, duration = 4600) {
 }
 
 /** Destinations that belong to the full site get clear feedback instead of a dead link. */
-export function demoDestination(label) {
-  showToast(`“${label}” opens on the full Bloom site. This prototype covers the homepage only.`);
+export function demoDestination(label, page) {
+  // Pages of the main site (one domain, no subdomains) name their planned address.
+  if (page) showToast(`“${label}” has its own page on the main Bloom site, at ${page}. This prototype covers the homepage only.`);
+  else showToast(`“${label}” opens on the full Bloom site. This prototype covers the homepage only.`);
 }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bloom Homepage Cinematic</title>
-  <meta name="description" content="Homepage design prototype for Bloom Holding: find a home, explore communities, reach customer services and get to know Bloom.">
+  <meta name="description" content="Homepage design prototype for Bloom Holding: find a home, explore communities and the seven Bloom businesses, reach customer services and get to know Bloom.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#F8F6EA">
 
@@ -86,14 +86,18 @@
             <button class="nav-item__toggle" type="button" aria-expanded="false" aria-controls="mega-find" aria-label="Find a Home menu"><svg class="icon"><use href="#i-chevron"/></svg></button>
           </li>
           <li class="nav-item" data-nav-item="communities" data-spy="communities">
-            <a class="nav-item__link" href="#communities">Explore Communities</a>
-            <button class="nav-item__toggle" type="button" aria-expanded="false" aria-controls="mega-communities" aria-label="Explore Communities menu"><svg class="icon"><use href="#i-chevron"/></svg></button>
+            <a class="nav-item__link" href="#communities">Communities</a>
+            <button class="nav-item__toggle" type="button" aria-expanded="false" aria-controls="mega-communities" aria-label="Communities menu"><svg class="icon"><use href="#i-chevron"/></svg></button>
+          </li>
+          <li class="nav-item" data-nav-item="businesses" data-spy="ecosystem">
+            <a class="nav-item__link" href="#ecosystem">Our Businesses</a>
+            <button class="nav-item__toggle" type="button" aria-expanded="false" aria-controls="mega-businesses" aria-label="Our Businesses menu"><svg class="icon"><use href="#i-chevron"/></svg></button>
           </li>
           <li class="nav-item" data-nav-item="services" data-spy="services">
             <a class="nav-item__link" href="#services">Customer Services</a>
             <button class="nav-item__toggle" type="button" aria-expanded="false" aria-controls="mega-services" aria-label="Customer Services menu"><svg class="icon"><use href="#i-chevron"/></svg></button>
           </li>
-          <li class="nav-item" data-nav-item="about" data-spy="ecosystem life about">
+          <li class="nav-item" data-nav-item="about" data-spy="life about">
             <a class="nav-item__link" href="#about">About Bloom</a>
             <button class="nav-item__toggle" type="button" aria-expanded="false" aria-controls="mega-about" aria-label="About Bloom menu"><svg class="icon"><use href="#i-chevron"/></svg></button>
           </li>
@@ -172,6 +176,29 @@
             </figure>
           </section>
 
+          <section class="mega__panel" id="mega-businesses" data-mega-panel="businesses" aria-label="Our Businesses" hidden>
+            <div class="mega__lead">
+              <p class="mega__title">Our Businesses</p>
+              <p class="mega__text">Seven businesses on one website. Each has its own page, with the same design and navigation.</p>
+              <a class="link-arrow" href="#ecosystem">See how they connect <svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="mega__col mega__col--wide">
+              <p class="mega__label">Business pages</p>
+              <ul class="mega__links mega__links--split">
+                <li><a href="#ecosystem" data-demo="Real Estate" data-demo-page="/businesses/real-estate">Real Estate <small>Bloom Properties</small></a></li>
+                <li><a href="#ecosystem" data-demo="Education" data-demo-page="/businesses/education">Education <small>Bloom Education</small></a></li>
+                <li><a href="#ecosystem" data-demo="Hospitality" data-demo-page="/businesses/hospitality">Hospitality <small>Bloom Hospitality</small></a></li>
+                <li><a href="#ecosystem" data-demo="Retail" data-demo-page="/businesses/retail">Retail <small>Part of Bloom Holding</small></a></li>
+                <li><a href="#ecosystem" data-demo="Healthcare" data-demo-page="/businesses/healthcare">Healthcare <small>Part of Bloom Holding</small></a></li>
+                <li><a href="#ecosystem" data-demo="Facilities Management" data-demo-page="/businesses/facilities-management">Facilities Management <small>Bloom Facilities Management</small></a></li>
+                <li><a href="#ecosystem" data-demo="Landscaping" data-demo-page="/businesses/landscaping">Landscaping <small>Bloom Landscape</small></a></li>
+              </ul>
+            </div>
+            <figure class="mega__figure arch">
+              <img src="assets/img/ecosystem-education-arch-640.webp" alt="" width="1080" height="1200" loading="lazy">
+            </figure>
+          </section>
+
           <section class="mega__panel" id="mega-services" data-mega-panel="services" aria-label="Customer Services" hidden>
             <div class="mega__lead">
               <p class="mega__title">Customer Services</p>
@@ -202,25 +229,23 @@
           <section class="mega__panel" id="mega-about" data-mega-panel="about" aria-label="About Bloom" hidden>
             <div class="mega__lead">
               <p class="mega__title">About Bloom</p>
-              <p class="mega__text">A diversified master developer with seven businesses behind one idea.</p>
+              <p class="mega__text">A diversified master developer with seven businesses behind one idea. For investors, partners and the press.</p>
               <a class="link-arrow" href="#about">Bloom in numbers <svg class="icon"><use href="#i-arrow"/></svg></a>
             </div>
             <div class="mega__col mega__col--wide">
-              <p class="mega__label">Seven businesses</p>
-              <ul class="mega__links mega__links--split">
-                <li><a href="#ecosystem" data-vertical-jump="real-estate">Real Estate</a></li>
-                <li><a href="#ecosystem" data-vertical-jump="education">Education</a></li>
-                <li><a href="#ecosystem" data-vertical-jump="hospitality">Hospitality</a></li>
-                <li><a href="#ecosystem" data-vertical-jump="retail">Retail</a></li>
-                <li><a href="#ecosystem" data-vertical-jump="healthcare">Healthcare</a></li>
-                <li><a href="#ecosystem" data-vertical-jump="facilities-management">Facilities Management</a></li>
-                <li><a href="#ecosystem" data-vertical-jump="landscaping">Landscaping</a></li>
+              <p class="mega__label">Investors and partners</p>
+              <ul class="mega__links">
+                <li><a href="#about">Bloom in numbers</a></li>
+                <li><button type="button" data-open-enquiry data-interest="invest">Investor enquiries</button></li>
+                <li><a href="#services" data-service-jump="partners-app">Brokers and agencies <small>Bloom Partners App</small></a></li>
+                <li><button type="button" data-open-enquiry data-interest="corporate">Corporate and media enquiries</button></li>
               </ul>
             </div>
             <div class="mega__col">
               <p class="mega__label">The story</p>
               <ul class="mega__links">
                 <li><a href="#ecosystem">One connected ecosystem</a></li>
+                <li><a href="#story">Our philosophy</a></li>
                 <li><a href="#life">Life at Bloom</a></li>
                 <li><a href="#about">Scale and credibility</a></li>
               </ul>
@@ -243,16 +268,20 @@
             <p class="mobile-menu__sub"><a href="#find" data-find data-mode="buy">Buy</a><a href="#find" data-find data-mode="rent">Rent</a></p>
           </li>
           <li class="mobile-menu__item">
-            <a class="mobile-menu__link" href="#communities"><span class="mobile-menu__num">02</span><span class="mobile-menu__word">Explore Communities</span></a>
+            <a class="mobile-menu__link" href="#communities"><span class="mobile-menu__num">02</span><span class="mobile-menu__word">Communities</span></a>
             <p class="mobile-menu__sub"><a href="#communities" data-community-jump="zayed-city">Zayed City</a><a href="#communities" data-community-jump="saadiyat-island">Saadiyat</a><a href="#communities" data-community-jump="al-bateen-marina">Al Bateen</a><a href="#communities" data-community-jump="jumeirah-village-circle">JVC</a><a href="#communities" data-community-jump="eastern-mangrove-corniche">Eastern Mangrove</a></p>
           </li>
           <li class="mobile-menu__item">
-            <a class="mobile-menu__link" href="#services"><span class="mobile-menu__num">03</span><span class="mobile-menu__word">Customer Services</span></a>
+            <a class="mobile-menu__link" href="#ecosystem"><span class="mobile-menu__num">03</span><span class="mobile-menu__word">Our Businesses</span></a>
+            <p class="mobile-menu__sub"><a href="#ecosystem" data-demo="Real Estate" data-demo-page="/businesses/real-estate">Real Estate</a><a href="#ecosystem" data-demo="Education" data-demo-page="/businesses/education">Education</a><a href="#ecosystem" data-demo="Hospitality" data-demo-page="/businesses/hospitality">Hospitality</a><a href="#ecosystem" data-demo="Retail" data-demo-page="/businesses/retail">Retail</a><a href="#ecosystem" data-demo="Healthcare" data-demo-page="/businesses/healthcare">Healthcare</a><a href="#ecosystem" data-demo="Facilities Management" data-demo-page="/businesses/facilities-management">Facilities Management</a><a href="#ecosystem" data-demo="Landscaping" data-demo-page="/businesses/landscaping">Landscaping</a></p>
+          </li>
+          <li class="mobile-menu__item">
+            <a class="mobile-menu__link" href="#services"><span class="mobile-menu__num">04</span><span class="mobile-menu__word">Customer Services</span></a>
             <p class="mobile-menu__sub"><a href="#services" data-service-jump="community-app">Community App</a><a href="#services" data-service-jump="super-app">Super App</a><a href="#services" data-service-jump="partners-app">Partners App</a></p>
           </li>
           <li class="mobile-menu__item">
-            <a class="mobile-menu__link" href="#about"><span class="mobile-menu__num">04</span><span class="mobile-menu__word">About Bloom</span></a>
-            <p class="mobile-menu__sub"><a href="#ecosystem">Ecosystem</a><a href="#life">Life at Bloom</a><a href="#about">In numbers</a></p>
+            <a class="mobile-menu__link" href="#about"><span class="mobile-menu__num">05</span><span class="mobile-menu__word">About Bloom</span></a>
+            <p class="mobile-menu__sub"><a href="#about">In numbers</a><button type="button" data-open-enquiry data-interest="invest">Investors</button><a href="#services" data-service-jump="partners-app">Brokers</a><button type="button" data-open-enquiry data-interest="corporate">Corporate and media</button></p>
           </li>
         </ul>
       </nav>
@@ -312,8 +341,17 @@
         </div>
       </div>
 
-      <div class="hero__bar wrap" aria-hidden="true" data-hero-fade>
-        <span class="hero__scroll"><i></i>Scroll to explore</span>
+      <div class="hero__bar wrap" data-hero-fade>
+        <nav class="audience" aria-label="Start here">
+          <p class="audience__label">Start here</p>
+          <ul class="audience__list">
+            <li><a class="audience__chip" href="#find" data-find data-mode="buy">Buy a home</a></li>
+            <li><button type="button" class="audience__chip" data-open-enquiry data-interest="invest">Invest with Bloom</button></li>
+            <li><a class="audience__chip" href="#find" data-find data-mode="rent">Rent a home</a></li>
+            <li><a class="audience__chip" href="#services" data-service-jump="partners-app">Brokers and agencies</a></li>
+            <li><button type="button" class="audience__chip" data-open-enquiry data-interest="corporate">Corporate and media</button></li>
+          </ul>
+        </nav>
         <span class="hero__caption">Lakeside villas in a Bloom community · architectural render</span>
       </div>
     </section>
@@ -628,7 +666,7 @@
                   <figure class="eco-row__media"><img src="assets/img/ecosystem-real-estate-arch-640.webp" width="1080" height="1200" alt="Villas with terracotta roofs behind flowering bougainvillea" loading="lazy" decoding="async"></figure>
                   <p class="eco-row__text">Homes at the centre of every community: apartments, townhouses and villas across Abu Dhabi and Dubai.</p>
                   <p class="eco-row__fact"><strong>6,500+</strong> residential units delivered</p>
-                  <button type="button" class="link-arrow" data-demo="Bloom Properties">Explore Bloom Properties <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  <button type="button" class="link-arrow" data-demo="Bloom Properties" data-demo-page="/businesses/real-estate">Visit the Real Estate page <svg class="icon"><use href="#i-arrow"/></svg></button>
                 </div>
               </li>
               <li class="eco-row" id="panel-education" data-eco-row data-vertical-item="education" data-name="Education" data-tone="#17120F">
@@ -639,7 +677,7 @@
                   <figure class="eco-row__media"><img src="assets/img/ecosystem-education-arch-640.webp" width="1080" height="1200" alt="Two pupils in school gowns under a colonnade" loading="lazy" decoding="async"></figure>
                   <p class="eco-row__text">Schools anchor Bloom's communities, from Brighton College to Bloom World Academy.</p>
                   <p class="eco-row__fact"><strong>15</strong> schools serving more than 20,000 students</p>
-                  <button type="button" class="link-arrow" data-demo="Bloom Education">Explore Bloom Education <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  <button type="button" class="link-arrow" data-demo="Bloom Education" data-demo-page="/businesses/education">Visit the Education page <svg class="icon"><use href="#i-arrow"/></svg></button>
                 </div>
               </li>
               <li class="eco-row" id="panel-hospitality" data-eco-row data-vertical-item="hospitality" data-name="Hospitality" data-tone="#1E1711">
@@ -650,7 +688,7 @@
                   <figure class="eco-row__media"><img src="assets/img/ecosystem-hospitality-arch-640.webp" width="1080" height="1200" alt="Hotel bedroom with a view over a marina" loading="lazy" decoding="async"></figure>
                   <p class="eco-row__text">Hotels and serviced apartments with Marriott Downtown, The Abu Dhabi EDITION and Bloom Arjaan by Rotana.</p>
                   <p class="eco-row__fact"><strong>851</strong> hotel rooms and serviced apartments</p>
-                  <button type="button" class="link-arrow" data-demo="Bloom Hospitality">Explore Bloom Hospitality <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  <button type="button" class="link-arrow" data-demo="Bloom Hospitality" data-demo-page="/businesses/hospitality">Visit the Hospitality page <svg class="icon"><use href="#i-arrow"/></svg></button>
                 </div>
               </li>
               <li class="eco-row" id="panel-retail" data-eco-row data-vertical-item="retail" data-name="Retail" data-tone="#22150F">
@@ -660,8 +698,8 @@
                 <div class="eco-row__detail" id="eco-detail-retail">
                   <figure class="eco-row__media"><img src="assets/img/ecosystem-retail-arch-640.webp" width="1080" height="1200" alt="Evening plaza with outdoor dining below apartment buildings (architectural render)" loading="lazy" decoding="async"></figure>
                   <p class="eco-row__text">Shops, cafés and everyday conveniences that bring a community's streets to life.</p>
-                  <p class="eco-row__flag"><span class="tag tag--demo">Sample copy and temporary image</span></p>
-                  <button type="button" class="link-arrow" data-demo="Retail">Explore Retail <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  <p class="eco-row__flag"><span class="tag tag--demo">Sample copy and temporary image · full content and portfolio to follow in discovery</span></p>
+                  <button type="button" class="link-arrow" data-demo="Retail" data-demo-page="/businesses/retail">Visit the Retail page <svg class="icon"><use href="#i-arrow"/></svg></button>
                 </div>
               </li>
               <li class="eco-row" id="panel-healthcare" data-eco-row data-vertical-item="healthcare" data-name="Healthcare" data-tone="#16130F">
@@ -671,8 +709,8 @@
                 <div class="eco-row__detail" id="eco-detail-healthcare">
                   <figure class="eco-row__media"><img src="assets/img/ecosystem-healthcare-arch-640.webp" width="1080" height="1200" alt="People walking a planted path through a residential community (architectural render)" loading="lazy" decoding="async"></figure>
                   <p class="eco-row__text">Care and wellbeing, close to where people live.</p>
-                  <p class="eco-row__flag"><span class="tag tag--demo">Sample copy and temporary image</span></p>
-                  <button type="button" class="link-arrow" data-demo="Healthcare">Explore Healthcare <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  <p class="eco-row__flag"><span class="tag tag--demo">Sample copy and temporary image · full content and portfolio to follow in discovery</span></p>
+                  <button type="button" class="link-arrow" data-demo="Healthcare" data-demo-page="/businesses/healthcare">Visit the Healthcare page <svg class="icon"><use href="#i-arrow"/></svg></button>
                 </div>
               </li>
               <li class="eco-row" id="panel-facilities-management" data-eco-row data-vertical-item="facilities-management" data-name="Facilities Management" data-tone="#1A1411">
@@ -683,7 +721,7 @@
                   <figure class="eco-row__media"><img src="assets/img/ecosystem-facilities-arch-640.webp" width="1080" height="1200" alt="Three Bloom facilities team members walking through a landscaped walkway" loading="lazy" decoding="async"></figure>
                   <p class="eco-row__text">Community and facilities management that keeps homes, buildings and shared spaces running day to day.</p>
                   <p class="eco-row__fact"><strong>8,500+</strong> units managed</p>
-                  <button type="button" class="link-arrow" data-demo="Bloom Facilities Management">Explore Bloom Facilities Management <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  <button type="button" class="link-arrow" data-demo="Bloom Facilities Management" data-demo-page="/businesses/facilities-management">Visit the Facilities Management page <svg class="icon"><use href="#i-arrow"/></svg></button>
                 </div>
               </li>
               <li class="eco-row" id="panel-landscaping" data-eco-row data-vertical-item="landscaping" data-name="Landscaping" data-tone="#14120D">
@@ -694,7 +732,7 @@
                   <figure class="eco-row__media"><img src="assets/img/ecosystem-landscape-arch-640.webp" width="1080" height="1200" alt="Landscaper laying turf beside planted beds, seen from above" loading="lazy" decoding="async"></figure>
                   <p class="eco-row__text">Design, construction and maintenance of the parks, streets and gardens between the buildings.</p>
                   <p class="eco-row__flag"><span class="tag tag--demo">Sample copy and temporary image</span></p>
-                  <button type="button" class="link-arrow" data-demo="Bloom Landscape">Explore Bloom Landscape <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  <button type="button" class="link-arrow" data-demo="Bloom Landscape" data-demo-page="/businesses/landscaping">Visit the Landscaping page <svg class="icon"><use href="#i-arrow"/></svg></button>
                 </div>
               </li>
             </ol>
@@ -950,14 +988,14 @@
           </div>
         </div>
 
-        <nav class="footer__col" aria-label="Explore">
-          <h3 class="footer__heading">Explore</h3>
+        <nav class="footer__col" aria-label="I'm here to">
+          <h3 class="footer__heading">I'm here to</h3>
           <ul>
-            <li><a class="footer__link" href="#find">Find a Home</a></li>
-            <li><a class="footer__link" href="#communities">Explore Communities</a></li>
-            <li><a class="footer__link" href="#services">Customer Services</a></li>
-            <li><a class="footer__link" href="#about">About Bloom</a></li>
-            <li><a class="footer__link" href="#life">Life at Bloom</a></li>
+            <li><a class="footer__link" href="#find" data-find data-mode="buy">Buy a home</a></li>
+            <li><button type="button" class="footer__link" data-open-enquiry data-interest="invest">Invest with Bloom</button></li>
+            <li><a class="footer__link" href="#find" data-find data-mode="rent">Rent a home</a></li>
+            <li><a class="footer__link" href="#services" data-service-jump="partners-app">Work with Bloom as a broker</a></li>
+            <li><button type="button" class="footer__link" data-open-enquiry data-interest="corporate">Corporate and media enquiries</button></li>
           </ul>
         </nav>
 
@@ -1037,9 +1075,11 @@
           <legend>I'm interested in</legend>
           <div class="enquiry__chips">
             <label class="beds__chip"><input class="sr-only" type="radio" name="interest" value="buy" checked><span>Buying</span></label>
+            <label class="beds__chip"><input class="sr-only" type="radio" name="interest" value="invest"><span>Investing</span></label>
             <label class="beds__chip"><input class="sr-only" type="radio" name="interest" value="rent"><span>Renting</span></label>
             <label class="beds__chip"><input class="sr-only" type="radio" name="interest" value="support"><span>Resident support</span></label>
-            <label class="beds__chip"><input class="sr-only" type="radio" name="interest" value="partner"><span>Partnering</span></label>
+            <label class="beds__chip"><input class="sr-only" type="radio" name="interest" value="partner"><span>Brokers and partners</span></label>
+            <label class="beds__chip"><input class="sr-only" type="radio" name="interest" value="corporate"><span>Corporate and media</span></label>
             <label class="beds__chip"><input class="sr-only" type="radio" name="interest" value="other"><span>Something else</span></label>
           </div>
         </fieldset>

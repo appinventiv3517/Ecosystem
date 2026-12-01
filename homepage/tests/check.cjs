@@ -472,6 +472,10 @@ async function laptop(browser) {
     console.log(`\nScreen ${width} x ${height}`);
     const { context, page, problems } = await open(browser, { width, height });
     await wait(page, 1500);
+    check(`${width}: all five nav destinations fit between the wordmark and the tools`, await page.evaluate(() => {
+      const items = [...document.querySelectorAll('.nav-item')].map((i) => i.getBoundingClientRect());
+      return items.length === 5 && items[0].left > document.querySelector('.brand').getBoundingClientRect().right + 8 && items.at(-1).right < document.querySelector('.site-header__tools').getBoundingClientRect().left - 8;
+    }));
     check(`${width}: hero headline and actions fit the first screen`, await page.evaluate(() => [...document.querySelectorAll('.hero__title, .hero__actions .btn')].every((el) => el.getBoundingClientRect().bottom <= innerHeight - 40)));
     await goTo(page, '#find', 0);
     const findFold = await page.evaluate(() => {
@@ -698,6 +702,144 @@ async function clipping(browser) {
   }
 }
 
+// One website for every business, and a clear route for each kind of visitor (client feedback):
+// Our Businesses in the nav, business pages on the main domain, "Start here" routes in the hero,
+// enquiry topics for investors and corporate visitors, and a footer column of the same routes.
+async function audiences(browser) {
+  console.log('\nBusinesses and audiences 1440 x 900');
+  const { context, page, problems } = await open(browser, { width: 1440, height: 900 });
+  await wait(page, 1800);
+  check('the nav has five destinations, Our Businesses among them', await page.evaluate(() => [...document.querySelectorAll('.nav-item__link')].map((a) => a.textContent.trim()).join('|') === 'Find a Home|Communities|Our Businesses|Customer Services|About Bloom'));
+  await page.hover('[data-nav-item="businesses"] .nav-item__link');
+  await wait(page, 1000);
+  await shot(page, 'audiences-businesses-menu');
+  check('Our Businesses lists all seven business pages, each at its own address on the main site', await page.evaluate(() => {
+    const links = [...document.querySelectorAll('#mega-businesses [data-demo-page]')];
+    const slugs = links.map((a) => a.dataset.demoPage).join(' ');
+    return !document.querySelector('#mega-businesses').hidden && links.length === 7 && slugs === '/businesses/real-estate /businesses/education /businesses/hospitality /businesses/retail /businesses/healthcare /businesses/facilities-management /businesses/landscaping';
+  }));
+  await page.click('#mega-businesses [data-demo-page="/businesses/healthcare"]');
+  await wait(page, 500);
+  check('a business page link names its address on the main domain', (await toastText(page)).includes('/businesses/healthcare'), await toastText(page));
+  await page.mouse.move(700, 600);
+  await wait(page, 900);
+
+  check('"Start here" offers a route for buyers, investors, tenants, brokers and corporate visitors, on the first screen', await page.evaluate(() => {
+    const chips = [...document.querySelectorAll('.audience__chip')];
+    return chips.map((c) => c.textContent.trim()).join('|') === 'Buy a home|Invest with Bloom|Rent a home|Brokers and agencies|Corporate and media' && chips.every((c) => { const b = c.getBoundingClientRect(); return b.bottom <= innerHeight && b.right <= innerWidth && b.height >= 40; });
+  }));
+  await page.click('.audience__chip:has-text("Rent a home")');
+  await wait(page, 2600);
+  check('"Rent a home" opens the search in rent mode', await page.evaluate(() => document.querySelector('input[name="mode"][value="rent"]').checked && (() => { const b = document.querySelector('[data-search]').getBoundingClientRect(); return b.top >= 0 && b.top < innerHeight / 2; })()));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await wait(page, 900);
+  await page.click('.audience__chip:has-text("Invest with Bloom")');
+  await wait(page, 900);
+  check('"Invest with Bloom" opens an enquiry about investing', await page.evaluate(() => document.querySelector('[data-enquiry]').open && document.querySelector('input[name="interest"][value="invest"]').checked));
+  await page.keyboard.press('Escape');
+  await wait(page, 900);
+  await page.click('.audience__chip:has-text("Corporate and media")');
+  await wait(page, 900);
+  check('"Corporate and media" opens an enquiry for the corporate team', await page.evaluate(() => document.querySelector('[data-enquiry]').open && document.querySelector('input[name="interest"][value="corporate"]').checked));
+  await page.keyboard.press('Escape');
+  await wait(page, 900);
+  await page.click('.audience__chip:has-text("Brokers and agencies")');
+  await wait(page, 2600);
+  check('"Brokers and agencies" goes to the Bloom Partners App', await page.evaluate(() => { const row = document.querySelector('#service-partners-app'); const b = row.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }));
+
+  await toTrack(page, '[data-eco-track]', 0.5);
+  check('Our Businesses is marked while the businesses are on screen', await page.evaluate(() => document.querySelector('[data-nav-item="businesses"]').classList.contains('is-current')));
+  check('the business stage counts its own rows: scroll length and counter follow the number of businesses', await page.evaluate(() => {
+    const rows = document.querySelectorAll('[data-eco-row]').length;
+    return Number(document.querySelector('[data-eco-track]').style.getPropertyValue('--eco-count')) === rows && document.querySelector('.eco__frame-num').textContent.trim().endsWith(String(rows).padStart(2, '0'));
+  }));
+  const ecoLink = await page.evaluate(() => { const link = document.querySelector('[data-eco-row].is-active .eco-row__detail [data-demo-page]'); return link && link.dataset.demoPage; });
+  await page.click('[data-eco-row].is-active .eco-row__detail [data-demo-page]');
+  await wait(page, 500);
+  check('each business row links to that business page', Boolean(ecoLink) && ecoLink.startsWith('/businesses/') && (await toastText(page)).includes(ecoLink), ecoLink);
+  check('Retail and Healthcare are marked as sample content, with more to come in discovery', await page.evaluate(() => ['retail', 'healthcare'].every((id) => document.querySelector(`#eco-detail-${id} .tag`).textContent.includes('discovery'))));
+
+  check('the footer offers the same five routes', await page.evaluate(() => {
+    const col = document.querySelector('.footer__col[aria-label="I\'m here to"]');
+    return col && col.querySelectorAll('.footer__link').length === 5 && col.querySelector('[data-interest="invest"]') && col.querySelector('[data-mode="rent"]');
+  }));
+  check('About Bloom serves investors, brokers and corporate visitors', await page.evaluate(() => Boolean(document.querySelector('#mega-about [data-interest="invest"]') && document.querySelector('#mega-about [data-service-jump="partners-app"]') && document.querySelector('#mega-about [data-interest="corporate"]'))));
+  check('no console errors', problems.length === 0, problems);
+  await context.close();
+
+  console.log('\nBusinesses and audiences 390 x 844 (touch)');
+  const phone = await open(browser, { width: 390, height: 844, touch: true });
+  await wait(phone.page, 2000);
+  check('phone: the "Start here" routes scroll sideways inside the hero, not the page', await phone.page.evaluate(() => {
+    const list = document.querySelector('.audience__list');
+    return getComputedStyle(list).overflowX === 'auto' && list.scrollWidth > list.clientWidth && document.documentElement.scrollWidth === innerWidth;
+  }));
+  await phone.page.tap('[data-menu-toggle]');
+  await wait(phone.page, 1400);
+  check('phone: the menu lists Our Businesses with all seven business pages', await phone.page.evaluate(() => {
+    const item = [...document.querySelectorAll('.mobile-menu__word')].find((w) => w.textContent.trim() === 'Our Businesses');
+    return Boolean(item) && item.closest('.mobile-menu__item').querySelectorAll('[data-demo-page]').length === 7;
+  }));
+  check('phone: no console errors', phone.problems.length === 0, phone.problems);
+  await phone.context.close();
+}
+
+// Marketing will add, remove and reorder content in the CMS, so the pinned sections must hold up
+// with more and longer content than today. This serves the page with an eighth business (long name,
+// long description) and a longer heading, then checks every pinned stage still fits the screen.
+async function content(browser) {
+  for (const [width, height] of [[1366, 768], [1536, 730], [1280, 800]]) {
+    console.log(`\nMore content ${width} x ${height}`);
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    const problems = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    await page.route(PAGE, async (route) => {
+      const res = await route.fetch();
+      let html = await res.text();
+      const start = html.indexOf('<li class="eco-row" id="panel-landscaping"');
+      const end = html.indexOf('</li>', start) + 5;
+      const extra = html.slice(start, end)
+        .replace(/panel-landscaping/g, 'panel-extra').replace(/eco-detail-landscaping/g, 'eco-detail-extra')
+        .replace('data-vertical-item="landscaping"', 'data-vertical-item="extra"').replace('data-name="Landscaping"', 'data-name="Extra business"')
+        .replace('data-eco-go="6"', 'data-eco-go="7"').replace('<span class="eco-row__num">07</span>', '<span class="eco-row__num">08</span>')
+        .replace(/<span class="eco-row__name">[^<]*<\/span>/, '<span class="eco-row__name">Sustainability and Community Services</span>')
+        .replace(/<p class="eco-row__text">[^<]*<\/p>/, '<p class="eco-row__text">A longer description, the length Marketing might reasonably enter: services that look after the parks, streets and shared spaces of every community, every day of the year.</p>');
+      html = html.slice(0, end) + extra + html.slice(end);
+      html = html.replace('Seven businesses. One connected <em>world.</em>', 'Seven businesses and more. One connected, curated <em>world.</em>');
+      await route.fulfill({ response: res, body: html, headers: { ...res.headers(), 'content-type': 'text/html' } });
+    });
+    await page.goto(PAGE, { waitUntil: 'load' });
+    await page.waitForFunction(() => document.documentElement.classList.contains('is-ready'), null, { timeout: 15000 });
+    await wait(page, 1500);
+    const textBottom = (stage) => page.evaluate((st) => {
+      let deepest = 0;
+      for (const el of document.querySelector(st).querySelectorAll('h2, h3, p, a, button')) {
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) < 0.05 || el.closest('[aria-hidden="true"], .lshot, .gallery__viewport')) continue;
+        const b = el.getBoundingClientRect();
+        if (b.width && b.height) deepest = Math.max(deepest, b.bottom);
+      }
+      return { deepest: Math.round(deepest), limit: innerHeight };
+    }, stage);
+    for (const fraction of [0.05, 0.5, 0.95]) {
+      await toTrack(page, '[data-eco-track]', fraction, 1400);
+      const fit = await textBottom('[data-eco-stage]');
+      check(`${width}: eight businesses and a longer heading still fit one screen at ${fraction}`, fit.deepest <= fit.limit, fit);
+    }
+    await shot(page, `content-${width}-ecosystem`);
+    await toTrack(page, '[data-eco-track]', 0.98, 1400);
+    check(`${width}: scrolling still reaches the last business, and the counter reads 08`, await page.evaluate(() => document.querySelector('[data-eco-row].is-active')?.dataset.name === 'Extra business' && document.querySelector('.eco__frame-num').textContent.trim().endsWith('08')));
+    for (const [track, stage] of [['[data-gallery-track]', '[data-gallery-stage]'], ['[data-life-track]', '[data-life-stage]']]) {
+      await toTrack(page, track, 0.5, 1400);
+      const fit = await textBottom(stage);
+      check(`${width}: ${stage.slice(6, -7)} stage still fits`, fit.deepest <= fit.limit, fit);
+    }
+    check(`${width}: no horizontal overflow and no script errors`, (await overflow(page)) === 0 && problems.length === 0, problems);
+    await context.close();
+  }
+}
+
 (async () => {
   await ensureServer();
   if (SHOTS) fs.mkdirSync(OUT, { recursive: true });
@@ -705,7 +847,7 @@ async function clipping(browser) {
   const browser = await chromium.launch(proxy ? { proxy: { server: proxy, bypass: 'localhost,127.0.0.1' } } : {});
   try {
     const only = process.argv[2];
-    const suites = { desktop, opening, laptop, phone, tablet, reducedMotion, clipping };
+    const suites = { desktop, opening, laptop, phone, tablet, reducedMotion, clipping, audiences, content };
     for (const [name, suite] of Object.entries(suites)) {
       if (!only || only === name) await suite(browser);
     }

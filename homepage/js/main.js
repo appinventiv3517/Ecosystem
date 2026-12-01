@@ -28,7 +28,7 @@ window.__bloomStarted = true;
  *   data-find (+ data-mode / data-community / data-type)  prefill the search and go to it
  *   data-community-jump, data-vertical-jump, data-service-jump  go to that item in its section
  *   data-open-enquiry (+ data-interest)  open the enquiry panel
- *   data-demo="Label"  a destination outside this prototype: explain instead of navigating
+ *   data-demo="Label" (+ data-demo-page="/path")  a destination outside this prototype: explain instead of navigating
  */
 function initActions() {
   document.addEventListener('click', (event) => {
@@ -38,7 +38,7 @@ function initActions() {
 
     if ('demo' in data) {
       event.preventDefault();
-      demoDestination(data.demo);
+      demoDestination(data.demo, data.demoPage);
       return;
     }
 

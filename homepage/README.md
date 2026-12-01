@@ -61,6 +61,16 @@ and the footer can drive the ecosystem without the modules importing one another
 | Limited community discovery | A horizontal gallery of the five communities in mixed proportions, with location, developments and a link into the search for each |
 | Customer service discoverability | A full section of six numbered pathways (three apps, construction updates, phone, enquiry), followed by a closing enquiry screen |
 
+## Client feedback: one website, a section library, and a route for every audience
+
+| Feedback | In the prototype |
+|---|---|
+| All business verticals on the main site, one design system, shared navigation, no subdomains | "Our Businesses" is a top-level nav item. Its menu lists all seven business pages at their planned addresses on the main domain (`/businesses/retail` and so on), and each row in the businesses section links to its page. These are explained by a notice, since the prototype is the homepage only |
+| Layouts per page type from flexible, reusable sections that Marketing reorders in Contentful | Recommended model: page types built from one section library, with guardrails. See [`docs/contentful-content-model.md`](../docs/contentful-content-model.md) |
+| Stay within brand guidelines | Every section uses the shared tokens (colours, fonts, spacing). The pinned sections size themselves to their content: the businesses stage counts its own rows and scales to fit, and the `content` test suite proves it with an eighth business and longer copy |
+| Buyers and investors first; clear rental journeys; brokers and corporate contact points | "Start here" routes in the hero: Buy a home, Invest with Bloom, Rent a home, Brokers and agencies, Corporate and media. The same routes appear in an "I'm here to" footer column, About Bloom's menu covers investors, partners and the press, and the enquiry form has Investing and Corporate and media topics |
+| Retail and Healthcare each get their own section | Both sit among the seven businesses with equal weight, each with its own business page link, and are tagged as sample content with full content and portfolio to follow in discovery |
+
 ## Motion
 
 Each section moves in its own way, all driven by GSAP and ScrollTrigger over natural browser
@@ -78,7 +88,9 @@ scrolling (sticky CSS stages, no scroll hijacking):
 | 07 Customer Services | Rows slide in; hover fills a row with cream and a screenshot follows the pointer |
 | 08 Closing | An arch window opens to full screen behind the enquiry headline |
 
-The navigation bar never moves or changes size. Over the hero it is cream type on a soft shade with
+The navigation has five destinations: Find a Home, Communities, Our Businesses, Customer Services
+and About Bloom. Below 1440px wide the small numbers step aside, and below 1200px a menu button
+takes over. The navigation bar never moves or changes size. Over the hero it is cream type on a soft shade with
 nothing marked; past the hero a capsule of cream glass settles in behind it (only that surface
 animates), a red rule marks the section being read, and a brick-red hairline along the top edge
 shows reading progress.
@@ -156,10 +168,12 @@ PAGE_URL=file://$PWD/dist/bloom-homepage.html npm test
 
 ## Checks
 
-`npm test` drives a real browser through the page in seven suites (`node tests/check.cjs <suite>`
+`npm test` drives a real browser through the page in nine suites (`node tests/check.cjs <suite>`
 runs one): `desktop` (1440 x 900), `opening` (no loader; the headline is up within 1.5 s),
 `laptop` (1440 x 900, 1536 x 730, 1366 x 768 and 1280 x 800: Find a Home and every sticky stage fit one screen),
-`phone` (390 x 844, touch), `tablet` (834 x 1112, touch), `reducedMotion` and `clipping`. Between them they
+`phone` (390 x 844, touch), `tablet` (834 x 1112, touch), `reducedMotion`, `clipping`, `audiences` (Our Businesses,
+the business page links and every "Start here" route) and `content` (an eighth business and longer copy: every pinned stage
+still fits at three laptop sizes). Between them they
 cover the hero layers, header states and scroll spy, the mega menu by mouse and keyboard, the
 mobile menu, the philosophy cards and their links, Buy / Rent, both dropdowns, bedroom chips, quick starts and the
 demo search, the gallery by scroll, buttons, arrow keys, drag and native swipe, the ecosystem by
