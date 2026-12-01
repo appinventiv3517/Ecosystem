@@ -1233,3 +1233,60 @@
   font-size: 0.9375rem;
   font-weight: 600;
 }
+
+/* Buy / Rent: the chosen option colours itself, so its word is always centred in its own pill. */
+.find .mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  height: 2.75rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+}
+
+.find .mode__pill {
+  display: none;
+}
+
+.find .mode__option {
+  display: flex;
+  height: 100%;
+  margin: 0;
+}
+
+.find .mode__option span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 1.5rem;
+  border-radius: var(--radius-pill);
+  line-height: 1;
+  color: var(--ink);
+  transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out);
+}
+
+.find .mode__option:has(input:checked) span {
+  background: var(--red);
+  color: var(--cream);
+}
+
+.find .mode__option:has(input:focus-visible) span {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.find .mode__option {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  justify-content: stretch;
+}
+
+.find .mode__option span {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
