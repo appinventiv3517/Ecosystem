@@ -8,19 +8,6 @@ export const ScrollTrigger = window.ScrollTrigger;
 export const canScrub = motionOK && Boolean(gsap && ScrollTrigger);
 if (canScrub) gsap.registerPlugin(ScrollTrigger);
 
-/** Pinned (sticky, scroll-driven) stages only on wide screens with motion allowed. */
-const wide = matchMedia('(min-width: 900px)');
-export const isPinned = () => root.classList.contains('pin');
-export function initPinMode(onChange) {
-  const apply = () => {
-    root.classList.toggle('pin', canScrub && wide.matches);
-    onChange.forEach((fn) => fn());
-    if (canScrub) ScrollTrigger.refresh();
-  };
-  wide.addEventListener('change', apply);
-  apply();
-}
-
 /** Loader: hold the burgundy screen until the hero photograph has decoded (0.7 s to 2.2 s). */
 export function initLoader() {
   if (!motionOK) { root.classList.add('is-ready'); return; }
@@ -36,7 +23,7 @@ export function initLoader() {
   });
 }
 
-/** One passive scroll listener: reading progress, header state, section pill visibility. */
+/** One passive scroll listener: reading progress and header state. */
 export function initChrome() {
   const bar = document.querySelector('[data-progress]');
   let raf = 0;
@@ -45,25 +32,21 @@ export function initChrome() {
     const y = window.scrollY;
     const max = document.documentElement.scrollHeight - window.innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-    root.classList.toggle('is-scrolled', y > window.innerHeight * 0.45);
-    root.classList.toggle('show-now', y > window.innerHeight * 0.95);
+    root.classList.toggle('is-scrolled', y > window.innerHeight * 0.6);
   };
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
   window.addEventListener('resize', update, { passive: true });
   update();
+}
 
-  // The section pill names the section crossing the middle of the screen.
-  const label = document.querySelector('[data-now-label]');
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const name = e.target.dataset.nowName;
-      if (label.textContent === name) return;
-      label.style.opacity = 0;
-      setTimeout(() => { label.textContent = name; label.style.opacity = 1; }, 200);
-    });
-  }, { rootMargin: '-50% 0px -50% 0px' });
-  document.querySelectorAll('[data-now-name]').forEach((s) => io.observe(s));
+/** Light scrubbed parallax on large photographs (transform only). */
+export function initParallax() {
+  if (!canScrub) return;
+  gsap.to('[data-parallax]', { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  document.querySelectorAll('[data-parallax-img]').forEach((img) => {
+    gsap.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: img.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
 /** Masked line reveals, fades and count-ups as elements enter the viewport. */
@@ -71,7 +54,7 @@ export function initReveals() {
   document.querySelectorAll('[data-lines], .hero__title').forEach((el) => {
     el.querySelectorAll('.line > span').forEach((s, i) => s.style.setProperty('--i', i));
   });
-  document.querySelectorAll('.htrack').forEach((list) => {
+  document.querySelectorAll('.rail').forEach((list) => {
     [...list.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 4)));
   });
   if (!motionOK) return;
@@ -82,7 +65,7 @@ export function initReveals() {
       revealer.unobserve(e.target);
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-  document.querySelectorAll('[data-lines], [data-reveal], [data-mask], .htrack').forEach((t) => revealer.observe(t));
+  document.querySelectorAll('[data-lines], [data-reveal], [data-mask], .rail').forEach((t) => revealer.observe(t));
 
   const counter = new IntersectionObserver((entries) => {
     entries.forEach((e) => {

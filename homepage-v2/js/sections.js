@@ -1,16 +1,18 @@
-// Section behaviour: property search, communities map, e-services, newsletter, notices.
+// Section behaviour: hero quick search, property search, communities rail, domain rail,
+// the review aid (Brief check), newsletter and notices.
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
 
-/* ---------- Toast for destinations outside this prototype ---------- */
+/* ---------- Notices for destinations outside this prototype ---------- */
 let toastTimer;
 export function toast(text) {
   const box = $('[data-toast-box]');
   box.textContent = text;
   box.classList.add('is-on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => box.classList.remove('is-on'), 2800);
+  toastTimer = setTimeout(() => box.classList.remove('is-on'), 3000);
 }
 
 /* ---------- Real Estate search ---------- */
@@ -18,65 +20,90 @@ export function setMode(mode) {
   const input = $(`#mode-${mode}`);
   if (input) input.checked = true;
 }
+function report() {
+  const params = new URLSearchParams();
+  for (const [k, v] of new FormData($('[data-search]'))) if (v) params.set(k, String(v).toLowerCase());
+  $('[data-search-note]').textContent = `Prototype result: this opens /find-a-home?${params} once listings are connected.`;
+}
 export function initSearch() {
-  const form = $('[data-search]');
-  form.addEventListener('submit', (e) => {
+  $('[data-search]').addEventListener('submit', (e) => { e.preventDefault(); report(); });
+  // The hero's quick search fills the full search in section 01 and runs it.
+  $('[data-dock]').addEventListener('submit', (e) => {
     e.preventDefault();
-    const params = new URLSearchParams();
-    for (const [k, v] of new FormData(form)) if (v) params.set(k, String(v).toLowerCase());
-    $('[data-search-note]').textContent = `Prototype result: this opens /find-a-home?${params} once listings are connected.`;
+    setMode($('#dock-rent').checked ? 'rent' : 'buy');
+    $('#search-community').value = $('#dock-community').value;
+    report();
+    $('#search').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 }
 
-/* ---------- Communities map ---------- */
-const PLACES = [
-  { place: 'Zayed City · Abu Dhabi', name: 'Bloom Living', img: 'community-zayed-city-card-560', slug: 'zayed-city' },
-  { place: 'Saadiyat Island · Abu Dhabi', name: 'Park View, Soho Square', img: 'community-saadiyat-card-560', slug: 'saadiyat-island' },
-  { place: 'Al Bateen · Abu Dhabi', name: 'Bloom Marina', img: 'community-al-bateen-card-560', slug: 'al-bateen-marina' },
-  { place: 'Eastern Mangrove Corniche · Abu Dhabi', name: 'Bloom Gardens, Faya, Aldhay', img: 'community-eastern-mangrove-card-560', slug: 'eastern-mangrove-corniche' },
-  { place: 'Jumeirah Village Circle · Dubai', name: 'Bloom Towers, Bloom Heights', img: 'community-jvc-card-560', slug: 'jumeirah-village-circle' },
-];
-let pinCurrent = 0;
-export function setPin(i) {
-  if (i === pinCurrent) return;
-  pinCurrent = i;
-  $$('[data-pin]').forEach((p, j) => p.classList.toggle('is-on', j === i));
-  $$('[data-pin-go]').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-  const card = $('.map__card');
-  const d = PLACES[i];
-  card.classList.add('is-swapping');
-  setTimeout(() => {
-    $('[data-map-img]').src = `assets/img/${d.img}.webp`;
-    $('[data-map-place]').textContent = d.place;
-    $('[data-map-name]').textContent = d.name;
-    $('[data-map-link]').dataset.community = d.slug;
-    card.classList.remove('is-swapping');
-  }, 280);
-}
-export function initMap() {
-  $$('[data-pin]').forEach((p) => {
-    const i = Number(p.dataset.pin);
-    p.addEventListener('click', () => setPin(i));
-    p.addEventListener('mouseenter', () => setPin(i));
+/* ---------- Communities rail: native scroll, counter and arrows ---------- */
+export function initRail() {
+  const rail = $('[data-rail]');
+  const cards = [...rail.children];
+  const now = $('[data-rail-now]');
+  const prev = $('[data-rail-prev]');
+  const next = $('[data-rail-next]');
+  const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+  let raf = 0;
+  const sync = () => {
+    raf = 0;
+    const max = rail.scrollWidth - rail.clientWidth;
+    let i = Math.round(rail.scrollLeft / step());
+    if (rail.scrollLeft >= max - 4) i = cards.length - 1;
+    now.textContent = String(Math.max(0, Math.min(cards.length - 1, i)) + 1).padStart(2, '0');
+    prev.disabled = rail.scrollLeft <= 4;
+    next.disabled = rail.scrollLeft >= max - 4;
+  };
+  rail.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+  prev.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: 'smooth' }));
+  next.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: 'smooth' }));
+  rail.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
   });
-  $$('[data-pin-go]').forEach((b) => {
-    const i = Number(b.dataset.pinGo);
-    b.addEventListener('click', () => setPin(i));
-    b.addEventListener('mouseenter', () => setPin(i));
-  });
+  window.addEventListener('resize', sync, { passive: true });
+  sync();
 }
 
-/* ---------- E-Services ---------- */
-export function setService(i) {
-  $$('[data-svc]').forEach((t, j) => { t.classList.toggle('is-on', j === i); t.setAttribute('aria-pressed', String(j === i)); });
-  $$('.scr').forEach((s, j) => s.classList.toggle('is-on', j === i));
+/* ---------- Domain rail: appears across the seven business sections and marks the one in view ---------- */
+export function initDomainRail() {
+  const links = $$('[data-dn]');
+  const ids = links.map((a) => a.dataset.dn);
+  const sections = ids.map((id) => document.getElementById(id));
+  const visible = new Set();
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+    root.classList.toggle('in-domains', visible.size > 0);
+    const current = ids.find((id) => visible.has(id));
+    if (current) links.forEach((a) => a.classList.toggle('is-on', a.dataset.dn === current));
+    const dark = ['hospitality', 'facilities'].includes(current);
+    $('[data-domnav]').parentElement.classList.toggle('on-dark', dark);
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  sections.forEach((s) => io.observe(s));
 }
-export function initServices() {
-  $$('[data-svc]').forEach((t, i) => {
-    t.addEventListener('click', () => setService(i));
-    t.addEventListener('mouseenter', () => setService(i));
-  });
-  setService(0);
+
+/* ---------- Review aid: the brief, the client feedback and the section map ---------- */
+export function initBrief() {
+  const panel = $('[data-brief]');
+  const toggle = $('[data-brief-toggle]');
+  let timer;
+  const open = () => {
+    clearTimeout(timer);
+    panel.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
+    root.classList.add('show-map');
+    toggle.setAttribute('aria-expanded', 'true');
+  };
+  const close = () => {
+    panel.classList.remove('is-open');
+    root.classList.remove('show-map');
+    toggle.setAttribute('aria-expanded', 'false');
+    timer = setTimeout(() => { panel.hidden = true; }, 500);
+  };
+  toggle.addEventListener('click', () => (panel.classList.contains('is-open') ? close() : open()));
+  $('[data-brief-close]').addEventListener('click', close);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('is-open')) close(); });
 }
 
 /* ---------- Newsletter (prototype: nothing is sent) ---------- */
