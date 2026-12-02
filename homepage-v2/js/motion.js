@@ -1,51 +1,80 @@
-// Shared motion: loader, header state, scroll reveals, counters and parallax.
-// Everything here only adds polish: content is final in the HTML without it.
+// Shared motion: loader, pin mode, header and section pill, scroll progress, reveals, counters.
+// Content is final in the HTML; everything here is polish on top.
 
 const root = document.documentElement;
 export const motionOK = root.classList.contains('motion');
-const gsap = window.gsap;
-const ScrollTrigger = window.ScrollTrigger;
+export const gsap = window.gsap;
+export const ScrollTrigger = window.ScrollTrigger;
 export const canScrub = motionOK && Boolean(gsap && ScrollTrigger);
 if (canScrub) gsap.registerPlugin(ScrollTrigger);
 
-/** Loader: hold the burgundy curtain until the hero photograph has decoded (0.7 s to 2.2 s). */
+/** Pinned (sticky, scroll-driven) stages only on wide screens with motion allowed. */
+const wide = matchMedia('(min-width: 900px)');
+export const isPinned = () => root.classList.contains('pin');
+export function initPinMode(onChange) {
+  const apply = () => {
+    root.classList.toggle('pin', canScrub && wide.matches);
+    onChange.forEach((fn) => fn());
+    if (canScrub) ScrollTrigger.refresh();
+  };
+  wide.addEventListener('change', apply);
+  apply();
+}
+
+/** Loader: hold the burgundy screen until the hero photograph has decoded (0.7 s to 2.2 s). */
 export function initLoader() {
   if (!motionOK) { root.classList.add('is-ready'); return; }
   const img = document.querySelector('[data-hero-img]');
-  const started = performance.now();
+  const t0 = performance.now();
   const ready = img && img.decode ? img.decode().catch(() => {}) : Promise.resolve();
-  const cap = new Promise((r) => setTimeout(r, 2200));
-  Promise.race([ready, cap]).then(() => {
-    const wait = Math.max(0, 700 - (performance.now() - started));
+  Promise.race([ready, new Promise((r) => setTimeout(r, 2200))]).then(() => {
     setTimeout(() => {
       root.classList.remove('is-loading');
       root.classList.add('is-ready');
       if (canScrub) setTimeout(() => ScrollTrigger.refresh(), 1100);
-    }, wait);
+    }, Math.max(0, 700 - (performance.now() - t0)));
   });
 }
 
-/** Header: the cream backdrop fades in once the hero has scrolled under it. Size never changes. */
-export function initHeader() {
-  const hero = document.querySelector('.hero');
-  if (!hero) return;
-  const io = new IntersectionObserver(([e]) => {
-    root.classList.toggle('is-scrolled', !e.isIntersecting);
-  }, { rootMargin: '-80px 0px 0px 0px' });
-  io.observe(hero);
+/** One passive scroll listener: reading progress, header state, section pill visibility. */
+export function initChrome() {
+  const bar = document.querySelector('[data-progress]');
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const y = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    root.classList.toggle('is-scrolled', y > window.innerHeight * 0.45);
+    root.classList.toggle('show-now', y > window.innerHeight * 0.95);
+  };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
+
+  // The section pill names the section crossing the middle of the screen.
+  const label = document.querySelector('[data-now-label]');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const name = e.target.dataset.nowName;
+      if (label.textContent === name) return;
+      label.style.opacity = 0;
+      setTimeout(() => { label.textContent = name; label.style.opacity = 1; }, 200);
+    });
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  document.querySelectorAll('[data-now-name]').forEach((s) => io.observe(s));
 }
 
-/** Staggered reveals and count-ups as sections enter the viewport. */
+/** Masked line reveals, fades and count-ups as elements enter the viewport. */
 export function initReveals() {
   document.querySelectorAll('[data-lines], .hero__title').forEach((el) => {
     el.querySelectorAll('.line > span').forEach((s, i) => s.style.setProperty('--i', i));
   });
-  document.querySelectorAll('.rail, .news__list, .svc').forEach((list) => {
+  document.querySelectorAll('.htrack').forEach((list) => {
     [...list.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 4)));
   });
   if (!motionOK) return;
-
-  const targets = document.querySelectorAll('[data-lines], [data-reveal], [data-mask], .rail, .news__grid, .svc');
   const revealer = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -53,41 +82,23 @@ export function initReveals() {
       revealer.unobserve(e.target);
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-  targets.forEach((t) => revealer.observe(t));
+  document.querySelectorAll('[data-lines], [data-reveal], [data-mask], .htrack').forEach((t) => revealer.observe(t));
 
   const counter = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       counter.unobserve(e.target);
-      countUp(e.target);
+      const el = e.target;
+      const end = Number(el.dataset.count);
+      const suffix = el.dataset.suffix || '';
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / 1600);
+        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))).toLocaleString('en-US') + (p === 1 ? suffix : '');
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     });
   }, { threshold: 0.6 });
   document.querySelectorAll('[data-count]').forEach((el) => counter.observe(el));
 }
-
-function countUp(el) {
-  const end = Number(el.dataset.count);
-  const suffix = el.dataset.suffix || '';
-  const dur = 1600;
-  const t0 = performance.now();
-  const tick = (now) => {
-    const p = Math.min(1, (now - t0) / dur);
-    const v = Math.round(end * (1 - Math.pow(1 - p, 3)));
-    el.textContent = v.toLocaleString('en-US') + (p === 1 ? suffix : '');
-    if (p < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
-
-/** Subtle parallax on the large photographs (scrubbed, transform only). */
-export function initParallax() {
-  if (!canScrub) return;
-  gsap.to('.hero__media', { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.hero__content', { y: -80, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-  document.querySelectorAll('[data-parallax-img]').forEach((img) => {
-    gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
-  if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
-}
-
-export { ScrollTrigger };

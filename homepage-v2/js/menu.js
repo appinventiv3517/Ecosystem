@@ -34,6 +34,7 @@ export function initMenu() {
   };
 
   toggle.addEventListener('click', () => (menu.classList.contains('is-open') ? close(true) : open()));
+  document.querySelectorAll('[data-menu-open]').forEach((b) => b.addEventListener('click', open));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) close(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) close(true); });
 

@@ -8,21 +8,32 @@ are symlinks to `../homepage/`). The first prototype in `../homepage/` is unchan
 Open it from any static server at the repository root, e.g. `/homepage-v2/`.
 `?motion=off` shows the page as a visitor with reduced motion sees it.
 
+## How it relates to the reference
+
+Analysed from bloomholding.figma.site (27 screens at 1440 x 900) and rebuilt with Bloom's own
+photography, all seven businesses and Real Estate first. Kept from the reference: the
+burgundy-toned hero with a cascading serif headline, letter-spaced micro-labels and numbered
+section markers, the floating section pill, the hero photograph shrinking into a card, the
+word-by-word statement, the pinned What we do stage, the pinned horizontal rails, the map, the
+pinned story timeline with a giant ghost year, the marquee, the phone in a red disc and the
+rounded black footer with oversized type. Added: property search and audience routes straight
+after the hero, Retail and Healthcare, verified figures, placeholder labelling.
+
 ## Page order
 
-| # | Section | Layout | Contentful section type (see `../docs/contentful-content-model.md`) |
+| # | Section | Behaviour | Contentful section type |
 |---|---|---|---|
-| — | Loader | Burgundy screen, centred wordmark, held until the hero photograph decodes (0.7–2.2 s); skipped with reduced motion | — |
-| 1 | Hero | Full-screen photograph; "Welcome to Bloom World" lower left; all seven businesses in the bottom navigation; Find a property lower right | Hero |
-| 2 | Real Estate · Find a property | Headline, Buy / Rent, community, type, bedrooms, search; five audience routes (buy, invest, rent, brokers, corporate); tall photograph that swaps with Buy / Rent and its verified figure. Fits one laptop screen | Property search |
-| 3 | Communities | Two-line headline; horizontal rail of the five communities with location tags, 01 / 05 counter, progress line and arrows; native swipe and trackpad scroll | Card rail |
-| 4 | About Bloom | Photograph left; statement and three oversized figures that count up | Text and image + Figures grid |
-| 5 | What we do | Near-black band; sticky category rail on the left follows the business in view; one section per business (Education, Hospitality, Retail, Healthcare, Facilities Management, Landscaping) with a large photograph on the right | Business feature (repeatable) |
-| 6 | Our story | Burgundy, pinned on desktop: scrolling moves through five chapters with an oversized figure, a changing photograph and a bottom timeline with progress. Tap or swipe on touch screens | Story timeline (new) |
-| 7 | E-Services | Service list left, phone right; choosing a service changes the screen | Service routes |
-| 8 | Announcements & achievements | Large featured story and three smaller items, all labelled placeholder | News feature (new) |
-| — | Full-screen menu | Burgundy overlay, large serif links left, photograph right that follows the link in focus, business, audience and contact links | — |
-| — | Footer | Newsletter, four link columns, social links, wordmark, and "Bloom World" set very large | — |
+| — | Loader | Burgundy screen, wordmark, held until the hero photograph decodes (0.7–2.2 s) | — |
+| — | Hero | "Welcome to Bloom World"; the seven businesses in a floating pill; on scroll the photograph shrinks into a rounded card | Hero |
+| 01 | Real Estate | Buy / Rent, community, type, bedrooms, search; routes for buyers, investors, tenants, brokers and corporate | Property search |
+| — | Communities to belong to | Pinned on desktop; scroll moves the cards sideways; 01 / 05 counter with dashes; native swipe on phones | Card rail |
+| 02 | From the capital to the coast | Schematic map with pins, list and a card that follows the selection | Community map (new) |
+| 03 | Who we are | Statement fills in word by word; tilted photograph straightens; four figures count up | Statement + Figures grid |
+| 04 | What we do | Pinned: scrolling moves through the seven businesses; list, large photograph and copy change together; stacked on phones | Business feature ×7 |
+| 05 | Our story | Pinned horizontal timeline with a giant ghost year and dotted progress line (dates from the reference, to be confirmed) | Story timeline (new) |
+| 06 | E-Services | App cards; the phone in the red disc changes with the selection | Service routes |
+| 07 | Announcements & achievements | Marquee, awards list, featured story and three items, all labelled placeholders | News feature + Awards list (new) |
+| — | Footer | Rounded black panel, newsletter, social, four columns, oversized "Bloom World" | — |
 
 ## Client feedback
 
@@ -45,7 +56,7 @@ figures until Bloom supplies dated milestones. The phone shows an illustrative s
 app's verified features. The footer's large "Bloom World" is set in Playfair Display. It does not
 redraw the logo: the supplied wordmark PNG appears above it at 160px.
 
-## Motion
+## Motion (summary)
 
 Transform and opacity only. Headlines rise line by line from masks (850 ms, 100 ms stagger);
 photographs settle from a slight scale inside their frames (1.1 s); figures count up once; the
