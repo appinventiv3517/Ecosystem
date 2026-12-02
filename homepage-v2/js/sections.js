@@ -27,43 +27,6 @@ function report() {
 }
 export function initSearch() {
   $('[data-search]').addEventListener('submit', (e) => { e.preventDefault(); report(); });
-  // The hero's quick search fills the full search in section 01 and runs it.
-  $('[data-dock]').addEventListener('submit', (e) => {
-    e.preventDefault();
-    setMode($('#dock-rent').checked ? 'rent' : 'buy');
-    $('#search-community').value = $('#dock-community').value;
-    report();
-    $('#search').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
-}
-
-/* ---------- Communities rail: native scroll, counter and arrows ---------- */
-export function initRail() {
-  const rail = $('[data-rail]');
-  const cards = [...rail.children];
-  const now = $('[data-rail-now]');
-  const prev = $('[data-rail-prev]');
-  const next = $('[data-rail-next]');
-  const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
-  let raf = 0;
-  const sync = () => {
-    raf = 0;
-    const max = rail.scrollWidth - rail.clientWidth;
-    let i = Math.round(rail.scrollLeft / step());
-    if (rail.scrollLeft >= max - 4) i = cards.length - 1;
-    now.textContent = String(Math.max(0, Math.min(cards.length - 1, i)) + 1).padStart(2, '0');
-    prev.disabled = rail.scrollLeft <= 4;
-    next.disabled = rail.scrollLeft >= max - 4;
-  };
-  rail.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
-  prev.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: 'smooth' }));
-  next.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: 'smooth' }));
-  rail.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
-  });
-  window.addEventListener('resize', sync, { passive: true });
-  sync();
 }
 
 /* ---------- Domain rail: appears across the seven business sections and marks the one in view ---------- */

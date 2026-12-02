@@ -1,7 +1,7 @@
 // Bloom World homepage entry point.
 import { initLoader, initChrome, initReveals, initParallax } from './motion.js';
 import { initMenu } from './menu.js';
-import { initSearch, initRail, initDomainRail, initBrief, initNewsletter, setMode, toast } from './sections.js';
+import { initSearch, initDomainRail, initBrief, initNewsletter, setMode, toast } from './sections.js';
 
 window.bloomBooted = true;
 
@@ -11,7 +11,6 @@ initChrome();
 initParallax();
 initMenu();
 initSearch();
-initRail();
 initDomainRail();
 initBrief();
 initNewsletter();

@@ -52,7 +52,7 @@
       <button type="button" class="lang__btn is-active" aria-pressed="true">EN</button>
       <button type="button" class="lang__btn" aria-pressed="false" lang="ar" data-toast="The Arabic site is out of scope for this prototype.">عربي</button>
     </div>
-    <a class="pill pill--red header__find" href="#real-estate">Find a property</a>
+    <a class="pill pill--red header__find" href="#contact">Contact us</a>
     <button type="button" class="burger" aria-expanded="false" aria-controls="menu" data-menu-toggle>
       <span class="sr-only" data-menu-label>Open menu</span><i></i><i></i>
     </button>
@@ -89,7 +89,7 @@
 <main>
 
 <!-- ============ HERO — Welcome to Bloom World, with all seven domains (Contentful: Hero · Domain index) ============ -->
-<section class="hero" id="top" aria-labelledby="hero-title" data-section-type="Hero · domain index + quick search">
+<section class="hero" id="top" aria-labelledby="hero-title" data-section-type="Hero · domain index">
   <div class="hero__bg" data-parallax>
     <picture>
       <source media="(max-width: 699px)" srcset="assets/img/hero-lakeside-villas-portrait-1000.webp">
@@ -116,7 +116,7 @@
     <nav class="index" aria-label="The seven Bloom businesses" data-fade>
       <p class="index__head"><span>Bloom World</span><span>7 businesses</span></p>
       <ol>
-        <li><a class="index__row is-lead" href="#real-estate"><img src="assets/img/find-buy-560.webp" width="560" height="373" alt=""><span class="index__no">01</span><span class="index__name">Real Estate<small>Bloom Properties</small></span><svg class="icon"><use href="#i-ne"/></svg></a></li>
+        <li><a class="index__row" href="#real-estate"><img src="assets/img/find-buy-560.webp" width="560" height="373" alt=""><span class="index__no">01</span><span class="index__name">Real Estate<small>Bloom Properties</small></span><svg class="icon"><use href="#i-ne"/></svg></a></li>
         <li><a class="index__row" href="#education"><img src="assets/img/ecosystem-education-520.webp" width="520" height="520" alt=""><span class="index__no">02</span><span class="index__name">Education<small>Bloom Education</small></span><svg class="icon"><use href="#i-ne"/></svg></a></li>
         <li><a class="index__row" href="#hospitality"><img src="assets/img/ecosystem-hospitality-520.webp" width="520" height="520" alt=""><span class="index__no">03</span><span class="index__name">Hospitality<small>Bloom Hospitality</small></span><svg class="icon"><use href="#i-ne"/></svg></a></li>
         <li><a class="index__row" href="#retail"><img src="assets/img/ecosystem-retail-520.webp" width="520" height="520" alt=""><span class="index__no">04</span><span class="index__name">Retail<small>Part of Bloom Holding</small></span><svg class="icon"><use href="#i-ne"/></svg></a></li>
@@ -126,18 +126,6 @@
       </ol>
     </nav>
 
-    <form class="dock" data-dock data-fade novalidate>
-      <p class="dock__label"><svg class="icon"><use href="#i-search"/></svg>Find a property</p>
-      <div class="seg seg--s" role="radiogroup" aria-label="Buy or rent">
-        <input type="radio" name="dmode" id="dock-buy" value="buy" checked><label for="dock-buy">Buy</label>
-        <input type="radio" name="dmode" id="dock-rent" value="rent"><label for="dock-rent">Rent</label>
-        <span class="seg__pill" aria-hidden="true"></span>
-      </div>
-      <label class="dock__field"><span class="sr-only">Community</span>
-        <select id="dock-community"><option value="">All communities</option><option value="zayed-city">Zayed City</option><option value="saadiyat-island">Saadiyat Island</option><option value="al-bateen-marina">Al Bateen Marina</option><option value="jumeirah-village-circle">Jumeirah Village Circle</option><option value="eastern-mangrove-corniche">Eastern Mangrove Corniche</option></select>
-      </label>
-      <button type="submit" class="dock__go">Search homes <svg class="icon"><use href="#i-arrow"/></svg></button>
-    </form>
   </div>
 </section>
 
@@ -217,14 +205,9 @@
 
     <div class="rail-head">
       <h3 class="display display--s" data-lines><span class="line"><span>Five communities across <em>Abu Dhabi and Dubai</em></span></span></h3>
-      <div class="rail-ctrl">
-        <p class="rail-ctrl__count"><span data-rail-now>01</span> / 05</p>
-        <button type="button" class="circle" data-rail-prev aria-label="Previous community"><svg class="icon"><use href="#i-left"/></svg></button>
-        <button type="button" class="circle" data-rail-next aria-label="Next community"><svg class="icon"><use href="#i-arrow"/></svg></button>
-      </div>
     </div>
   </div>
-  <ol class="rail" data-rail tabindex="0" aria-label="Five Bloom communities">
+  <ol class="wrap rail" data-rail aria-label="Five Bloom communities">
     <li class="ccard"><figure><img src="assets/img/community-zayed-city-card-900.webp" srcset="assets/img/community-zayed-city-card-560.webp 560w, assets/img/community-zayed-city-card-900.webp 900w" sizes="(max-width: 699px) 76vw, 22vw" width="900" height="1216" alt="Waterfront plaza at Bloom Living, Zayed City (architectural render)" loading="lazy"><span class="chip">Abu Dhabi</span></figure><h4>Zayed City</h4><p>Bloom Living Abu Dhabi</p><a class="link" href="#search" data-community="zayed-city">Homes here <svg class="icon"><use href="#i-arrow"/></svg></a></li>
     <li class="ccard"><figure><img src="assets/img/community-saadiyat-card-900.webp" srcset="assets/img/community-saadiyat-card-560.webp 560w, assets/img/community-saadiyat-card-900.webp 900w" sizes="(max-width: 699px) 76vw, 22vw" width="900" height="1216" alt="Apartment buildings behind a landscaped podium on Saadiyat Island" loading="lazy"><span class="chip">Abu Dhabi</span></figure><h4>Saadiyat Island</h4><p>Park View, Soho Square</p><a class="link" href="#search" data-community="saadiyat-island">Homes here <svg class="icon"><use href="#i-arrow"/></svg></a></li>
     <li class="ccard"><figure><img src="assets/img/community-al-bateen-card-900.webp" srcset="assets/img/community-al-bateen-card-560.webp 560w, assets/img/community-al-bateen-card-900.webp 900w" sizes="(max-width: 699px) 76vw, 22vw" width="900" height="1216" alt="Aerial view of the marina and waterfront buildings at Al Bateen" loading="lazy"><span class="chip">Abu Dhabi</span></figure><h4>Al Bateen Marina</h4><p>Bloom Marina</p><a class="link" href="#search" data-community="al-bateen-marina">Homes here <svg class="icon"><use href="#i-arrow"/></svg></a></li>
@@ -249,26 +232,27 @@
         <a class="pill pill--ink" href="#education" data-toast="Planned page: /businesses/education" data-reveal>Visit Bloom Education <svg class="icon"><use href="#i-ne"/></svg></a>
       </div>
       <figure class="dom__media" data-mask><img src="assets/img/ecosystem-education-arch-1100.webp" srcset="assets/img/ecosystem-education-arch-640.webp 640w, assets/img/ecosystem-education-arch-1100.webp 1100w" sizes="(max-width: 899px) 92vw, 44vw" width="1080" height="1200" alt="Two pupils in school gowns under a colonnade" loading="lazy" data-parallax-img></figure>
-      <figure class="dom__inset" data-mask><img src="assets/img/vignette-education-520.webp" width="520" height="693" alt="School pupils walking along a palm-shaded lane" loading="lazy"></figure>
     </div>
   </div>
 </section>
 
 <!-- ============ 03 HOSPITALITY (Contentful: Business feature · layout "Full-bleed") ============ -->
-<section class="dom dom--bleed" id="hospitality" aria-labelledby="t-hospitality" data-section-type="03 · Business feature · layout: Full-bleed">
-  <figure class="dom__bg"><img src="assets/img/life-3b-wide-2000.webp" srcset="assets/img/life-3b-wide-1100.webp 1100w, assets/img/life-3b-wide-2000.webp 2000w" sizes="100vw" width="2000" height="1000" alt="Pool terrace with palms at sunset (architectural render)" loading="lazy" data-parallax-img></figure>
-  <div class="wrap dom__over">
-    <header class="chapter chapter--light" data-reveal>
+<section class="dom dom--wide" id="hospitality" aria-labelledby="t-hospitality" data-section-type="03 · Business feature · layout: Wide image">
+  <div class="wrap">
+    <header class="chapter" data-reveal>
       <p class="chapter__no">03<span>/07</span></p>
       <p class="chapter__brand">Hospitality · Bloom Hospitality</p>
       <a class="chapter__url" href="#hospitality" data-toast="Business page on the main site: bloomholding.com/businesses/hospitality">bloomholding.com/businesses/hospitality <svg class="icon"><use href="#i-ne"/></svg></a>
     </header>
-    <div class="dom__card" data-reveal>
-      <h2 class="display" id="t-hospitality">Hospitality</h2>
-      <p class="dom__text">Hotels and serviced apartments with Marriott Downtown, The Abu Dhabi EDITION and Bloom Arjaan by Rotana.</p>
-      <p class="dom__fig"><strong data-count="851">851</strong><span>hotel rooms and serviced apartments</span></p>
-      <a class="pill pill--ink" href="#hospitality" data-toast="Planned page: /businesses/hospitality">Visit Bloom Hospitality <svg class="icon"><use href="#i-ne"/></svg></a>
+    <div class="dom__widehead">
+      <h2 class="display" id="t-hospitality" data-lines><span class="line"><span>Hospitality</span></span></h2>
+      <div data-reveal>
+        <p class="dom__text">Hotels and serviced apartments with Marriott Downtown, The Abu Dhabi EDITION and Bloom Arjaan by Rotana.</p>
+        <p class="dom__fig"><strong data-count="851">851</strong><span>hotel rooms and serviced apartments</span></p>
+        <a class="pill pill--ink" href="#hospitality" data-toast="Planned page: /businesses/hospitality">Visit Bloom Hospitality <svg class="icon"><use href="#i-ne"/></svg></a>
+      </div>
     </div>
+    <figure class="dom__band" data-mask><img src="assets/img/life-3b-wide-2000.webp" srcset="assets/img/life-3b-wide-1100.webp 1100w, assets/img/life-3b-wide-2000.webp 2000w" sizes="(max-width: 1440px) 92vw, 1312px" width="2000" height="1000" alt="Pool terrace with palms at sunset (architectural render)" loading="lazy" data-parallax-img></figure>
   </div>
 </section>
 
@@ -284,38 +268,36 @@
       <div class="dom__copy">
         <h2 class="display" id="t-retail" data-lines><span class="line"><span>Retail</span></span></h2>
         <p class="dom__text" data-reveal>Shops, cafés and everyday conveniences that bring a community's streets to life.</p>
-        <p class="sample" data-reveal>Sample copy and images. Full content and portfolio to follow in discovery.</p>
+        <p class="sample" data-reveal>Sample copy and image. Full content and portfolio to follow in discovery.</p>
         <a class="pill pill--ink" href="#retail" data-toast="Planned page: /businesses/retail" data-reveal>Visit Retail <svg class="icon"><use href="#i-ne"/></svg></a>
       </div>
       <figure class="dom__media" data-mask><img src="assets/img/ecosystem-retail-arch-1100.webp" srcset="assets/img/ecosystem-retail-arch-640.webp 640w, assets/img/ecosystem-retail-arch-1100.webp 1100w" sizes="(max-width: 899px) 92vw, 44vw" width="1080" height="1200" alt="Evening plaza with outdoor dining below apartment buildings (architectural render, sample image)" loading="lazy" data-parallax-img><span class="chip chip--dark">Sample image</span></figure>
-      <figure class="dom__inset" data-mask><img src="assets/img/life-3c-700.webp" width="700" height="933" alt="Roof terrace with a fire bowl and lanterns at dusk (architectural render, sample image)" loading="lazy"></figure>
     </div>
   </div>
 </section>
 
 <!-- ============ 05 HEALTHCARE (Contentful: Business feature · layout "Statement") — sample ============ -->
-<section class="dom dom--statement" id="healthcare" aria-labelledby="t-healthcare" data-section-type="05 · Business feature · layout: Statement (sample content)">
+<section class="dom dom--split" id="healthcare" aria-labelledby="t-healthcare" data-section-type="05 · Business feature · layout: Split (sample content)">
   <div class="wrap">
     <header class="chapter" data-reveal>
       <p class="chapter__no">05<span>/07</span></p>
       <p class="chapter__brand">Healthcare · Part of Bloom Holding</p>
       <a class="chapter__url" href="#healthcare" data-toast="Business page on the main site: bloomholding.com/businesses/healthcare">bloomholding.com/businesses/healthcare <svg class="icon"><use href="#i-ne"/></svg></a>
     </header>
-    <div class="dom__statement">
-      <h2 class="display" id="t-healthcare" data-lines><span class="line"><span>Healthcare</span></span></h2>
-      <p class="dom__quote" data-reveal>Care and wellbeing, close to where people live.</p>
-      <p class="sample" data-reveal>Sample copy and images. Full content and portfolio to follow in discovery.</p>
-      <a class="pill pill--ink" href="#healthcare" data-toast="Planned page: /businesses/healthcare" data-reveal>Visit Healthcare <svg class="icon"><use href="#i-ne"/></svg></a>
-    </div>
-    <div class="dom__pair">
-      <figure data-mask><img src="assets/img/ecosystem-healthcare-arch-1100.webp" srcset="assets/img/ecosystem-healthcare-arch-640.webp 640w, assets/img/ecosystem-healthcare-arch-1100.webp 1100w" sizes="(max-width: 899px) 92vw, 40vw" width="1080" height="1200" alt="People walking a planted path through a residential community (architectural render, sample image)" loading="lazy"><span class="chip chip--dark">Sample image</span></figure>
-      <figure data-mask><img src="assets/img/life-1b-760.webp" width="760" height="1013" alt="Family cycling along a park path beneath a large tree (architectural render, sample image)" loading="lazy"><span class="chip chip--dark">Sample image</span></figure>
+    <div class="dom__grid">
+      <div class="dom__copy">
+        <h2 class="display" id="t-healthcare" data-lines><span class="line"><span>Healthcare</span></span></h2>
+        <p class="dom__text" data-reveal>Care and wellbeing, close to where people live.</p>
+        <p class="sample" data-reveal>Sample copy and image. Full content and portfolio to follow in discovery.</p>
+        <a class="pill pill--ink" href="#healthcare" data-toast="Planned page: /businesses/healthcare" data-reveal>Visit Healthcare <svg class="icon"><use href="#i-ne"/></svg></a>
+      </div>
+      <figure class="dom__media" data-mask><img src="assets/img/ecosystem-healthcare-arch-1100.webp" srcset="assets/img/ecosystem-healthcare-arch-640.webp 640w, assets/img/ecosystem-healthcare-arch-1100.webp 1100w" sizes="(max-width: 899px) 92vw, 54vw" width="1080" height="1200" alt="People walking a planted path through a residential community (architectural render, sample image)" loading="lazy" data-parallax-img><span class="chip chip--dark">Sample image</span></figure>
     </div>
   </div>
 </section>
 
 <!-- ============ 06 FACILITIES MANAGEMENT (Contentful: Business feature · layout "Figure-led") ============ -->
-<section class="dom dom--figure" id="facilities" aria-labelledby="t-facilities" data-section-type="06 · Business feature · layout: Figure-led">
+<section class="dom dom--figure dom--rev" id="facilities" aria-labelledby="t-facilities" data-section-type="06 · Business feature · layout: Split reversed, dark">
   <div class="wrap">
     <header class="chapter chapter--light" data-reveal>
       <p class="chapter__no">06<span>/07</span></p>
@@ -448,17 +430,17 @@
   <h2>Your five points</h2>
   <ol class="brief__list">
     <li><svg class="icon"><use href="#i-check"/></svg><div><strong>Client feedback covered</strong><span>See the list below; every section is outlined with its Contentful section type while this panel is open.</span></div></li>
-    <li><svg class="icon"><use href="#i-check"/></svg><div><strong>Hero says "Welcome to Bloom World" with all domains</strong><span>All seven businesses are listed in the hero's index. <a href="#top">See hero</a></span></div></li>
+    <li><svg class="icon"><use href="#i-check"/></svg><div><strong>Hero says "Welcome to Bloom World" with all domains</strong><span>All seven businesses are listed in the hero's index, with equal weight. <a href="#top">See hero</a></span></div></li>
     <li><svg class="icon"><use href="#i-check"/></svg><div><strong>Each domain has its own section</strong><span>01 Real Estate to 07 Landscaping, each with its own layout and page address. <a href="#education">See 02</a></span></div></li>
-    <li><svg class="icon"><use href="#i-check"/></svg><div><strong>Real Estate and Find a property first</strong><span>Search docked in the hero, then section 01: search, buy and rent journeys, contact points, communities. <a href="#real-estate">See 01</a></span></div></li>
+    <li><svg class="icon"><use href="#i-check"/></svg><div><strong>Real Estate and Find a property first</strong><span>Section 01 is the first and largest section: full property search, buy and rent journeys, contact points, communities. <a href="#real-estate">See 01</a></span></div></li>
     <li><svg class="icon"><use href="#i-check"/></svg><div><strong>Announcements &amp; achievements after the domains</strong><span>Directly after 07 Landscaping. <a href="#news">See section</a></span></div></li>
   </ol>
   <h2>Client feedback</h2>
   <ul class="brief__fb">
     <li><strong>One website, no subdomains.</strong> Shared header, menu and domain rail; each business at bloomholding.com/businesses/…</li>
-    <li><strong>Page types and a section library.</strong> This Home page uses seven section types; business sections share one type with six layouts (Split, Full-bleed, Split reversed, Statement, Figure-led, Gallery).</li>
+    <li><strong>Page types and a section library.</strong> This Home page uses seven section types; business sections share one type with four layouts (Split, Split reversed, Wide image, Gallery) on a light or dark background.</li>
     <li><strong>Marketing edits within the brand.</strong> Sections can be added, removed and reordered in Contentful; colours and fonts come from locked tokens.</li>
-    <li><strong>Buyers and investors first.</strong> Search in the hero and section 01; Talk to sales.</li>
+    <li><strong>Buyers and investors first.</strong> Section 01 opens with the property search; Talk to sales.</li>
     <li><strong>Tenants: clear rental journey.</strong> Rent a home: search, enquire, move in and renew in the app.</li>
     <li><strong>Brokers and corporate.</strong> Contact points in 01, How can we help, menu and footer.</li>
     <li><strong>Retail and Healthcare have their own sections.</strong> 04 and 05, marked as sample content.</li>
