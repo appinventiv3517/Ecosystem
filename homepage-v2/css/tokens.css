@@ -1,0 +1,33 @@
+/* Bloom World tokens: brand colours, type, spacing and motion. Change the brand here. */
+:root {
+  color-scheme: light;
+  --cream: #F8F6EA;
+  --cream-2: #EFEBDA;
+  --red: #962B23;
+  --red-deep: #7E231C;
+  --red-soft: #E2A79F;
+  --ink: #0E0D0C;
+  --ink-2: #171513;
+  --ink-60: rgba(14, 13, 12, .62);
+  --ink-15: rgba(14, 13, 12, .14);
+  --cream-60: rgba(248, 246, 234, .66);
+  --cream-25: rgba(248, 246, 234, .24);
+
+  --serif: "Playfair Display", "Iowan Old Style", Georgia, serif;
+  --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+
+  --max: 1440px;
+  --pad: max(16px, 4.4vw, env(safe-area-inset-left, 0px));
+  --radius: 24px;
+  --radius-s: 14px;
+  --header-h: 64px;
+  --control-h: 44px;
+
+  /* Restrained luxury motion */
+  --ease: cubic-bezier(.22, .61, .21, 1);
+  --ease-io: cubic-bezier(.65, .05, .36, 1);
+  --t-text: 850ms;
+  --t-img: 1100ms;
+  --t-hover: 320ms;
+  --stagger: 100ms;
+}

@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bloom World Homepage</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Bloom Holding: seven businesses and five communities across Abu Dhabi and Dubai. Find a property in Bloom World.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/hero-lakeside-villas-2400.webp" imagesrcset="assets/img/hero-lakeside-villas-1600.webp 1600w, assets/img/hero-lakeside-villas-2400.webp 2400w" imagesizes="100vw" media="(min-width: 700px)">
+<link rel="preload" as="image" href="assets/img/hero-lakeside-villas-portrait-1000.webp" media="(max-width: 699px)">
+<script>
+  /* Motion is opt-in: only when scripts run and the visitor has not asked for less motion. */
+  (function () {
+    var d = document.documentElement;
+    var off = /motion=off/.test(location.search) || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!off) d.classList.add('motion', 'is-loading');
+    /* Safety net: never leave the loader or hidden content up if a script fails. */
+    setTimeout(function () { d.classList.remove('is-loading'); d.classList.add('is-ready'); if (!window.bloomBooted) d.classList.remove('motion'); }, 3200);
+  })();
+</script>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- Loader: burgundy curtain with the wordmark while the hero photograph decodes (motion only) -->
+<div class="loader" aria-hidden="true" data-loader>
+  <img src="assets/brand/wordmark-cream.png" width="762" height="237" alt="">
+</div>
+
+<a class="skip" href="#real-estate">Skip to Find a property</a>
+
+<!-- Header: fixed, never resizes. Its backdrop fades in once the hero is passed. -->
+<header class="header" data-header>
+  <div class="header__bar">
+    <a class="header__logo" href="#top" aria-label="Bloom Holding, back to top">
+      <img class="logo--light" src="assets/brand/wordmark-cream.png" width="762" height="237" alt="Bloom">
+      <img class="logo--dark" src="assets/brand/wordmark-red.png" width="762" height="237" alt="" aria-hidden="true">
+    </a>
+    <div class="header__actions">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" class="lang__btn is-active" aria-pressed="true">EN</button>
+        <button type="button" class="lang__btn" aria-pressed="false" lang="ar" data-toast="The Arabic site is out of scope for this prototype.">AR</button>
+      </div>
+      <a class="pill pill--line header__contact" href="#contact">Contact</a>
+      <a class="pill pill--red header__find" href="#real-estate">Find a property</a>
+      <button type="button" class="burger" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+        <span class="sr-only" data-menu-label>Open menu</span>
+        <i></i><i></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Full-screen navigation -->
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" data-menu hidden>
+  <div class="menu__inner">
+    <nav class="menu__main" aria-label="Main">
+      <p class="menu__label">Bloom World</p>
+      <ol class="menu__list">
+        <li><a href="#real-estate" data-menu-img="assets/img/find-buy-tall-1000.webp"><span>01</span>Find a property</a></li>
+        <li><a href="#communities" data-menu-img="assets/img/community-saadiyat-card-900.webp"><span>02</span>Communities</a></li>
+        <li><a href="#about" data-menu-img="assets/img/about-aerial-1000.webp"><span>03</span>About Bloom</a></li>
+        <li><a href="#businesses" data-menu-img="assets/img/ecosystem-education-arch-1100.webp"><span>04</span>Our businesses</a></li>
+        <li><a href="#story" data-menu-img="assets/img/life-3b-760.webp"><span>05</span>Our story</a></li>
+        <li><a href="#e-services" data-menu-img="assets/img/life-2b-760.webp"><span>06</span>E-Services</a></li>
+        <li><a href="#news" data-menu-img="assets/img/life-4b-760.webp"><span>07</span>Announcements</a></li>
+      </ol>
+    </nav>
+    <figure class="menu__media" aria-hidden="true">
+      <img src="assets/img/find-buy-tall-1000.webp" alt="" data-menu-photo>
+    </figure>
+    <div class="menu__side">
+      <div>
+        <p class="menu__label">Businesses</p>
+        <ul class="menu__small menu__small--2">
+          <li><a href="#real-estate">Real Estate</a></li>
+          <li><a href="#education">Education</a></li>
+          <li><a href="#hospitality">Hospitality</a></li>
+          <li><a href="#retail">Retail</a></li>
+          <li><a href="#healthcare">Healthcare</a></li>
+          <li><a href="#facilities">Facilities Management</a></li>
+          <li><a href="#landscape">Landscaping</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="menu__label">I'm here to</p>
+        <ul class="menu__small">
+          <li><a href="#real-estate" data-mode="buy">Buy or invest</a></li>
+          <li><a href="#real-estate" data-mode="rent">Rent a home</a></li>
+          <li><a href="#e-services" data-service="2">Work with Bloom as a broker</a></li>
+          <li><a href="#contact">Corporate and media</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="menu__label">Contact</p>
+        <ul class="menu__small">
+          <li><a href="tel:80025666">800 Bloom (25666)</a></li>
+          <li><a href="mailto:customerservice@bloomholding.com">customerservice@<wbr>bloomholding.com</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ============ Section: Hero (Contentful: hero) ============ -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero__media" data-parallax>
+    <picture>
+      <source media="(max-width: 699px)" srcset="assets/img/hero-lakeside-villas-portrait-1000.webp">
+      <img src="assets/img/hero-lakeside-villas-2400.webp" srcset="assets/img/hero-lakeside-villas-1600.webp 1600w, assets/img/hero-lakeside-villas-2400.webp 2400w" sizes="100vw" width="2400" height="1350" alt="Villas along a landscaped lake edge in a Bloom community (architectural render)" fetchpriority="high" data-hero-img>
+    </picture>
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+  <div class="hero__content wrap">
+    <p class="hero__kicker" data-hero-fade>Bloom Holding · Abu Dhabi &amp; Dubai</p>
+    <h1 class="hero__title" id="hero-title">
+      <span class="line"><span>Welcome to</span></span>
+      <span class="line"><span><em>Bloom World</em></span></span>
+    </h1>
+    <div class="hero__foot">
+      <p class="hero__text" data-hero-fade>Seven businesses and five communities, connected: homes, schools, hotels, shops, care, and the teams who look after every street and garden.</p>
+      <a class="hero__cta" href="#real-estate" data-hero-fade>
+        <span>Find a property</span>
+        <span class="hero__cta-dot"><svg class="icon"><use href="#i-arrow"/></svg></span>
+      </a>
+    </div>
+  </div>
+  <nav class="hero__nav" aria-label="Bloom businesses" data-hero-fade>
+    <ol class="wrap">
+      <li><a href="#real-estate"><span>01</span>Real Estate</a></li>
+      <li><a href="#education"><span>02</span>Education</a></li>
+      <li><a href="#hospitality"><span>03</span>Hospitality</a></li>
+      <li><a href="#retail"><span>04</span>Retail</a></li>
+      <li><a href="#healthcare"><span>05</span>Healthcare</a></li>
+      <li><a href="#facilities"><span>06</span>Facilities Management</a></li>
+      <li><a href="#landscape"><span>07</span>Landscaping</a></li>
+    </ol>
+  </nav>
+</section>
+
+<!-- ============ Section: Real Estate — property search (Contentful: propertySearch) ============ -->
+<section class="estate" id="real-estate" aria-labelledby="estate-title">
+  <div class="wrap estate__grid">
+    <div class="estate__main">
+      <p class="eyebrow" data-reveal>Real Estate · Bloom Properties</p>
+      <h2 class="display estate__title" id="estate-title" data-lines>
+        <span class="line"><span>Find your place</span></span>
+        <span class="line"><span>in <em>Bloom World.</em></span></span>
+      </h2>
+      <p class="lede" data-reveal>Apartments, townhouses and villas across five communities in Abu Dhabi and Dubai. Search homes to buy, invest in, or rent.</p>
+
+      <form class="search" data-search data-reveal novalidate>
+        <div class="seg" role="radiogroup" aria-label="Buy or rent">
+          <input type="radio" name="mode" id="mode-buy" value="buy" checked>
+          <label for="mode-buy">Buy</label>
+          <input type="radio" name="mode" id="mode-rent" value="rent">
+          <label for="mode-rent">Rent</label>
+          <span class="seg__pill" aria-hidden="true"></span>
+        </div>
+        <div class="search__row">
+          <label class="field">
+            <span class="field__label">Community</span>
+            <select id="search-community" name="community">
+              <option value="">All communities</option>
+              <option value="zayed-city">Zayed City</option>
+              <option value="saadiyat-island">Saadiyat Island</option>
+              <option value="al-bateen-marina">Al Bateen Marina</option>
+              <option value="jumeirah-village-circle">Jumeirah Village Circle</option>
+              <option value="eastern-mangrove-corniche">Eastern Mangrove Corniche</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">Property type</span>
+            <select id="search-type" name="type">
+              <option value="">Any type</option>
+              <option>Apartment</option>
+              <option>Townhouse</option>
+              <option>Villa</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">Bedrooms</span>
+            <select id="search-beds" name="beds">
+              <option value="">Any</option>
+              <option>Studio</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option>
+            </select>
+          </label>
+          <button class="search__go" type="submit"><svg class="icon"><use href="#i-search"/></svg><span>Search</span></button>
+        </div>
+        <p class="search__note" role="status" data-search-note>Prototype: listings are not connected yet.</p>
+      </form>
+
+      <ul class="routes" data-reveal>
+        <li><a href="#real-estate" data-mode="buy"><strong>Buy a home</strong><span>Homes for sale</span></a></li>
+        <li><a href="#contact"><strong>Invest with Bloom</strong><span>Talk to sales</span></a></li>
+        <li><a href="#real-estate" data-mode="rent"><strong>Rent a home</strong><span>Leasing portfolio</span></a></li>
+        <li><a href="#e-services" data-service="2"><strong>Brokers</strong><span>Partners App</span></a></li>
+        <li><a href="#contact"><strong>Corporate</strong><span>Contact points</span></a></li>
+      </ul>
+    </div>
+
+    <figure class="estate__media" data-mask>
+      <img class="is-on" src="assets/img/find-buy-tall-1000.webp" srcset="assets/img/find-buy-tall-640.webp 640w, assets/img/find-buy-tall-1000.webp 1000w" sizes="(max-width: 899px) 92vw, 36vw" width="1000" height="1250" alt="Two-storey villa with arched windows and a landscaped drive (architectural render)" data-mode-img="buy">
+      <img src="assets/img/find-rent-tall-1000.webp" srcset="assets/img/find-rent-tall-640.webp 640w, assets/img/find-rent-tall-1000.webp 1000w" sizes="(max-width: 899px) 92vw, 36vw" width="1000" height="1250" alt="Low-rise apartment buildings behind palm trees" loading="lazy" data-mode-img="rent">
+      <figcaption class="estate__fact">
+        <strong data-fact-num>6,500+</strong>
+        <span data-fact-text>residential units delivered</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Section: Communities — card rail (Contentful: cardRail) ============ -->
+<section class="communities" id="communities" aria-labelledby="communities-title">
+  <div class="wrap communities__head">
+    <h2 class="display" id="communities-title" data-lines>
+      <span class="line"><span>Communities designed</span></span>
+      <span class="line"><span>around <em>life.</em></span></span>
+    </h2>
+    <div class="rail-ctrl">
+      <p class="rail-ctrl__count" aria-live="polite"><span data-rail-now>01</span><span class="rail-ctrl__sep">/</span><span>05</span></p>
+      <div class="rail-ctrl__bar" aria-hidden="true"><i data-rail-fill></i></div>
+      <button type="button" class="circle" data-rail-prev aria-label="Previous community"><svg class="icon"><use href="#i-left"/></svg></button>
+      <button type="button" class="circle" data-rail-next aria-label="Next community"><svg class="icon"><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+  <ol class="rail" data-rail tabindex="0" aria-label="Five Bloom communities. Use the arrow keys to move.">
+    <li class="card" data-card>
+      <figure class="card__media"><img src="assets/img/community-zayed-city-card-900.webp" srcset="assets/img/community-zayed-city-card-560.webp 560w, assets/img/community-zayed-city-card-900.webp 900w" sizes="(max-width: 699px) 80vw, 30vw" width="900" height="1216" alt="Waterfront plaza framed by mid-rise buildings at Bloom Living, Zayed City (architectural render)" loading="lazy"><span class="tag">Abu Dhabi</span></figure>
+      <div class="card__body"><span class="card__num">01</span><h3>Zayed City</h3><p>A new community living experience, and home to Bloom Living.</p><p class="card__devs">Bloom Living Abu Dhabi</p><a class="link" href="#real-estate" data-community="zayed-city">Find a home here <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    </li>
+    <li class="card" data-card>
+      <figure class="card__media"><img src="assets/img/community-saadiyat-card-900.webp" srcset="assets/img/community-saadiyat-card-560.webp 560w, assets/img/community-saadiyat-card-900.webp 900w" sizes="(max-width: 699px) 80vw, 30vw" width="900" height="1216" alt="Apartment buildings behind a landscaped podium on Saadiyat Island" loading="lazy"><span class="tag">Abu Dhabi</span></figure>
+      <div class="card__body"><span class="card__num">02</span><h3>Saadiyat Island</h3><p>Where nature meets culture, minutes from downtown.</p><p class="card__devs">Park View, Soho Square</p><a class="link" href="#real-estate" data-community="saadiyat-island">Find a home here <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    </li>
+    <li class="card" data-card>
+      <figure class="card__media"><img src="assets/img/community-al-bateen-card-900.webp" srcset="assets/img/community-al-bateen-card-560.webp 560w, assets/img/community-al-bateen-card-900.webp 900w" sizes="(max-width: 699px) 80vw, 30vw" width="900" height="1216" alt="Aerial view of the marina and waterfront buildings at Al Bateen" loading="lazy"><span class="tag">Abu Dhabi</span></figure>
+      <div class="card__body"><span class="card__num">03</span><h3>Al Bateen Marina</h3><p>A waterfront escape from the city buzz.</p><p class="card__devs">Bloom Marina</p><a class="link" href="#real-estate" data-community="al-bateen-marina">Find a home here <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    </li>
+    <li class="card" data-card>
+      <figure class="card__media"><img src="assets/img/community-jvc-card-900.webp" srcset="assets/img/community-jvc-card-560.webp 560w, assets/img/community-jvc-card-900.webp 900w" sizes="(max-width: 699px) 80vw, 30vw" width="900" height="1216" alt="Two residential towers seen through palm fronds in Jumeirah Village Circle" loading="lazy"><span class="tag">Dubai</span></figure>
+      <div class="card__body"><span class="card__num">04</span><h3>Jumeirah Village Circle</h3><p>A dynamic lifestyle in the heart of JVC.</p><p class="card__devs">Bloom Towers, Bloom Heights</p><a class="link" href="#real-estate" data-community="jumeirah-village-circle">Find a home here <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    </li>
+    <li class="card" data-card>
+      <figure class="card__media"><img src="assets/img/community-eastern-mangrove-card-900.webp" srcset="assets/img/community-eastern-mangrove-card-560.webp 560w, assets/img/community-eastern-mangrove-card-900.webp 900w" sizes="(max-width: 699px) 80vw, 30vw" width="900" height="1216" alt="Mediterranean-style villa with arches and bougainvillea at Bloom Gardens" loading="lazy"><span class="tag">Abu Dhabi</span></figure>
+      <div class="card__body"><span class="card__num">05</span><h3>Eastern Mangrove Corniche</h3><p>A coveted address beside the mangroves.</p><p class="card__devs">Bloom Gardens, Faya, Aldhay</p><a class="link" href="#real-estate" data-community="eastern-mangrove-corniche">Find a home here <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ Section: About Bloom — text and image with figures (Contentful: textAndImage + figuresGrid) ============ -->
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="wrap about__grid">
+    <figure class="about__media" data-mask>
+      <img src="assets/img/about-aerial-1800.webp" srcset="assets/img/about-aerial-1000.webp 1000w, assets/img/about-aerial-1800.webp 1800w" sizes="(max-width: 899px) 92vw, 50vw" width="1800" height="1200" alt="Aerial view of a lakeside town centre at Bloom Living (architectural render)" loading="lazy" data-parallax-img>
+    </figure>
+    <div class="about__copy">
+      <p class="eyebrow" data-reveal>About Bloom</p>
+      <h2 class="display display--m" id="about-title" data-lines>
+        <span class="line"><span>Thoughtfully building</span></span>
+        <span class="line"><span>communities. Creating</span></span>
+        <span class="line"><span>lasting <em>value.</em></span></span>
+      </h2>
+      <p class="lede" data-reveal>We are a master developer committed to curating premium communities that provide a high standard of living.</p>
+      <dl class="stats" data-reveal>
+        <div><dt>Businesses in Bloom Holding</dt><dd data-count="7">7</dd></div>
+        <div><dt>Communities across Abu Dhabi and Dubai</dt><dd data-count="5">5</dd></div>
+        <div><dt>Residential units in the leasing portfolio</dt><dd data-count="1000" data-suffix="+">1,000+</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Section: What we do — one section per business (Contentful: businessFeature, repeated) ============ -->
+<div class="wwd" id="businesses">
+  <div class="wrap wwd__head">
+    <p class="eyebrow" data-reveal>What we do</p>
+    <h2 class="display" data-lines>
+      <span class="line"><span>Seven businesses.</span></span>
+      <span class="line"><span>One connected <em>world.</em></span></span>
+    </h2>
+  </div>
+  <div class="wrap wwd__grid">
+    <nav class="wwd__rail" aria-label="Businesses">
+      <ol>
+        <li><a href="#real-estate"><span>01</span>Real Estate<small>Above</small></a></li>
+        <li><a href="#education" data-rail-link="education"><span>02</span>Education</a></li>
+        <li><a href="#hospitality" data-rail-link="hospitality"><span>03</span>Hospitality</a></li>
+        <li><a href="#retail" data-rail-link="retail"><span>04</span>Retail</a></li>
+        <li><a href="#healthcare" data-rail-link="healthcare"><span>05</span>Healthcare</a></li>
+        <li><a href="#facilities" data-rail-link="facilities"><span>06</span>Facilities Management</a></li>
+        <li><a href="#landscape" data-rail-link="landscape"><span>07</span>Landscaping</a></li>
+      </ol>
+      <p class="wwd__note">Every business has its own page on the main site, for example /businesses/retail.</p>
+    </nav>
+    <div class="wwd__list">
+      <section class="biz" id="education" aria-labelledby="biz-education" data-biz>
+        <figure class="biz__media" data-mask><img src="assets/img/ecosystem-education-card-900.webp" srcset="assets/img/ecosystem-education-card-560.webp 560w, assets/img/ecosystem-education-card-900.webp 900w" sizes="(max-width: 899px) 92vw, 40vw" width="900" height="1216" alt="Two pupils in school gowns under a colonnade" loading="lazy"></figure>
+        <div class="biz__copy">
+          <p class="biz__brand"><span>02</span>Bloom Education</p>
+          <h3 class="biz__title" id="biz-education">Education</h3>
+          <p>Schools anchor Bloom's communities, from Brighton College to Bloom World Academy.</p>
+          <p class="biz__fact"><strong>15</strong><span>schools serving more than 20,000 students</span></p>
+          <a class="link" href="#businesses" data-toast="Planned page: /businesses/education">Visit Bloom Education <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+      <section class="biz" id="hospitality" aria-labelledby="biz-hospitality" data-biz>
+        <figure class="biz__media" data-mask><img src="assets/img/ecosystem-hospitality-card-900.webp" srcset="assets/img/ecosystem-hospitality-card-560.webp 560w, assets/img/ecosystem-hospitality-card-900.webp 900w" sizes="(max-width: 899px) 92vw, 40vw" width="900" height="1216" alt="Hotel bedroom with a view over a marina" loading="lazy"></figure>
+        <div class="biz__copy">
+          <p class="biz__brand"><span>03</span>Bloom Hospitality</p>
+          <h3 class="biz__title" id="biz-hospitality">Hospitality</h3>
+          <p>Hotels and serviced apartments with Marriott Downtown, The Abu Dhabi EDITION and Bloom Arjaan by Rotana.</p>
+          <p class="biz__fact"><strong>851</strong><span>hotel rooms and serviced apartments</span></p>
+          <a class="link" href="#businesses" data-toast="Planned page: /businesses/hospitality">Visit Bloom Hospitality <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+      <section class="biz" id="retail" aria-labelledby="biz-retail" data-biz>
+        <figure class="biz__media" data-mask><img src="assets/img/ecosystem-retail-card-900.webp" srcset="assets/img/ecosystem-retail-card-560.webp 560w, assets/img/ecosystem-retail-card-900.webp 900w" sizes="(max-width: 899px) 92vw, 40vw" width="900" height="1216" alt="Evening plaza with outdoor dining below apartment buildings (architectural render, sample image)" loading="lazy"><span class="tag tag--dark">Sample image</span></figure>
+        <div class="biz__copy">
+          <p class="biz__brand"><span>04</span>Part of Bloom Holding</p>
+          <h3 class="biz__title" id="biz-retail">Retail</h3>
+          <p>Shops, cafés and everyday conveniences that bring a community's streets to life.</p>
+          <p class="sample">Sample copy and image. Full content and portfolio to follow in discovery.</p>
+          <a class="link" href="#businesses" data-toast="Planned page: /businesses/retail">Visit Retail <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+      <section class="biz" id="healthcare" aria-labelledby="biz-healthcare" data-biz>
+        <figure class="biz__media" data-mask><img src="assets/img/ecosystem-healthcare-card-900.webp" srcset="assets/img/ecosystem-healthcare-card-560.webp 560w, assets/img/ecosystem-healthcare-card-900.webp 900w" sizes="(max-width: 899px) 92vw, 40vw" width="900" height="1216" alt="People walking a planted path through a residential community (architectural render, sample image)" loading="lazy"><span class="tag tag--dark">Sample image</span></figure>
+        <div class="biz__copy">
+          <p class="biz__brand"><span>05</span>Part of Bloom Holding</p>
+          <h3 class="biz__title" id="biz-healthcare">Healthcare</h3>
+          <p>Care and wellbeing, close to where people live.</p>
+          <p class="sample">Sample copy and image. Full content and portfolio to follow in discovery.</p>
+          <a class="link" href="#businesses" data-toast="Planned page: /businesses/healthcare">Visit Healthcare <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+      <section class="biz" id="facilities" aria-labelledby="biz-facilities" data-biz>
+        <figure class="biz__media" data-mask><img src="assets/img/ecosystem-facilities-card-900.webp" srcset="assets/img/ecosystem-facilities-card-560.webp 560w, assets/img/ecosystem-facilities-card-900.webp 900w" sizes="(max-width: 899px) 92vw, 40vw" width="900" height="1216" alt="Three Bloom facilities team members walking through a landscaped walkway" loading="lazy"></figure>
+        <div class="biz__copy">
+          <p class="biz__brand"><span>06</span>Bloom Facilities Management</p>
+          <h3 class="biz__title" id="biz-facilities">Facilities Management</h3>
+          <p>Community and facilities management that keeps homes, buildings and shared spaces running day to day.</p>
+          <p class="biz__fact"><strong>8,500+</strong><span>units managed</span></p>
+          <a class="link" href="#businesses" data-toast="Planned page: /businesses/facilities-management">Visit Bloom Facilities Management <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+      <section class="biz" id="landscape" aria-labelledby="biz-landscape" data-biz>
+        <figure class="biz__media" data-mask><img src="assets/img/ecosystem-landscape-card-900.webp" srcset="assets/img/ecosystem-landscape-card-560.webp 560w, assets/img/ecosystem-landscape-card-900.webp 900w" sizes="(max-width: 899px) 92vw, 40vw" width="900" height="1216" alt="Landscaper laying turf beside planted beds, seen from above" loading="lazy"></figure>
+        <div class="biz__copy">
+          <p class="biz__brand"><span>07</span>Bloom Landscape</p>
+          <h3 class="biz__title" id="biz-landscape">Landscaping</h3>
+          <p>Design, construction and maintenance of the parks, streets and gardens between the buildings.</p>
+          <a class="link" href="#businesses" data-toast="Planned page: /businesses/landscaping">Visit Bloom Landscape <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Section: Our story — timeline (Contentful: storyTimeline) ============ -->
+<section class="story" id="story" aria-labelledby="story-title" data-story>
+  <div class="story__stage">
+    <div class="wrap story__top">
+      <h2 class="story__title" id="story-title">Our story in figures</h2>
+      <p class="story__note">Dated milestones will be supplied by Bloom. Until then, each chapter is a verified figure.</p>
+    </div>
+    <div class="wrap story__body">
+      <div class="story__figs" aria-live="polite">
+        <div class="story__fig is-on" data-chapter><p class="story__big">6,500+</p><p class="story__cap"><strong>Homes</strong>Residential units delivered.</p></div>
+        <div class="story__fig" data-chapter><p class="story__big">15</p><p class="story__cap"><strong>Schools</strong>Serving more than 20,000 students.</p></div>
+        <div class="story__fig" data-chapter><p class="story__big">851</p><p class="story__cap"><strong>Hospitality</strong>Hotel rooms and serviced apartments.</p></div>
+        <div class="story__fig" data-chapter><p class="story__big">8,500+</p><p class="story__cap"><strong>Care</strong>Units managed by Bloom Facilities Management.</p></div>
+        <div class="story__fig" data-chapter><p class="story__big">25,000+</p><p class="story__cap"><strong>Next</strong>Residential units in the pipeline.</p></div>
+      </div>
+      <div class="story__media" aria-hidden="true">
+        <img class="is-on" src="assets/img/life-1c-700.webp" width="700" height="933" alt="" loading="lazy">
+        <img src="assets/img/life-2c-700.webp" width="700" height="933" alt="" loading="lazy">
+        <img src="assets/img/life-3b-760.webp" width="760" height="1013" alt="" loading="lazy">
+        <img src="assets/img/life-4b-760.webp" width="760" height="1013" alt="" loading="lazy">
+        <img src="assets/img/hero-lake-bridge-portrait-960.webp" width="960" height="1280" alt="" loading="lazy">
+      </div>
+    </div>
+    <div class="wrap story__timeline">
+      <div class="story__track" aria-hidden="true"><i data-story-fill></i></div>
+      <ol class="story__years" role="tablist" aria-label="Story chapters">
+        <li><button type="button" role="tab" aria-selected="true" data-chapter-go="0"><span>01</span>Homes</button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-chapter-go="1"><span>02</span>Schools</button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-chapter-go="2"><span>03</span>Hospitality</button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-chapter-go="3"><span>04</span>Care</button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-chapter-go="4"><span>05</span>Next</button></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Section: E-Services (Contentful: serviceRoutes) ============ -->
+<section class="eserv" id="e-services" aria-labelledby="eserv-title" data-eserv>
+  <div class="wrap eserv__grid">
+    <div class="eserv__copy">
+      <p class="eyebrow" data-reveal>E-Services</p>
+      <h2 class="display display--m" id="eserv-title" data-lines>
+        <span class="line"><span>Everything you need,</span></span>
+        <span class="line"><span>closer to <em>home.</em></span></span>
+      </h2>
+      <ol class="svc" role="tablist" aria-label="Bloom services">
+        <li><button type="button" role="tab" aria-selected="true" data-svc="0"><span class="svc__num">01</span><span class="svc__name">Bloom Community App</span><span class="svc__who">Residents and homeowners</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-svc="1"><span class="svc__num">02</span><span class="svc__name">Bloom Super App</span><span class="svc__who">Property owners</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-svc="2"><span class="svc__num">03</span><span class="svc__name">Bloom Partners App</span><span class="svc__who">Agencies and brokers</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-svc="3"><span class="svc__num">04</span><span class="svc__name">Construction updates</span><span class="svc__who">Owners of off-plan homes</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-svc="4"><span class="svc__num">05</span><span class="svc__name">Call 800 Bloom</span><span class="svc__who">Customer service</span></button></li>
+      </ol>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone" aria-live="polite">
+        <div class="phone__screen" data-phone>
+          <div class="screen is-on">
+            <p class="screen__app">Bloom Community App</p>
+            <p class="screen__h">For residents and homeowners</p>
+            <ul><li>Service requests</li><li>Amenity bookings</li><li>Moving in and out</li><li>Tenancy renewals</li><li>Service charges</li></ul>
+          </div>
+          <div class="screen">
+            <p class="screen__app">Bloom Super App</p>
+            <p class="screen__h">For property owners</p>
+            <ul><li>Payments</li><li>Property documents</li><li>Construction updates</li></ul>
+          </div>
+          <div class="screen">
+            <p class="screen__app">Bloom Partners App</p>
+            <p class="screen__h">For agencies and brokers</p>
+            <ul><li>Onboarding</li><li>Live inventory</li><li>Leads</li><li>Commission tracking</li></ul>
+          </div>
+          <div class="screen">
+            <p class="screen__app">Construction updates</p>
+            <p class="screen__h">In the Bloom Super App</p>
+            <ul><li>Follow the progress of your home</li><li>Updates for off-plan owners</li></ul>
+          </div>
+          <div class="screen">
+            <p class="screen__app">800 Bloom</p>
+            <p class="screen__h">Speak to customer service</p>
+            <ul><li>800 Bloom (25666)</li><li>+971 2 696 9500 outside UAE</li><li>customerservice@bloomholding.com</li></ul>
+          </div>
+          <p class="screen__foot">Illustrative screen</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Section: Announcements and Achievements (Contentful: newsFeature) ============ -->
+<section class="news" id="news" aria-labelledby="news-title">
+  <div class="wrap">
+    <div class="news__head">
+      <h2 class="display display--m" id="news-title" data-lines>
+        <span class="line"><span>Announcements &amp;</span></span>
+        <span class="line"><span><em>achievements</em></span></span>
+      </h2>
+      <p class="news__notice">Placeholder items. Bloom's own announcements and awards will be added from Contentful.</p>
+    </div>
+    <div class="news__grid">
+      <article class="news__feature">
+        <figure data-mask><img src="assets/img/hero-marina-1400.webp" srcset="assets/img/hero-marina-1400.webp 1400w, assets/img/hero-marina-2000.webp 2000w" sizes="(max-width: 899px) 92vw, 56vw" width="1400" height="933" alt="Marina-side buildings lit at dusk, with boats in the foreground" loading="lazy"><span class="tag">Placeholder</span></figure>
+        <p class="news__meta">Announcement · Date to follow</p>
+        <h3>Featured announcement headline goes here</h3>
+        <p>A short summary of Bloom's lead story will sit here, written and approved by Bloom's communications team.</p>
+      </article>
+      <ul class="news__list">
+        <li><img src="assets/img/life-4a-460.webp" width="460" height="613" alt="" loading="lazy"><div><p class="news__meta">Achievement · Placeholder</p><h3>Award or recognition headline</h3></div></li>
+        <li><img src="assets/img/life-1b-480.webp" width="480" height="640" alt="" loading="lazy"><div><p class="news__meta">Community · Placeholder</p><h3>Community news headline</h3></div></li>
+        <li><img src="assets/img/life-2a-460.webp" width="460" height="613" alt="" loading="lazy"><div><p class="news__meta">Announcement · Placeholder</p><h3>Project milestone headline</h3></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer" id="contact">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="footer__news">
+        <h2 class="display display--s">Stay close to <em>Bloom World.</em></h2>
+        <form class="newsletter" data-newsletter novalidate>
+          <label class="sr-only" for="news-email">Email address</label>
+          <input id="news-email" type="email" name="email" placeholder="Email address" autocomplete="email" required>
+          <button type="submit" class="pill pill--cream">Subscribe</button>
+        </form>
+        <p class="newsletter__note" role="status" data-newsletter-note>Prototype: nothing is sent.</p>
+      </div>
+      <nav class="footer__cols" aria-label="Footer">
+        <div><h3>Explore</h3><ul><li><a href="#real-estate">Find a property</a></li><li><a href="#communities">Communities</a></li><li><a href="#about">About Bloom</a></li><li><a href="#story">Our story</a></li><li><a href="#news">Announcements</a></li></ul></div>
+        <div><h3>Businesses</h3><ul><li><a href="#real-estate">Real Estate</a></li><li><a href="#education">Education</a></li><li><a href="#hospitality">Hospitality</a></li><li><a href="#retail">Retail</a></li><li><a href="#healthcare">Healthcare</a></li><li><a href="#facilities">Facilities Management</a></li><li><a href="#landscape">Landscaping</a></li></ul></div>
+        <div><h3>I'm here to</h3><ul><li><a href="#real-estate" data-mode="buy">Buy or invest</a></li><li><a href="#real-estate" data-mode="rent">Rent a home</a></li><li><a href="#e-services" data-service="2">Work as a broker</a></li><li><a href="#e-services" data-service="0">Get resident services</a></li></ul></div>
+        <div><h3>Contact</h3><ul><li><a href="tel:80025666">800 Bloom (25666)</a></li><li><a href="tel:+97126969500">+971 2 696 9500</a></li><li><a href="mailto:customerservice@bloomholding.com">customerservice@<wbr>bloomholding.com</a></li></ul>
+          <ul class="footer__social" aria-label="Bloom on social media"><li><a href="https://www.instagram.com/bloomholding/" rel="noopener">Instagram</a></li><li><a href="https://www.linkedin.com/company/bloom-properties/" rel="noopener">LinkedIn</a></li><li><a href="https://www.facebook.com/BloomHolding" rel="noopener">Facebook</a></li><li><a href="https://www.youtube.com/c/BloomHoldings" rel="noopener">YouTube</a></li></ul>
+        </div>
+      </nav>
+    </div>
+    <div class="footer__mark">
+      <img src="assets/brand/wordmark-cream.png" width="762" height="237" alt="Bloom" loading="lazy">
+      <p class="footer__giant" aria-hidden="true">Bloom World</p>
+    </div>
+    <p class="footer__legal">© 2026 Bloom Holding · Prototype for review · Business pages planned at /businesses/…</p>
+  </div>
+</footer>
+
+<div class="toast" role="status" aria-live="polite" data-toast-box></div>
+
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/ScrollTrigger.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
