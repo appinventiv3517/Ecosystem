@@ -38,3 +38,9 @@ Only verified figures. Retail and Healthcare copy and images are samples; announ
 awards are placeholders. Motion uses transform and opacity only: a short burgundy loader while
 the hero photograph decodes, masked headline reveals, image rises, counting figures and a light
 parallax. Nothing is pinned or scrolls sideways on desktop; on phones the communities swipe natively. Reduced motion turns all of it off.
+
+## One-file copy
+
+`python3 tools/build_standalone.py` writes `dist/bloom-world-homepage.html` (git-ignored): one
+self-contained file that opens straight from disk, with styles, GSAP, the page's modules and every
+picture embedded. Only Google Fonts is fetched; offline the page uses fallback fonts.
