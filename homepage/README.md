@@ -63,7 +63,7 @@ drive the ecosystem without the modules importing one another.
 | Unclear brand positioning | The hero welcomes you to Bloom World: all seven businesses travel one orbit around "Curated Community Living", each named, with its brand under the one at the front; the About section carries the master-developer statement and the RFP figures |
 | Limited visibility of user journeys | The hero's two actions (Find a Home, Explore Bloom World), every hero arch, and the header's four destinations lead straight into the page; the day in the glimpses ends on "Find your place in Bloom World" |
 | Fragmented property discovery | Find Your Property: two big Buy and Rent pathways drive one search (community, type, bedrooms, and a budget that changes with the pathway), with featured developments that search or register interest in one click |
-| Disconnected ecosystem storytelling | Glimpses of Bloom World: "I want to… live, learn, stay, shop, heal, rest easy, breathe, belong". A picker wheel turns through the verbs; each is answered by a Bloom business (the last by the communities) with its picture in one tall Bloom arch and a link to its own website |
+| Disconnected ecosystem storytelling | Glimpses of Bloom World: "I want to… live, learn, stay, shop, heal, rest easy, breathe, belong" as a deck of eight arch cards, one per business (the last answered by the communities). Scrolling deals each card into a row called "Your Bloom World", which fills as you go; the room takes on each business's colour, and each answer links to that business's website |
 | Limited community discovery | A draggable editorial gallery of the five communities; each card names its Bloom developments and links straight into the search for that community |
 | Customer service discoverability | A full section, not a footer link: say what you need to do and the matching pathway highlights |
 
@@ -74,8 +74,9 @@ full-screen opening picture, a scrubbed "camera pull-back" that closes that pict
 front arch of the Bloom World orbit, which holds still and shows the same picture with the same
 crop, so the hand-over cannot be seen (transform only: the picture is counter-scaled every frame
 so the arch never shows an edge), a draggable orbit that turns, tilts and leans towards the
-pointer, a picker wheel of verbs turned by the scroll (the glimpses hold still and step through
-the businesses one per scroll, settling on each) with a curtain wipe inside its arch, then
+pointer, a deck of arch cards dealt by the scroll (the glimpses hold still; each card lifts off,
+arcs over and lands in its slot, all placed from one scroll-driven number, so it is fully
+reversible), then
 **fold by fold** from the glimpses to the footer: each section rises over the one before with a
 rounded top while the covered one sinks back, shrinks a little and darkens (`js/ui/folds.js`), a pop and tilt on the Buy / Rent pathways,
 drag with inertia in the carousel, a pinned scroll sequence for Life at Bloom, counting figures

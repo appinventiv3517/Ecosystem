@@ -1,76 +1,40 @@
-// Glimpses of Bloom World: "I want to…". Eight doorways into Bloom World.
+// Glimpses of Bloom World: "I want to…" — a deck of arches.
 //
-// Each business fills the screen. With motion the section is a tall track whose stage holds
-// still: each step of scrolling opens a Bloom arch from the foot of the screen onto the next
-// business and grows it until it is the whole view (scrolling back closes it again), while the
-// verb of "I want to…" rolls on and the answer below changes. Let go and it settles on a
-// business. A rail of eight small arches names them all; each one scrolls to its step.
+// Eight arch-shaped cards, one per business, fanned in a deck. With motion the section is a tall
+// track whose stage holds still, and every card is placed from one number, t (0 to 7), that
+// follows the scroll: cards still to come sit in the fanned deck, shuffling up as the ones above
+// leave; the card being dealt lifts off the deck, arcs over and lands in its slot in the row
+// below ("your Bloom World"), so the row fills as you go and empties as you scroll back. The
+// room's glow crossfades through each business's colour, and the big verb and the answer change
+// with the card on top. The deck leans towards the pointer. Let go and it settles on a card.
 //
-// The doorway is transform only: every picture sits in a very large arch (as in the cinematic
-// opening) that starts scaled down to a small arch at the foot of the screen; the picture inside
-// is counter-scaled about the same point, so it holds still while the arch opens over it.
-//
-// Without motion the rail is a set of tabs. Clicks anywhere on the page reach a business here
-// through the bloom:world event.
+// Transform and opacity only. Without motion the row is a set of tabs showing one card.
+// Clicks anywhere on the page reach a business here through the bloom:world event.
 
-import { $, $$, emit, listen, scrollToTarget } from '../lib/dom.js';
+import { $, $$, emit, listen, scrollToTarget, finePointer } from '../lib/dom.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
-
-const ARCH_RATIO = 0.76;
 
 export function initWorld() {
   const section = $('#world');
   if (!section) return;
 
-  const inner = $('.wants__inner', section);
+  const table = $('[data-deck-table]', section);
+  const cards = $$('[data-card]', section);
   const chips = $$('[data-want-chip]', section);
+  const slots = chips.map((chip) => $('[data-slot]', chip));
   const answers = $$('.answer', section);
-  const scenes = $$('[data-scene]', section);
+  const tints = $$('[data-tint]', section);
   const ids = answers.map((answer) => answer.dataset.want);
   const N = ids.length;
   const answersBox = $('[data-want-answers]', section);
   const count = $('[data-want-count]', section);
   const verb = $('[data-want-verb]', section);
-  const progress = $('[data-want-progress]', section);
 
   let current = 0;
   let trigger = null;
-  let doorway = null;
   let roll = null;
 
-  /* ---------- Geometry of the doorway ---------- */
-
-  const geo = { vw: 0, vh: 0, fw: 0, s0: 0.2 };
-
-  function measure() {
-    const vw = inner.clientWidth;
-    const vh = inner.clientHeight;
-    const straight = 1 / ARCH_RATIO - 0.5;
-    const fw = Math.max(vw * 1.04, (vh * 1.02) / straight);
-    const fh = fw / ARCH_RATIO;
-    const fl = (vw - fw) / 2;
-    const ft = vh - fh;
-    // The doorway starts as an arch about as wide as a door at the foot of the screen.
-    geo.s0 = Math.min(vw * (vw < 761 ? 0.34 : 0.16), 260) / fw;
-    Object.assign(geo, { vw, vh, fw });
-    const vars = { '--fl': fl, '--ft': ft, '--fw': fw, '--fh': fh, '--il': -fl, '--it': -ft, '--iw': vw, '--ih': vh };
-    Object.entries(vars).forEach(([key, value]) => section.style.setProperty(key, `${value.toFixed(2)}px`));
-  }
-
-  /** Open (p = 1) or close (p = 0) a scene's doorway; the picture holds still inside it. */
-  function setDoor(scene, p) {
-    const s = geo.s0 + (1 - geo.s0) * p;
-    gsap.set($('[data-scene-frame]', scene), { scale: s });
-    // A touch of extra zoom while the arch is small, settling as it opens.
-    gsap.set($('img', scene), { scale: (1 / s) * (1 + 0.12 * (1 - p)) });
-  }
-
-  function resetScene(scene) {
-    gsap.set([$('[data-scene-frame]', scene), $('img', scene)], { clearProps: 'transform' });
-    scene.style.zIndex = '';
-  }
-
-  /* ---------- One business ---------- */
+  /* ---------- One business: the words and the row ---------- */
 
   function show(index, { announce = false } = {}) {
     index = Math.min(N - 1, Math.max(0, index));
@@ -83,78 +47,27 @@ export function initWorld() {
       chip.classList.toggle('is-active', i === index);
       chip.setAttribute('aria-pressed', String(i === index));
     });
+    cards.forEach((card, i) => card.classList.toggle('is-active', i === index));
     section.dataset.active = ids[index];
-    // On narrow screens the rail scrolls sideways: keep the doorway in focus in the middle of it.
-    const rail = chips[index].closest('ul');
-    if (rail.scrollWidth > rail.clientWidth + 1) {
-      const chip = chips[index].parentElement;
-      rail.scrollTo({ left: chip.offsetLeft - (rail.clientWidth - chip.offsetWidth) / 2, behavior: motionOK ? 'smooth' : 'auto' });
-    }
     answersBox.setAttribute('aria-live', announce ? 'polite' : 'off');
     count.textContent = String(index + 1).padStart(2, '0');
-
     const oldAnswer = answers[previous];
     const newAnswer = answers[index];
-    const oldScene = scenes[previous];
-    const newScene = scenes[index];
 
     if (!motionOK) {
       answers.forEach((answer, i) => {
         answer.hidden = i !== index;
         answer.classList.toggle('is-active', i === index);
       });
-      scenes.forEach((scene, i) => scene.classList.toggle('is-active', i === index));
+      tints.forEach((tint, i) => { tint.style.opacity = i === index ? 1 : 0; });
       verb.textContent = newAnswer.dataset.verb;
       return;
-    }
-
-    // Finish any doorway still moving, so only two scenes are ever involved.
-    doorway?.progress(1);
-    scenes.forEach((scene) => {
-      if (scene !== oldScene && scene !== newScene) {
-        scene.classList.remove('is-active');
-        resetScene(scene);
-      }
-    });
-    newScene.classList.add('is-active');
-    oldScene.classList.add('is-active');
-    const door = { p: 0 };
-    if (dir > 0) {
-      // Forward: an arch opens at the foot of the screen onto the next business.
-      newScene.style.zIndex = 2;
-      oldScene.style.zIndex = 1;
-      setDoor(newScene, 0);
-      doorway = gsap.timeline({
-        onComplete: () => {
-          oldScene.classList.remove('is-active');
-          resetScene(oldScene);
-          resetScene(newScene);
-        },
-      })
-        .to(door, { p: 1, duration: 1.25, ease: 'power3.inOut', onUpdate: () => setDoor(newScene, door.p) }, 0)
-        .fromTo($('img', oldScene), { scale: 1 }, { scale: 1.06, duration: 1.25, ease: 'power2.inOut' }, 0);
-    } else {
-      // Back: the doorway closes again into the foot of the screen.
-      oldScene.style.zIndex = 2;
-      newScene.style.zIndex = 1;
-      door.p = 1;
-      doorway = gsap.timeline({
-        onComplete: () => {
-          oldScene.classList.remove('is-active');
-          resetScene(oldScene);
-          resetScene(newScene);
-        },
-      })
-        .to(door, { p: 0, duration: 1.1, ease: 'power3.inOut', onUpdate: () => setDoor(oldScene, door.p) }, 0)
-        .to($('[data-scene-frame]', oldScene), { autoAlpha: 0, duration: 0.25, ease: 'none' }, 0.85)
-        .fromTo($('img', newScene), { scale: 1.06 }, { scale: 1, duration: 1.1, ease: 'power2.out' }, 0)
-        .add(() => gsap.set($('[data-scene-frame]', oldScene), { clearProps: 'opacity,visibility' }));
     }
 
     // The verb rolls on through its mask.
     roll?.progress(1);
     roll = gsap.timeline()
-      .to(verb, { yPercent: -dir * 110, duration: 0.32, ease: 'power2.in' })
+      .to(verb, { yPercent: -dir * 110, duration: 0.3, ease: 'power2.in' })
       .add(() => { verb.textContent = newAnswer.dataset.verb; })
       .fromTo(verb, { yPercent: dir * 110 }, { yPercent: 0, duration: 0.8, ease: 'expo.out' });
 
@@ -177,10 +90,10 @@ export function initWorld() {
     });
     newAnswer.hidden = false;
     newAnswer.classList.add('is-active');
-    gsap.fromTo(newAnswer, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.65, delay: 0.3, ease: EASE.soft });
+    gsap.fromTo(newAnswer, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.65, delay: 0.25, ease: EASE.soft });
   }
 
-  /* ---------- Choosing: scroll to its step ---------- */
+  /* ---------- Choosing: scroll to its card ---------- */
 
   function goTo(index, { smooth = true } = {}) {
     index = Math.min(N - 1, Math.max(0, index));
@@ -205,7 +118,6 @@ export function initWorld() {
     });
   });
 
-  // Reached from anywhere on the page (the orbit, the footer): go to its step.
   listen('bloom:world', ({ id }) => {
     const index = Math.max(0, ids.indexOf(id));
     if (!motionOK || !trigger) {
@@ -218,10 +130,91 @@ export function initWorld() {
 
   if (!motionOK) return;
 
-  /* ---------- Scrolling opens the doorways ---------- */
+  /* ---------- Placing every card from t ---------- */
+
+  const state = { t: 0, fan: 0, tiltX: 0, tiltY: 0 };
+  const geo = { w: 0, h: 0, cw: 0, ch: 0, cx: 0, cy: 0, slots: [] };
+  const ease = gsap.parseEase('power2.inOut');
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  function measure() {
+    const w = table.clientWidth;
+    const h = table.clientHeight;
+    // The card is as large as the table allows, leaving room for the fan beside and above it.
+    const ratio = 1 / 0.8 + 0.16; // height / width: the arch plus its foot
+    const cw = Math.max(120, Math.min(w * 0.6, (h * 0.9) / ratio));
+    section.style.setProperty('--cw', `${cw.toFixed(1)}px`);
+    const ch = cards[0].offsetHeight || cw * ratio;
+    section.style.setProperty('--card-ar', (cw / ch).toFixed(4));
+    const box = table.getBoundingClientRect();
+    geo.slots = slots.map((slot) => {
+      const r = slot.getBoundingClientRect();
+      return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, s: r.width / cw };
+    });
+    Object.assign(geo, { w, h, cw, ch, cx: w / 2 - cw * 0.06, cy: h / 2 + h * 0.02 });
+    render();
+  }
+
+  /** Where a card sits at depth d in the fanned deck (0 = on top). */
+  function deckPose(d) {
+    const f = state.fan;
+    return {
+      x: geo.cx + d * geo.cw * 0.075 * f,
+      y: geo.cy - d * geo.cw * 0.03 * f,
+      r: d * 3.6 * f,
+      s: 1 - d * 0.05,
+      rx: 0,
+      ry: 0,
+      o: d < 4 ? 1 : Math.max(0, 5 - d),
+      dim: Math.min(0.55, d * 0.16),
+      z: 100 - Math.round(d * 10),
+    };
+  }
+
+  /** A card part-way (k, 0 to 1) through being dealt from the deck into slot i. */
+  function dealPose(i, k) {
+    const e = ease(k);
+    const from = deckPose(0);
+    const to = geo.slots[i];
+    // An arc: up and out to the left of the deck, then down into the slot.
+    const c = { x: Math.min(from.x, to.x) - geo.cw * 0.45, y: Math.min(from.y, to.y) - geo.h * 0.28 };
+    const u = 1 - e;
+    const lift = Math.sin(Math.PI * e);
+    return {
+      x: u * u * from.x + 2 * u * e * c.x + e * e * to.x,
+      y: u * u * from.y + 2 * u * e * c.y + e * e * to.y,
+      r: -16 * lift,
+      s: lerp(1, to.s, Math.pow(e, 0.8)) * (1 + 0.06 * lift),
+      rx: 14 * lift,
+      ry: -18 * lift,
+      o: 1,
+      dim: 0,
+      z: k >= 1 ? 40 + i : 200 + i,
+    };
+  }
+
+  function render() {
+    const t = state.t;
+    cards.forEach((card, i) => {
+      const p = i >= t ? deckPose(i - t) : dealPose(i, Math.min(1, t - i));
+      card.style.transform = `translate3d(${(p.x - geo.cw / 2).toFixed(2)}px, ${(p.y - geo.ch / 2).toFixed(2)}px, 0) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) rotate(${p.r.toFixed(2)}deg) scale(${p.s.toFixed(4)})`;
+      card.style.opacity = p.o.toFixed(3);
+      card.style.visibility = p.o < 0.01 ? 'hidden' : '';
+      card.style.zIndex = String(p.z);
+      card.style.setProperty('--dim', p.dim.toFixed(3));
+    });
+    tints.forEach((tint, i) => { tint.style.opacity = Math.max(0, 1 - Math.abs(t - i)).toFixed(3); });
+    // The table leans towards the pointer.
+    table.style.transform = `rotateX(${state.tiltX.toFixed(2)}deg) rotateY(${state.tiltY.toFixed(2)}deg)`;
+  }
 
   measure();
-  ScrollTrigger.addEventListener('refreshInit', measure);
+  window.addEventListener('resize', measure);
+  document.fonts?.ready.then(measure);
+  ScrollTrigger.addEventListener('refresh', measure);
+  cards.forEach((card) => $('img', card)?.addEventListener('load', measure, { once: true }));
+
+  const tTo = gsap.quickTo(state, 't', { duration: 0.6, ease: 'power3.out', onUpdate: render });
 
   // A link elsewhere on the page scrolls straight through: hold the snap until it arrives.
   let navigating = false;
@@ -241,7 +234,7 @@ export function initWorld() {
     start: 'top top',
     end: 'bottom bottom',
     invalidateOnRefresh: true,
-    // Let go and it settles on a business: the next one in the direction you were scrolling,
+    // Let go and it settles on a card: the next one in the direction you were scrolling,
     // unless you are already all but on one. Not while the page is travelling to a link.
     snap: {
       snapTo: (value, self) => {
@@ -257,16 +250,31 @@ export function initWorld() {
       inertia: false,
     },
     onUpdate: (self) => {
-      progress.style.transform = `scaleX(${(1 / N + (1 - 1 / N) * self.progress).toFixed(4)})`;
-      // A business takes over a little before its step, so the doorway is open as you arrive.
-      show(Math.round(self.progress * (N - 1) + 0.15));
+      const t = self.progress * (N - 1);
+      tTo(t);
+      // A business takes over once its card is more than half-way out.
+      show(Math.round(t));
     },
   });
 
-  // Arrival: the verb rises, the doorways line up.
+  if (finePointer()) {
+    const tiltX = gsap.quickTo(state, 'tiltX', { duration: 1.2, ease: 'power3.out', onUpdate: render });
+    const tiltY = gsap.quickTo(state, 'tiltY', { duration: 1.2, ease: 'power3.out', onUpdate: render });
+    section.addEventListener('pointermove', (event) => {
+      const box = table.getBoundingClientRect();
+      tiltY(((event.clientX - box.left) / box.width - 0.5) * 8);
+      tiltX(-((event.clientY - box.top) / box.height - 0.5) * 6);
+    });
+    section.addEventListener('pointerleave', () => {
+      tiltX(0);
+      tiltY(0);
+    });
+  }
+
+  // Arrival: the deck fans open and the words rise.
   gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 70%', once: true } })
-    .from($('img', scenes[0]), { scale: 1.15, duration: 1.8, ease: EASE.out }, 0)
+    .fromTo(state, { fan: 0 }, { fan: 1, duration: 1.6, ease: 'expo.out', onUpdate: render }, 0.1)
+    .from(table, { autoAlpha: 0, duration: 1, ease: 'power2.out' }, 0)
     .from(verb, { yPercent: 110, duration: 1.1, ease: EASE.out }, 0.15)
-    .from(['.wants__lead', '.wants__head', '.wants__count', '.wants__answers'].map((s) => $(s, section)), { autoAlpha: 0, y: 20, duration: 0.9, stagger: 0.06, ease: EASE.soft }, 0.2)
-    .from(chips, { autoAlpha: 0, y: 24, duration: 0.8, stagger: 0.05, ease: EASE.soft }, 0.35);
+    .from(['.wants__lead', '.wants__head', '.wants__answers', '.deck__rail'].map((s) => $(s, section)), { autoAlpha: 0, y: 20, duration: 0.9, stagger: 0.06, ease: EASE.soft }, 0.2);
 }
