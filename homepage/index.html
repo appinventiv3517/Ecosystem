@@ -410,107 +410,97 @@
 
       <!-- ============================================================
            03 · Glimpses of Bloom World: "I want to…"
-           One sentence with a turning verb: live, learn, stay, shop, heal, rest easy, breathe,
-           belong. Each verb is answered by a Bloom business (the last by the communities), with
-           its picture in one tall Bloom arch. The section holds still while scrolling turns the
-           wheel, one business per step.
+           Eight doorways into Bloom World. Each business fills the screen; scrolling opens a
+           Bloom arch from the foot of the screen onto the next one, and grows it until it is the
+           whole view, while the verb of "I want to…" rolls on. A rail of eight small arches
+           names them all and shows where you are.
            ============================================================ -->
       <section class="wants on-dark" id="world" data-section="world" aria-labelledby="world-title">
-        <div class="wants__inner wrap">
-          <header class="wants__head">
-            <p class="wants__eyebrow"><span class="wants__eyebrow-rule" aria-hidden="true"></span>Glimpses of Bloom World</p>
-            <h2 class="wants__title" id="world-title" data-split="lines">One connected, curated <em>world.</em></h2>
-          </header>
-
-          <div class="wants__sentence">
-            <p class="wants__lead" id="wants-lead">I want to</p>
-            <div class="wheel" data-wheel>
-              <ul class="wheel__list" aria-labelledby="wants-lead" data-wheel-list>
-                <li class="wheel__row" style="--i: 0"><button type="button" class="wheel__item is-active" data-want-chip="real-estate" aria-controls="answer-real-estate" aria-pressed="true">Live<span class="wheel__dot">.</span></button></li>
-                <li class="wheel__row" style="--i: 1"><button type="button" class="wheel__item" data-want-chip="education" aria-controls="answer-education" aria-pressed="false">Learn<span class="wheel__dot">.</span></button></li>
-                <li class="wheel__row" style="--i: 2"><button type="button" class="wheel__item" data-want-chip="hospitality" aria-controls="answer-hospitality" aria-pressed="false">Stay<span class="wheel__dot">.</span></button></li>
-                <li class="wheel__row" style="--i: 3"><button type="button" class="wheel__item" data-want-chip="retail" aria-controls="answer-retail" aria-pressed="false">Shop<span class="wheel__dot">.</span></button></li>
-                <li class="wheel__row" style="--i: 4"><button type="button" class="wheel__item" data-want-chip="healthcare" aria-controls="answer-healthcare" aria-pressed="false">Heal<span class="wheel__dot">.</span></button></li>
-                <li class="wheel__row" style="--i: 5"><button type="button" class="wheel__item" data-want-chip="facilities-management" aria-controls="answer-facilities-management" aria-pressed="false">Rest easy<span class="wheel__dot">.</span></button></li>
-                <li class="wheel__row" style="--i: 6"><button type="button" class="wheel__item" data-want-chip="landscaping" aria-controls="answer-landscaping" aria-pressed="false">Breathe<span class="wheel__dot">.</span></button></li>
-                <li class="wheel__row" style="--i: 7"><button type="button" class="wheel__item" data-want-chip="communities" aria-controls="answer-communities" aria-pressed="false">Belong<span class="wheel__dot">.</span></button></li>
-              </ul>
-            </div>
+        <div class="wants__inner">
+          <div class="wants__scenes" aria-hidden="false">
+            <figure class="wscene is-active" data-scene="real-estate"><div class="wscene__frame" data-scene-frame><img class="wscene__img" src="assets/img/ecosystem-real-estate-wide-1600.webp" srcset="assets/img/ecosystem-real-estate-wide-900.webp 900w, assets/img/ecosystem-real-estate-wide-1600.webp 1600w" sizes="100vw" width="1600" height="1000" alt="Villas with terracotta roofs behind flowering bougainvillea" loading="eager" decoding="async" draggable="false"></div></figure>
+            <figure class="wscene" data-scene="education"><div class="wscene__frame" data-scene-frame><img class="wscene__img" src="assets/img/ecosystem-education-wide-1600.webp" srcset="assets/img/ecosystem-education-wide-900.webp 900w, assets/img/ecosystem-education-wide-1600.webp 1600w" sizes="100vw" width="1600" height="1000" alt="Two pupils in school gowns under a colonnade" loading="lazy" decoding="async" draggable="false"></div></figure>
+            <figure class="wscene" data-scene="hospitality"><div class="wscene__frame" data-scene-frame><img class="wscene__img" src="assets/img/ecosystem-hospitality-wide-1600.webp" srcset="assets/img/ecosystem-hospitality-wide-900.webp 900w, assets/img/ecosystem-hospitality-wide-1600.webp 1600w" sizes="100vw" width="1600" height="1000" alt="Hotel bedroom with a view over a marina" loading="lazy" decoding="async" draggable="false"></div></figure>
+            <figure class="wscene" data-scene="retail"><div class="wscene__frame" data-scene-frame><img class="wscene__img" src="assets/img/ecosystem-retail-wide-1600.webp" srcset="assets/img/ecosystem-retail-wide-900.webp 900w, assets/img/ecosystem-retail-wide-1600.webp 1600w" sizes="100vw" width="1600" height="1000" alt="Evening plaza with outdoor dining below apartment buildings (architectural render)" loading="lazy" decoding="async" draggable="false"></div><figcaption class="wscene__tag">Stand-in image until Bloom supplies photography</figcaption></figure>
+            <figure class="wscene" data-scene="healthcare"><div class="wscene__frame" data-scene-frame><img class="wscene__img" src="assets/img/ecosystem-healthcare-wide-1600.webp" srcset="assets/img/ecosystem-healthcare-wide-900.webp 900w, assets/img/ecosystem-healthcare-wide-1600.webp 1600w" sizes="100vw" width="1600" height="1000" alt="People walking a planted path through a residential community (architectural render)" loading="lazy" decoding="async" draggable="false"></div><figcaption class="wscene__tag">Stand-in image until Bloom supplies photography</figcaption></figure>
+            <figure class="wscene" data-scene="facilities-management"><div class="wscene__frame" data-scene-frame><img class="wscene__img" src="assets/img/ecosystem-facilities-wide-1600.webp" srcset="assets/img/ecosystem-facilities-wide-900.webp 900w, assets/img/ecosystem-facilities-wide-1600.webp 1600w" sizes="100vw" width="1600" height="1000" alt="Three Bloom facilities team members walking through a landscaped walkway" loading="lazy" decoding="async" draggable="false"></div></figure>
+            <figure class="wscene" data-scene="landscaping"><div class="wscene__frame" data-scene-frame><img class="wscene__img" src="assets/img/ecosystem-landscape-wide-1600.webp" srcset="assets/img/ecosystem-landscape-wide-900.webp 900w, assets/img/ecosystem-landscape-wide-1600.webp 1600w" sizes="100vw" width="1600" height="1000" alt="Landscaper laying turf beside planted beds, seen from above" loading="lazy" decoding="async" draggable="false"></div></figure>
+            <figure class="wscene" data-scene="communities"><div class="wscene__frame" data-scene-frame><img class="wscene__img" src="assets/img/hero-lakeside-villas-1600.webp" srcset="assets/img/hero-lakeside-villas-1600.webp 1600w, assets/img/hero-lakeside-villas-2400.webp 2400w" sizes="100vw" width="2400" height="1359" alt="Villas along a landscaped lake at Bloom Living (architectural render)" loading="lazy" decoding="async" draggable="false"></div></figure>
+            <div class="wants__veil" aria-hidden="true"></div>
           </div>
 
-          <div class="wants__answers" aria-live="off" data-want-answers>
+          <div class="wants__ui wrap">
+            <header class="wants__head">
+              <p class="wants__eyebrow"><span class="wants__eyebrow-rule" aria-hidden="true"></span>Glimpses of Bloom World</p>
+              <h2 class="wants__title" id="world-title">One connected, curated <em>world.</em></h2>
+            </header>
+            <p class="wants__count" aria-hidden="true"><b data-want-count>01</b><span> / 08</span></p>
+
+            <div class="wants__sentence">
+              <p class="wants__lead">I want to</p>
+              <p class="wants__verb" aria-hidden="true"><span class="wants__verb-mask"><span class="wants__verb-word" data-want-verb>Live</span></span><span class="wants__dot">.</span></p>
+            </div>
+
+            <div class="wants__foot">
+              <div class="wants__answers" aria-live="off" data-want-answers>
             <article class="answer is-active" id="answer-real-estate" data-want="real-estate" data-name="Real Estate" data-brand="Bloom Properties" data-verb="Live">
-              <p class="answer__crumb"><span class="answer__num">01</span><span class="answer__name">Real Estate</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Properties</span></p>
+              <p class="answer__crumb"><span class="answer__name">Real Estate</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Properties</span></p>
               <p class="answer__text">Homes in communities planned around everyday life, from apartments and townhouses to villas, across Abu Dhabi and Dubai.</p>
               <p class="answer__fact"><strong>6,500+</strong> residential units delivered</p>
-              <a class="btn btn--light btn--small answer__go" href="https://bloomholding.com/what-we-do/properties" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Properties</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
+              <a class="btn btn--light answer__go" href="https://bloomholding.com/what-we-do/properties" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Properties</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
             </article>
             <article class="answer" id="answer-education" data-want="education" data-name="Education" data-brand="Bloom Education" data-verb="Learn" hidden>
-              <p class="answer__crumb"><span class="answer__num">02</span><span class="answer__name">Education</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Education</span></p>
+              <p class="answer__crumb"><span class="answer__name">Education</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Education</span></p>
               <p class="answer__text">Schools anchor Bloom’s communities, from Brighton College to Bloom World Academy, so learning stays close to home.</p>
               <p class="answer__fact"><strong>15</strong> schools serving more than 20,000 students</p>
-              <a class="btn btn--light btn--small answer__go" href="https://www.bloomeducation.com/" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Education</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
+              <a class="btn btn--light answer__go" href="https://www.bloomeducation.com/" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Education</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
             </article>
             <article class="answer" id="answer-hospitality" data-want="hospitality" data-name="Hospitality" data-brand="Bloom Hospitality" data-verb="Stay" hidden>
-              <p class="answer__crumb"><span class="answer__num">03</span><span class="answer__name">Hospitality</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Hospitality</span></p>
+              <p class="answer__crumb"><span class="answer__name">Hospitality</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Hospitality</span></p>
               <p class="answer__text">When family visits there is a place for them too: Marriott Downtown, The Abu Dhabi EDITION and Bloom Arjaan by Rotana.</p>
               <p class="answer__fact"><strong>851</strong> hotel rooms and serviced apartments</p>
-              <a class="btn btn--light btn--small answer__go" href="https://bloomholding.com/what-we-do/hospitality" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Hospitality</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
+              <a class="btn btn--light answer__go" href="https://bloomholding.com/what-we-do/hospitality" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Hospitality</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
             </article>
             <article class="answer" id="answer-retail" data-want="retail" data-name="Retail" data-brand="Part of Bloom Holding" data-verb="Shop" hidden>
-              <p class="answer__crumb"><span class="answer__num">04</span><span class="answer__name">Retail</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Part of Bloom Holding</span></p>
+              <p class="answer__crumb"><span class="answer__name">Retail</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Part of Bloom Holding</span></p>
               <p class="answer__text">Shops, cafés and everyday conveniences that bring a community’s streets to life, a short walk from home.</p>
-              <button type="button" class="btn btn--outline-light btn--small answer__go" data-demo="The Retail website (Bloom to supply)" data-want-go><span class="btn__label">Retail website to come</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span></button>
+              <button type="button" class="btn btn--outline-light answer__go" data-demo="The Retail website (Bloom to supply)" data-want-go><span class="btn__label">Retail website to come</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span></button>
             </article>
             <article class="answer" id="answer-healthcare" data-want="healthcare" data-name="Healthcare" data-brand="Part of Bloom Holding" data-verb="Heal" hidden>
-              <p class="answer__crumb"><span class="answer__num">05</span><span class="answer__name">Healthcare</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Part of Bloom Holding</span></p>
+              <p class="answer__crumb"><span class="answer__name">Healthcare</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Part of Bloom Holding</span></p>
               <p class="answer__text">Care and wellbeing close to where people live, as part of the same connected community.</p>
-              <button type="button" class="btn btn--outline-light btn--small answer__go" data-demo="The Healthcare website (Bloom to supply)" data-want-go><span class="btn__label">Healthcare website to come</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span></button>
+              <button type="button" class="btn btn--outline-light answer__go" data-demo="The Healthcare website (Bloom to supply)" data-want-go><span class="btn__label">Healthcare website to come</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span></button>
             </article>
             <article class="answer" id="answer-facilities-management" data-want="facilities-management" data-name="Facilities Management" data-brand="Bloom Facilities Management" data-verb="Rest easy" hidden>
-              <p class="answer__crumb"><span class="answer__num">06</span><span class="answer__name">Facilities Management</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Facilities Management</span></p>
+              <p class="answer__crumb"><span class="answer__name">Facilities Management</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Facilities Management</span></p>
               <p class="answer__text">Community and facilities management that keeps homes, buildings and shared spaces running, day and night.</p>
               <p class="answer__fact"><strong>8,500+</strong> units managed</p>
-              <a class="btn btn--light btn--small answer__go" href="https://bfm.ae/" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Facilities Management</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
+              <a class="btn btn--light answer__go" href="https://bfm.ae/" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Facilities Management</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
             </article>
             <article class="answer" id="answer-landscaping" data-want="landscaping" data-name="Landscaping" data-brand="Bloom Landscape" data-verb="Breathe" hidden>
-              <p class="answer__crumb"><span class="answer__num">07</span><span class="answer__name">Landscaping</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Landscape</span></p>
+              <p class="answer__crumb"><span class="answer__name">Landscaping</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Bloom Landscape</span></p>
               <p class="answer__text">The parks, streets and gardens between the buildings, designed, built and cared for by Bloom Landscape.</p>
-              <a class="btn btn--light btn--small answer__go" href="https://bloomholding.com/what-we-do/bloomscape" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Landscape</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
+              <a class="btn btn--light answer__go" href="https://bloomholding.com/what-we-do/bloomscape" target="_blank" rel="noopener" data-want-go><span class="btn__label">Visit Bloom Landscape</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow-ne"/></svg></span><span class="sr-only"> (opens their website in a new tab)</span></a>
             </article>
             <article class="answer" id="answer-communities" data-want="communities" data-name="Bloom communities" data-brand="Abu Dhabi · Dubai" data-verb="Belong" hidden>
-              <p class="answer__crumb"><span class="answer__num">08</span><span class="answer__name">Bloom communities</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Abu Dhabi · Dubai</span></p>
+              <p class="answer__crumb"><span class="answer__name">Bloom communities</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span class="answer__brand">Abu Dhabi · Dubai</span></p>
               <p class="answer__text">Where it all comes together: communities where homes, schools, shops, care and parks sit side by side.</p>
-              <a class="btn btn--light btn--small answer__go" href="#communities" data-want-go><span class="btn__label">Explore the communities</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
+              <a class="btn btn--light answer__go" href="#communities" data-want-go><span class="btn__label">Explore the communities</span><span class="btn__dot"><svg class="icon"><use href="#i-arrow"/></svg></span></a>
             </article>
-          </div>
-
-          <div class="wants__visual">
-            <div class="wants__arch" data-want-arch>
-              <figure class="arch-scene is-active" data-scene="real-estate"><img src="assets/img/ecosystem-real-estate-card-900.webp" width="900" height="1216" alt="Villas with terracotta roofs behind flowering bougainvillea" loading="eager" decoding="async" draggable="false"></figure>
-              <figure class="arch-scene" data-scene="education"><img src="assets/img/ecosystem-education-card-900.webp" width="900" height="1216" alt="Two pupils in school gowns under a colonnade" loading="lazy" decoding="async" draggable="false"></figure>
-              <figure class="arch-scene" data-scene="hospitality"><img src="assets/img/ecosystem-hospitality-card-900.webp" width="900" height="1216" alt="Hotel bedroom with a view over a marina" loading="lazy" decoding="async" draggable="false"></figure>
-              <figure class="arch-scene" data-scene="retail"><img src="assets/img/ecosystem-retail-card-900.webp" width="900" height="1216" alt="Evening plaza with outdoor dining below apartment buildings (architectural render)" loading="lazy" decoding="async" draggable="false"><figcaption class="arch-scene__tag">Stand-in image until Bloom supplies photography</figcaption></figure>
-              <figure class="arch-scene" data-scene="healthcare"><img src="assets/img/ecosystem-healthcare-card-900.webp" width="900" height="1216" alt="People walking a planted path through a residential community (architectural render)" loading="lazy" decoding="async" draggable="false"><figcaption class="arch-scene__tag">Stand-in image until Bloom supplies photography</figcaption></figure>
-              <figure class="arch-scene" data-scene="facilities-management"><img src="assets/img/ecosystem-facilities-card-900.webp" width="900" height="1216" alt="Three Bloom facilities team members walking through a landscaped walkway" loading="lazy" decoding="async" draggable="false"></figure>
-              <figure class="arch-scene" data-scene="landscaping"><img src="assets/img/ecosystem-landscape-card-900.webp" width="900" height="1216" alt="Landscaper laying turf beside planted beds, seen from above" loading="lazy" decoding="async" draggable="false"></figure>
-              <figure class="arch-scene" data-scene="communities"><img src="assets/img/hero-lakeside-villas-card-900.webp" width="900" height="1216" alt="Villas along a landscaped lake at Bloom Living (architectural render)" loading="lazy" decoding="async" draggable="false"></figure>
-              <span class="wants__count" aria-hidden="true"><b data-want-count>01</b> / 08</span>
-            </div>
-            <a class="wants__badge" href="#find" data-magnetic>
-              <svg class="wants__ring" viewBox="0 0 140 140" aria-hidden="true">
-                <defs><path id="wants-ring-path" d="M70,70 m-56,0 a56,56 0 1,1 112,0 a56,56 0 1,1 -112,0"/></defs>
-                <text><textPath href="#wants-ring-path" textLength="350">Find your place · In Bloom World ·</textPath></text>
-              </svg>
-              <span class="wants__badge-dot"><svg class="icon" aria-hidden="true"><use href="#i-arrow-ne"/></svg></span>
-              <span class="sr-only">Find your place in Bloom World</span>
-            </a>
-            <div class="wants__timer">
-              <span class="wants__progress" aria-hidden="true"><i data-want-progress></i></span>
-              <span class="wants__steps">
-                <button type="button" class="wheel__step" data-wheel-step="-1" aria-label="Previous"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-                <button type="button" class="wheel__step" data-wheel-step="1" aria-label="Next"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-              </span>
+              </div>
+              <nav class="wants__rail" aria-label="I want to…">
+                <ul class="wants__chips">
+                  <li><button type="button" class="want-chip is-active" data-want-chip="real-estate" aria-controls="answer-real-estate" aria-pressed="true"><span class="want-chip__arch" aria-hidden="true"><img src="assets/img/ecosystem-real-estate-card-560.webp" width="560" height="757" alt="" loading="lazy" decoding="async" draggable="false"></span><span class="want-chip__verb">Live</span></button></li>
+                  <li><button type="button" class="want-chip" data-want-chip="education" aria-controls="answer-education" aria-pressed="false"><span class="want-chip__arch" aria-hidden="true"><img src="assets/img/ecosystem-education-card-560.webp" width="560" height="757" alt="" loading="lazy" decoding="async" draggable="false"></span><span class="want-chip__verb">Learn</span></button></li>
+                  <li><button type="button" class="want-chip" data-want-chip="hospitality" aria-controls="answer-hospitality" aria-pressed="false"><span class="want-chip__arch" aria-hidden="true"><img src="assets/img/ecosystem-hospitality-card-560.webp" width="560" height="757" alt="" loading="lazy" decoding="async" draggable="false"></span><span class="want-chip__verb">Stay</span></button></li>
+                  <li><button type="button" class="want-chip" data-want-chip="retail" aria-controls="answer-retail" aria-pressed="false"><span class="want-chip__arch" aria-hidden="true"><img src="assets/img/ecosystem-retail-card-560.webp" width="560" height="757" alt="" loading="lazy" decoding="async" draggable="false"></span><span class="want-chip__verb">Shop</span></button></li>
+                  <li><button type="button" class="want-chip" data-want-chip="healthcare" aria-controls="answer-healthcare" aria-pressed="false"><span class="want-chip__arch" aria-hidden="true"><img src="assets/img/ecosystem-healthcare-card-560.webp" width="560" height="757" alt="" loading="lazy" decoding="async" draggable="false"></span><span class="want-chip__verb">Heal</span></button></li>
+                  <li><button type="button" class="want-chip" data-want-chip="facilities-management" aria-controls="answer-facilities-management" aria-pressed="false"><span class="want-chip__arch" aria-hidden="true"><img src="assets/img/ecosystem-facilities-card-560.webp" width="560" height="757" alt="" loading="lazy" decoding="async" draggable="false"></span><span class="want-chip__verb">Rest easy</span></button></li>
+                  <li><button type="button" class="want-chip" data-want-chip="landscaping" aria-controls="answer-landscaping" aria-pressed="false"><span class="want-chip__arch" aria-hidden="true"><img src="assets/img/ecosystem-landscape-card-560.webp" width="560" height="757" alt="" loading="lazy" decoding="async" draggable="false"></span><span class="want-chip__verb">Breathe</span></button></li>
+                  <li><button type="button" class="want-chip" data-want-chip="communities" aria-controls="answer-communities" aria-pressed="false"><span class="want-chip__arch" aria-hidden="true"><img src="assets/img/hero-lakeside-villas-card-560.webp" width="560" height="757" alt="" loading="lazy" decoding="async" draggable="false"></span><span class="want-chip__verb">Belong</span></button></li>
+                </ul>
+                <span class="wants__track" aria-hidden="true"><i data-want-progress></i></span>
+              </nav>
             </div>
           </div>
         </div>

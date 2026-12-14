@@ -1,41 +1,137 @@
-/* Glimpses of Bloom World: "I want to…". One sentence with a turning verb (a picker wheel),
-   answered by a Bloom business, beside one tall Bloom arch that changes picture with a
-   curtain wipe. js/sections/world.js drives it. The section rises over the Bloom World orbit
-   with a rounded top. */
+/* Glimpses of Bloom World: "I want to…". Eight doorways into Bloom World. Each business fills
+   the screen; with motion, scrolling opens a Bloom arch from the foot of the screen onto the next
+   one and grows it until it is the whole view (js/sections/world.js), while the verb rolls on.
+   The composition echoes the cinematic opening: full-bleed picture, big type, a quiet foot. */
 
 .wants {
   --want-accent: #E0796C;
   --want-fill: #B4483D;
+  --want-step: 60vh;
   position: relative;
   z-index: 2;
   margin-top: calc(var(--radius-l) * -1);
   border-radius: var(--radius-l) var(--radius-l) 0 0;
-  background:
-    radial-gradient(60% 70% at 78% 55%, rgba(180, 72, 61, 0.16), rgba(180, 72, 61, 0) 70%),
-    var(--ink);
+  background: var(--ink);
   color: var(--cream);
   /* clip, not hidden: the stage inside must stay sticky. */
   overflow: clip;
 }
 
+html.motion .wants {
+  height: calc(100vh + 7 * var(--want-step));
+  height: calc(100svh + 7 * var(--want-step));
+}
+
 .wants__inner {
-  --arch-h: clamp(24rem, calc(100svh - var(--header-h) - 7.5rem), 46rem);
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 36rem;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+html.motion .wants__inner {
+  position: sticky;
+  top: 0;
+}
+
+/* ---------- The doorways ---------- */
+
+.wants__scenes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--ink);
+}
+
+.wscene {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  visibility: hidden;
+}
+
+.wscene.is-active {
+  visibility: visible;
+}
+
+.wscene__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+}
+
+.wscene__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 100%;
+  user-select: none;
+}
+
+/* Motion: every picture sits in a very large Bloom arch whose straight part fills the screen,
+   so a doorway can open from a small arch at the foot of the screen with transform alone. */
+html.motion .wscene__frame {
+  inset: auto;
+  left: var(--fl, 0px);
+  top: var(--ft, 0px);
+  width: var(--fw, 100%);
+  height: var(--fh, 100%);
+  border-radius: calc(var(--fw, 100vw) / 2) calc(var(--fw, 100vw) / 2) 0 0;
+  will-change: transform;
+}
+
+html.motion .wscene__img {
+  inset: auto;
+  left: var(--il, 0px);
+  top: var(--it, 0px);
+  width: var(--iw, 100%);
+  height: var(--ih, 100%);
+  will-change: transform;
+}
+
+/* Legibility: deep at the foot and the left, where the words sit. */
+.wants__veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(14, 10, 8, 0.55) 0%, rgba(14, 10, 8, 0.05) 26%, rgba(14, 10, 8, 0.05) 46%, rgba(14, 10, 8, 0.82) 100%),
+    linear-gradient(90deg, rgba(14, 10, 8, 0.6) 0%, rgba(14, 10, 8, 0.1) 55%, rgba(14, 10, 8, 0) 100%);
+  pointer-events: none;
+}
+
+.wscene__tag {
+  position: absolute;
+  top: calc(var(--header-h) + 5.25rem);
+  right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  z-index: 2;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: rgba(248, 246, 234, 0.8);
+}
+
+/* ---------- The words ---------- */
+
+.wants__ui {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "head     visual"
-    "sentence visual"
-    "answer   visual";
-  column-gap: clamp(2rem, 5vw, 6rem);
-  align-items: start;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding-top: max(calc(var(--header-h) + 2rem), clamp(4rem, 7vw, 6rem));
-  padding-bottom: clamp(2rem, 4vh, 3rem);
+    "head     count"
+    "sentence sentence"
+    "foot     foot";
+  height: 100%;
+  padding-top: calc(var(--header-h) + clamp(1rem, 3vh, 2rem));
+  padding-bottom: clamp(1.5rem, 4vh, 2.5rem);
 }
-
-/* ---------- Heading ---------- */
 
 .wants__head {
   grid-area: head;
@@ -45,155 +141,110 @@
   display: flex;
   align-items: center;
   gap: 0.875rem;
-  margin: 0 0 0.875rem;
+  margin: 0 0 0.625rem;
   font-size: var(--text-micro);
   font-weight: 600;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--muted-on-dark);
+  color: rgba(248, 246, 234, 0.8);
 }
 
 .wants__eyebrow-rule {
   width: 2.5rem;
   height: 1px;
   background: currentColor;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .wants__title {
-  max-width: 16ch;
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2rem, min(3.4vw, 6vh), 3.5rem);
-  line-height: 1.05;
-  letter-spacing: var(--tracking-display);
+  font-size: clamp(1.5rem, 2.1vw, 2.125rem);
+  line-height: 1.1;
   color: var(--cream);
 }
 
 .wants__title em {
   font-style: italic;
-  color: var(--want-accent);
+  color: #F2C9B4;
 }
 
-/* ---------- I want to… (the wheel) ---------- */
+.wants__count {
+  grid-area: count;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: rgba(248, 246, 234, 0.7);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.wants__count b {
+  font-weight: 400;
+  font-size: clamp(2.25rem, 3.4vw, 3.25rem);
+  line-height: 1;
+  color: var(--cream);
+}
 
 .wants__sentence {
-  --fs: clamp(3.25rem, min(7.2vw, 11.5vh), 8rem);
   grid-area: sentence;
   align-self: center;
-  margin: clamp(1rem, 3vh, 2rem) 0;
 }
 
 .wants__lead {
   margin: 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: calc(var(--fs) * 0.42);
+  font-size: clamp(1.5rem, min(2.8vw, 5vh), 2.875rem);
   line-height: 1;
-  color: rgba(248, 246, 234, 0.62);
+  color: rgba(248, 246, 234, 0.82);
 }
 
-.wheel {
-  position: relative;
+.wants__verb {
   display: flex;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.wheel__list {
-  position: relative;
-  flex: 1 1 auto;
-  height: calc(var(--fs) * 2.6);
+  align-items: baseline;
   margin: 0;
-  padding: 0;
-  list-style: none;
-  /* Soft edges: the verbs further round the wheel fade into the dark. */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%);
-}
-
-.wheel__row {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  height: 0;
-}
-
-.wheel__item {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  padding: 0 0.08em 0.06em 0;
-  border: 0;
-  background: none;
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  color: var(--cream);
-  cursor: pointer;
-  transform-origin: 0 50%;
-  translate: 0 -50%;
-  will-change: transform, opacity;
-}
-
-.wheel__item:not(.is-active):hover {
-  color: var(--want-accent);
-}
-
-.wheel__item.is-active {
   font-style: italic;
+  font-weight: 400;
+  font-size: clamp(4.5rem, min(13.5vw, 23vh), 14rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--cream);
+  text-shadow: 0 2px 40px rgba(14, 10, 8, 0.3);
 }
 
-.wheel__dot {
+.wants__verb-mask {
+  display: inline-block;
+  overflow: hidden;
+  /* Room inside the mask for descenders and the italic overhang. */
+  padding: 0.02em 0.1em 0.14em 0;
+  margin-bottom: -0.14em;
+}
+
+.wants__verb-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.wants__dot {
   color: var(--want-accent);
 }
 
-.wheel__nav {
+/* ---------- The foot: the answer, and the rail of doorways ---------- */
+
+.wants__foot {
+  grid-area: foot;
   display: grid;
-  gap: 0.5rem;
-  flex: none;
+  grid-template-columns: minmax(0, 31rem) auto;
+  justify-content: space-between;
+  align-items: end;
+  gap: 2rem 3rem;
 }
-
-.wheel__step {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 1px solid rgba(248, 246, 234, 0.22);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--cream);
-  cursor: pointer;
-  transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
-}
-
-.wheel__step .icon {
-  width: 1rem;
-  height: 1rem;
-  rotate: 90deg;
-}
-
-.wheel__step[data-wheel-step="-1"] .icon {
-  rotate: -90deg;
-}
-
-.wheel__step:hover {
-  border-color: var(--want-fill);
-  background: var(--want-fill);
-}
-
-/* ---------- The answer ---------- */
 
 .wants__answers {
-  grid-area: answer;
   display: grid;
-  max-width: 33rem;
 }
 
 .answer {
@@ -210,21 +261,12 @@
   align-items: center;
   gap: 0.25rem 0.625rem;
   margin: 0;
-  font-size: 1.0625rem;
-}
-
-.answer__num {
-  padding: 0.125rem 0.5rem;
-  border-radius: var(--radius-pill);
-  background: var(--want-fill);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.8125rem;
 }
 
 .answer__name {
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: clamp(1.375rem, 1.8vw, 1.75rem);
+  line-height: 1.1;
 }
 
 .answer__crumb .icon {
@@ -238,20 +280,20 @@
   font-weight: 600;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--muted-on-dark);
+  color: rgba(248, 246, 234, 0.75);
 }
 
 .answer__text {
-  margin: 0.75rem 0 0;
+  margin: 0.625rem 0 0;
   font-size: 1rem;
   line-height: 1.55;
-  color: rgba(248, 246, 234, 0.8);
+  color: rgba(248, 246, 234, 0.86);
 }
 
 .answer__fact {
-  margin: 0.625rem 0 0;
+  margin: 0.5rem 0 0;
   font-size: 0.875rem;
-  color: rgba(248, 246, 234, 0.75);
+  color: rgba(248, 246, 234, 0.8);
 }
 
 .answer__fact strong {
@@ -263,418 +305,147 @@
 }
 
 .answer__go {
-  margin-top: 1.25rem;
+  margin-top: 1.125rem;
 }
 
-/* ---------- The arch ---------- */
+.wants__rail {
+  display: grid;
+  gap: 0.875rem;
+}
 
-.wants__visual {
-  grid-area: visual;
-  position: relative;
-  align-self: center;
+.wants__chips {
+  display: flex;
+  gap: clamp(0.5rem, 0.9vw, 0.875rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.want-chip {
   display: grid;
   justify-items: center;
-  gap: 1rem;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(248, 246, 234, 0.7);
+  font: inherit;
+  cursor: pointer;
 }
 
-.wants__arch {
+.want-chip__arch {
   position: relative;
-  z-index: 1;
-  width: calc(var(--arch-h) * 0.76);
-  height: var(--arch-h);
-  border-radius: 999px 999px var(--radius-m) var(--radius-m);
-  background: #2A2420;
+  display: block;
+  width: clamp(2.75rem, 3.6vw, 3.5rem);
+  aspect-ratio: 0.76;
+  border-radius: 999px 999px 0.5rem 0.5rem;
   overflow: hidden;
-  isolation: isolate;
-  box-shadow: 0 0 0 6px rgba(248, 246, 234, 0.06), 0 40px 80px -30px rgba(0, 0, 0, 0.6);
-  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  background: rgba(248, 246, 234, 0.1);
+  box-shadow: 0 0 0 1px rgba(248, 246, 234, 0.25);
+  opacity: 0.6;
+  transition: transform 0.6s var(--ease-out), opacity 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out);
 }
 
-.arch-scene {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  overflow: hidden;
-  visibility: hidden;
-  will-change: transform;
-}
-
-.arch-scene.is-active {
-  visibility: visible;
-}
-
-.arch-scene img {
+.want-chip__arch img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  will-change: transform;
 }
 
-.arch-scene::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(16, 12, 10, 0) 60%, rgba(16, 12, 10, 0.55) 100%);
-  pointer-events: none;
-}
-
-.arch-scene__tag {
-  position: absolute;
-  left: 1rem;
-  right: 1rem;
-  bottom: 3.5rem;
-  z-index: 1;
-  font-size: 0.6875rem;
-  text-align: center;
-  color: rgba(248, 246, 234, 0.78);
-}
-
-.wants__count {
-  position: absolute;
-  left: 50%;
-  bottom: 1.125rem;
-  z-index: 2;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-pill);
-  background: rgba(16, 12, 10, 0.4);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+.want-chip__verb {
   font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  color: rgba(248, 246, 234, 0.75);
-  translate: -50% 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.wants__count b {
-  color: var(--cream);
-}
-
-/* A slowly turning ring of words round a red button, on the arch's edge: on to the search. */
-.wants__badge {
-  position: absolute;
-  left: calc(50% - var(--arch-h) * 0.38 - 3.25rem);
-  bottom: 18%;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 6.5rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--cream);
-}
-
-.wants__ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  animation: wants-ring 22s linear infinite;
-}
-
-.wants__ring text {
-  font-family: var(--font-body);
-  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  fill: var(--muted-on-dark);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: color 0.4s var(--ease-out);
 }
 
-@keyframes wants-ring {
-  to { transform: rotate(360deg); }
+.want-chip:hover .want-chip__arch,
+.want-chip:focus-visible .want-chip__arch {
+  opacity: 1;
+  transform: translateY(-0.25rem);
 }
 
-.wants__badge-dot {
-  display: grid;
-  place-items: center;
-  width: 50%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--want-fill);
-  transition: scale var(--dur-slow) var(--ease-out);
+.want-chip.is-active .want-chip__arch {
+  opacity: 1;
+  transform: translateY(-0.5rem);
+  box-shadow: 0 0 0 2px var(--want-accent), 0 12px 24px -10px rgba(0, 0, 0, 0.6);
 }
 
-.wants__badge-dot .icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  transition: transform var(--dur-slow) var(--ease-out);
+.want-chip.is-active .want-chip__verb {
+  color: var(--cream);
 }
 
-.wants__badge:hover .wants__badge-dot,
-.wants__badge:focus-visible .wants__badge-dot {
-  scale: 1.08;
-}
-
-.wants__badge:hover .wants__badge-dot .icon,
-.wants__badge:focus-visible .wants__badge-dot .icon {
-  transform: rotate(45deg);
-}
-
-/* The time left on this verb, and a pause button. */
-.wants__timer {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  width: calc(var(--arch-h) * 0.76);
-}
-
-.wants__progress {
-  flex: 1 1 auto;
+.wants__track {
+  display: block;
   height: 1px;
-  background: rgba(248, 246, 234, 0.18);
+  background: rgba(248, 246, 234, 0.25);
   overflow: hidden;
 }
 
-.wants__progress i {
+.wants__track i {
   display: block;
   height: 100%;
   background: var(--want-accent);
   transform-origin: 0 50%;
-  transform: scaleX(0);
+  transform: scaleX(0.125);
 }
 
-html:not(.motion) .wants__timer {
-  display: none;
-}
-
-/* ---------- Without motion: the verbs are a plain list ---------- */
-
-html:not(.motion) .wheel__list {
-  height: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-html:not(.motion) .wheel__row {
-  position: static;
-  height: auto;
-}
-
-html:not(.motion) .wheel__item {
-  position: static;
-  translate: none;
-  font-size: calc(var(--fs) * 0.5);
-  color: rgba(248, 246, 234, 0.55);
-}
-
-html:not(.motion) .wheel__item.is-active {
-  color: var(--cream);
-}
-
-html:not(.motion) .wheel__nav {
+html:not(.motion) .wants__track {
   display: none;
 }
 
 /* ---------- Smaller screens ---------- */
 
-@media (max-width: 1100px) and (min-width: 761px) {
-  .wants__inner {
-    --arch-h: clamp(22rem, 52vw, 34rem);
-    min-height: 0;
-  }
-}
-
-/* Tall tablets: the arch above, the sentence below. */
-@media (min-width: 761px) and (max-aspect-ratio: 4/5) {
-  .wants__inner {
-    --arch-h: min(46vh, 34rem);
+@media (max-width: 1100px) {
+  .wants__foot {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "visual" "sentence" "answer";
-    row-gap: 1.5rem;
+    justify-content: stretch;
   }
 
-  .wants__sentence {
-    --fs: clamp(3.5rem, 11vw, 6.5rem);
-  }
-}
-
-@media (max-width: 760px) {
-  .wants__inner {
-    --arch-h: min(56vh, 30rem);
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "visual" "sentence" "answer";
-    row-gap: 1.25rem;
-    min-height: 0;
-    padding-top: calc(var(--header-h) + 1.5rem);
+  /* The rail runs the full width here: keep it clear of the section dock. */
+  .wants__ui {
+    padding-bottom: 5.25rem;
   }
 
-  .wants__title {
-    font-size: clamp(2rem, 9vw, 2.75rem);
+  .wants__veil {
+    background:
+      linear-gradient(180deg, rgba(14, 10, 8, 0.6) 0%, rgba(14, 10, 8, 0.15) 24%, rgba(14, 10, 8, 0.25) 45%, rgba(14, 10, 8, 0.9) 78%),
+      linear-gradient(90deg, rgba(14, 10, 8, 0.45) 0%, rgba(14, 10, 8, 0) 70%);
   }
-
-  .wants__sentence {
-    --fs: clamp(3rem, 15vw, 4.5rem);
-    margin: 0;
-  }
-
-  .wants__badge {
-    width: 5rem;
-    left: auto;
-    right: 0;
-    bottom: 12%;
-  }
-
-  .wheel__step {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wants__ring {
-    animation: none;
-  }
-}
-
-/* The up and down buttons sit just past the longest verb, not at the far edge. */
-.wheel {
-  display: block;
-  max-width: calc(var(--fs) * 5.4);
-}
-
-.wheel__nav {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  translate: 0 -50%;
-}
-
-@media (max-width: 760px) {
-  .wants__inner {
-    --arch-h: min(44vh, 26rem);
-  }
-
-  .wheel {
-    max-width: none;
-  }
-}
-
-@media (min-width: 761px) and (max-height: 820px) {
-  .wants__sentence {
-    --fs: clamp(3rem, min(6.6vw, 10.5vh), 7rem);
-    margin: 0.5rem 0;
-  }
-
-  .answer__text {
-    font-size: 0.9375rem;
-  }
-}
-
-/* The verbs above and below are drawn small, but their tap area stays generous. */
-.wheel__item::after {
-  content: "";
-  position: absolute;
-  inset: -0.35em -0.1em;
-}
-
-
-
-/* ---------- Scrolling turns the wheel ----------
-   With motion the section is a tall track; its stage holds still while each step of
-   scrolling brings the next business (js/sections/world.js). */
-
-.wants {
-  --want-step: 55vh;
-}
-
-html.motion .wants {
-  height: calc(100vh + 7 * var(--want-step));
-  height: calc(100svh + 7 * var(--want-step));
-}
-
-html.motion .wants__inner {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  min-height: 0;
-}
-
-/* Everything lines up on the arch: the heading with its top, the answer with the foot of the
-   controls under it. */
-.wants__inner {
-  --arch-h: clamp(21rem, calc(100svh - var(--header-h) - 8.5rem), 44rem);
-  grid-template-rows: auto auto auto;
-  align-content: center;
-  padding-top: calc(var(--header-h) + 1.5rem);
-  padding-bottom: 1.5rem;
-}
-
-.wants__head {
-  align-self: start;
-}
-
-.wants__sentence {
-  align-self: center;
-}
-
-.wants__answers {
-  align-self: end;
-}
-
-.wants__visual {
-  align-self: start;
-}
-
-.wants__steps {
-  display: flex;
-  gap: 0.5rem;
-  flex: none;
-}
-
-.wants__timer .wheel__step {
-  width: 2.5rem;
-  height: 2.5rem;
 }
 
 @media (max-width: 760px) {
   .wants {
-    --want-step: 60vh;
+    --want-step: 65vh;
   }
 
-  .wants__inner {
-    --arch-h: 30svh;
-    row-gap: 0.875rem;
-    align-content: start;
+  .wants__ui {
     padding-top: calc(var(--header-h) + 1rem);
-  }
-
-  .wants__eyebrow {
-    margin-bottom: 0.375rem;
+    padding-bottom: 5.25rem; /* clear of the section dock */
   }
 
   .wants__title {
-    font-size: 1.875rem;
+    font-size: 1.25rem;
   }
 
-  .wants__visual {
-    gap: 0.625rem;
+  .wants__eyebrow {
+    font-size: 0.6875rem;
   }
 
-  .wants__badge {
-    width: 4.5rem;
+  .wants__count b {
+    font-size: 1.75rem;
   }
 
-  .wants__sentence {
-    --fs: 2.75rem;
+  .wants__verb {
+    font-size: clamp(3.75rem, 21vw, 6rem);
   }
 
-  .wheel__list {
-    height: calc(var(--fs) * 2.2);
-  }
-
-  .answer__name {
-    font-size: 1.1875rem;
+  .wants__foot {
+    gap: 1.25rem;
   }
 
   .answer__text {
-    margin-top: 0.5rem;
     font-size: 0.9375rem;
   }
 
@@ -685,22 +456,46 @@ html.motion .wants__inner {
   .answer__go {
     margin-top: 0.875rem;
   }
-}
 
-/* Phones: leave the foot of the stage clear for the section dock. */
-@media (max-width: 760px) {
-  .wants__inner {
-    --arch-h: 24svh;
-    padding-bottom: 5rem;
+  /* The doorways run off the edge and scroll sideways. */
+  .wants__rail {
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  .wants__chips {
+    overflow-x: auto;
+    padding: 0.625rem var(--gutter) 0;
+    scrollbar-width: none;
+  }
+
+  .wants__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wants__track {
+    margin-inline: var(--gutter);
+  }
+
+  .want-chip__arch {
+    width: 2.5rem;
+  }
+
+  .wscene__tag {
+    top: calc(var(--header-h) + 4.5rem);
   }
 }
 
-@media (max-width: 760px) {
-  /* The ring sits on the arch's right edge, centred on it. */
-  .wants__badge {
-    left: calc(50% + var(--arch-h) * 0.38 - 2.25rem);
-    right: auto;
-    bottom: auto;
-    top: calc(var(--arch-h) * 0.55);
+@media (min-width: 761px) and (max-height: 820px) {
+  .answer__fact {
+    display: none;
   }
+
+  .wants__verb {
+    font-size: clamp(4rem, min(12vw, 20vh), 11rem);
+  }
+}
+
+/* The rail measures its doorways from itself (js/sections/world.js keeps the active one centred). */
+.wants__chips {
+  position: relative;
 }

@@ -1,57 +1,73 @@
-// Glimpses of Bloom World: "I want to…".
+// Glimpses of Bloom World: "I want to…". Eight doorways into Bloom World.
 //
-// One sentence with a turning verb: live, learn, stay, shop, heal, rest easy, breathe, belong.
-// The verbs sit on a picker wheel (like a clock or date picker); the one in the middle answers
-// the sentence. Each is answered by a Bloom business (the last by the communities), whose
-// picture fills one tall Bloom arch beside it and changes with a curtain wipe.
+// Each business fills the screen. With motion the section is a tall track whose stage holds
+// still: each step of scrolling opens a Bloom arch from the foot of the screen onto the next
+// business and grows it until it is the whole view (scrolling back closes it again), while the
+// verb of "I want to…" rolls on and the answer below changes. Let go and it settles on a
+// business. A rail of eight small arches names them all; each one scrolls to its step.
 //
-// With motion the section is a tall track and its stage holds still: scrolling turns the wheel,
-// one business per step, and settles on the nearest one when you stop. The verbs and the up and
-// down buttons scroll to their step. Without motion the verbs are a plain list of tabs.
+// The doorway is transform only: every picture sits in a very large arch (as in the cinematic
+// opening) that starts scaled down to a small arch at the foot of the screen; the picture inside
+// is counter-scaled about the same point, so it holds still while the arch opens over it.
 //
-// Clicks anywhere on the page reach a business here through the bloom:world event.
+// Without motion the rail is a set of tabs. Clicks anywhere on the page reach a business here
+// through the bloom:world event.
 
 import { $, $$, emit, listen, scrollToTarget } from '../lib/dom.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
+
+const ARCH_RATIO = 0.76;
 
 export function initWorld() {
   const section = $('#world');
   if (!section) return;
 
-  const items = $$('[data-want-chip]', section);
+  const inner = $('.wants__inner', section);
+  const chips = $$('[data-want-chip]', section);
   const answers = $$('.answer', section);
   const scenes = $$('[data-scene]', section);
   const ids = answers.map((answer) => answer.dataset.want);
   const N = ids.length;
   const answersBox = $('[data-want-answers]', section);
   const count = $('[data-want-count]', section);
+  const verb = $('[data-want-verb]', section);
   const progress = $('[data-want-progress]', section);
 
   let current = 0;
   let trigger = null;
+  let doorway = null;
+  let roll = null;
 
-  /* ---------- The wheel ---------- */
+  /* ---------- Geometry of the doorway ---------- */
 
-  const wheel = { pos: 0 };
-  let fs = 0;
-
-  function renderWheel() {
-    if (!motionOK) return;
-    items.forEach((item, i) => {
-      const o = i - wheel.pos;
-      const a = Math.abs(o);
-      const y = Math.sign(o) * (Math.min(a, 1) * 0.8 + Math.max(0, a - 1) * 0.48) * fs;
-      const scale = 1 - 0.56 * Math.min(a, 1) - 0.08 * Math.max(0, a - 1);
-      const opacity = a < 1 ? 1 - 0.6 * a : Math.max(0, 0.4 - 0.32 * (a - 1));
-      item.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-      item.style.opacity = opacity.toFixed(3);
-      item.style.visibility = opacity < 0.02 ? 'hidden' : '';
-    });
-  }
+  const geo = { vw: 0, vh: 0, fw: 0, s0: 0.2 };
 
   function measure() {
-    fs = parseFloat(getComputedStyle(items[0]).fontSize) || 80;
-    renderWheel();
+    const vw = inner.clientWidth;
+    const vh = inner.clientHeight;
+    const straight = 1 / ARCH_RATIO - 0.5;
+    const fw = Math.max(vw * 1.04, (vh * 1.02) / straight);
+    const fh = fw / ARCH_RATIO;
+    const fl = (vw - fw) / 2;
+    const ft = vh - fh;
+    // The doorway starts as an arch about as wide as a door at the foot of the screen.
+    geo.s0 = Math.min(vw * (vw < 761 ? 0.34 : 0.16), 260) / fw;
+    Object.assign(geo, { vw, vh, fw });
+    const vars = { '--fl': fl, '--ft': ft, '--fw': fw, '--fh': fh, '--il': -fl, '--it': -ft, '--iw': vw, '--ih': vh };
+    Object.entries(vars).forEach(([key, value]) => section.style.setProperty(key, `${value.toFixed(2)}px`));
+  }
+
+  /** Open (p = 1) or close (p = 0) a scene's doorway; the picture holds still inside it. */
+  function setDoor(scene, p) {
+    const s = geo.s0 + (1 - geo.s0) * p;
+    gsap.set($('[data-scene-frame]', scene), { scale: s });
+    // A touch of extra zoom while the arch is small, settling as it opens.
+    gsap.set($('img', scene), { scale: (1 / s) * (1 + 0.12 * (1 - p)) });
+  }
+
+  function resetScene(scene) {
+    gsap.set([$('[data-scene-frame]', scene), $('img', scene)], { clearProps: 'transform' });
+    scene.style.zIndex = '';
   }
 
   /* ---------- One business ---------- */
@@ -63,11 +79,17 @@ export function initWorld() {
     const previous = current;
     current = index;
 
-    items.forEach((item, i) => {
-      item.classList.toggle('is-active', i === index);
-      item.setAttribute('aria-pressed', String(i === index));
+    chips.forEach((chip, i) => {
+      chip.classList.toggle('is-active', i === index);
+      chip.setAttribute('aria-pressed', String(i === index));
     });
     section.dataset.active = ids[index];
+    // On narrow screens the rail scrolls sideways: keep the doorway in focus in the middle of it.
+    const rail = chips[index].closest('ul');
+    if (rail.scrollWidth > rail.clientWidth + 1) {
+      const chip = chips[index].parentElement;
+      rail.scrollTo({ left: chip.offsetLeft - (rail.clientWidth - chip.offsetWidth) / 2, behavior: motionOK ? 'smooth' : 'auto' });
+    }
     answersBox.setAttribute('aria-live', announce ? 'polite' : 'off');
     count.textContent = String(index + 1).padStart(2, '0');
 
@@ -82,30 +104,59 @@ export function initWorld() {
         answer.classList.toggle('is-active', i === index);
       });
       scenes.forEach((scene, i) => scene.classList.toggle('is-active', i === index));
+      verb.textContent = newAnswer.dataset.verb;
       return;
     }
 
-    // Curtain: the new picture rises into the arch over the old one, which sinks back.
-    const newImg = $('img', newScene);
-    const oldImg = $('img', oldScene);
-    gsap.killTweensOf([oldScene, newScene, oldImg, newImg]);
+    // Finish any doorway still moving, so only two scenes are ever involved.
+    doorway?.progress(1);
     scenes.forEach((scene) => {
-      scene.style.zIndex = scene === newScene ? 2 : scene === oldScene ? 1 : 0;
-      if (scene !== newScene && scene !== oldScene) {
+      if (scene !== oldScene && scene !== newScene) {
         scene.classList.remove('is-active');
-        gsap.set([scene, $('img', scene)], { clearProps: 'transform' });
+        resetScene(scene);
       }
     });
     newScene.classList.add('is-active');
-    gsap.fromTo(newScene, { yPercent: dir * 100 }, { yPercent: 0, duration: 1, ease: 'expo.out' });
-    gsap.fromTo(newImg, { yPercent: -dir * 50, scale: 1.16 }, { yPercent: 0, scale: 1, duration: 1.1, ease: 'expo.out' });
-    gsap.fromTo(oldImg, { yPercent: 0, scale: 1 }, {
-      yPercent: -dir * 20, scale: 1.05, duration: 1, ease: 'expo.out',
-      onComplete: () => {
-        if (oldScene !== scenes[current]) oldScene.classList.remove('is-active');
-        gsap.set([oldScene, oldImg], { clearProps: 'transform' });
-      },
-    });
+    oldScene.classList.add('is-active');
+    const door = { p: 0 };
+    if (dir > 0) {
+      // Forward: an arch opens at the foot of the screen onto the next business.
+      newScene.style.zIndex = 2;
+      oldScene.style.zIndex = 1;
+      setDoor(newScene, 0);
+      doorway = gsap.timeline({
+        onComplete: () => {
+          oldScene.classList.remove('is-active');
+          resetScene(oldScene);
+          resetScene(newScene);
+        },
+      })
+        .to(door, { p: 1, duration: 1.25, ease: 'power3.inOut', onUpdate: () => setDoor(newScene, door.p) }, 0)
+        .fromTo($('img', oldScene), { scale: 1 }, { scale: 1.06, duration: 1.25, ease: 'power2.inOut' }, 0);
+    } else {
+      // Back: the doorway closes again into the foot of the screen.
+      oldScene.style.zIndex = 2;
+      newScene.style.zIndex = 1;
+      door.p = 1;
+      doorway = gsap.timeline({
+        onComplete: () => {
+          oldScene.classList.remove('is-active');
+          resetScene(oldScene);
+          resetScene(newScene);
+        },
+      })
+        .to(door, { p: 0, duration: 1.1, ease: 'power3.inOut', onUpdate: () => setDoor(oldScene, door.p) }, 0)
+        .to($('[data-scene-frame]', oldScene), { autoAlpha: 0, duration: 0.25, ease: 'none' }, 0.85)
+        .fromTo($('img', newScene), { scale: 1.06 }, { scale: 1, duration: 1.1, ease: 'power2.out' }, 0)
+        .add(() => gsap.set($('[data-scene-frame]', oldScene), { clearProps: 'opacity,visibility' }));
+    }
+
+    // The verb rolls on through its mask.
+    roll?.progress(1);
+    roll = gsap.timeline()
+      .to(verb, { yPercent: -dir * 110, duration: 0.32, ease: 'power2.in' })
+      .add(() => { verb.textContent = newAnswer.dataset.verb; })
+      .fromTo(verb, { yPercent: dir * 110 }, { yPercent: 0, duration: 0.8, ease: 'expo.out' });
 
     // The answer changes places.
     gsap.killTweensOf(answers);
@@ -117,7 +168,7 @@ export function initWorld() {
       }
     });
     gsap.to(oldAnswer, {
-      autoAlpha: 0, y: -dir * 12, duration: 0.25, ease: 'power2.in',
+      autoAlpha: 0, y: -10, duration: 0.25, ease: 'power2.in',
       onComplete: () => {
         oldAnswer.hidden = oldAnswer !== answers[current];
         oldAnswer.classList.toggle('is-active', !oldAnswer.hidden);
@@ -126,7 +177,7 @@ export function initWorld() {
     });
     newAnswer.hidden = false;
     newAnswer.classList.add('is-active');
-    gsap.fromTo(newAnswer, { autoAlpha: 0, y: dir * 16 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.18, ease: EASE.soft });
+    gsap.fromTo(newAnswer, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.65, delay: 0.3, ease: EASE.soft });
   }
 
   /* ---------- Choosing: scroll to its step ---------- */
@@ -142,18 +193,16 @@ export function initWorld() {
     window.scrollTo({ top: Math.round(top) + 1, behavior: smooth ? 'smooth' : 'auto' });
   }
 
-  items.forEach((item, i) => {
-    item.addEventListener('click', () => goTo(i));
-    item.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+  chips.forEach((chip, i) => {
+    chip.addEventListener('click', () => goTo(i));
+    chip.addEventListener('keydown', (event) => {
+      const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (!(event.key in keys)) return;
       event.preventDefault();
-      const next = current + (event.key === 'ArrowDown' ? 1 : -1);
+      const next = Math.min(N - 1, Math.max(0, current + keys[event.key]));
       goTo(next);
-      items[Math.min(N - 1, Math.max(0, next))].focus({ preventScroll: true });
+      chips[next].focus({ preventScroll: true });
     });
-  });
-  $$('[data-wheel-step]', section).forEach((button) => {
-    button.addEventListener('click', () => goTo(current + Number(button.dataset.wheelStep)));
   });
 
   // Reached from anywhere on the page (the orbit, the footer): go to its step.
@@ -169,11 +218,10 @@ export function initWorld() {
 
   if (!motionOK) return;
 
-  /* ---------- Scrolling turns the wheel ---------- */
+  /* ---------- Scrolling opens the doorways ---------- */
 
   measure();
-  window.addEventListener('resize', measure);
-  document.fonts?.ready.then(measure);
+  ScrollTrigger.addEventListener('refreshInit', measure);
 
   // A link elsewhere on the page scrolls straight through: hold the snap until it arrives.
   let navigating = false;
@@ -188,7 +236,6 @@ export function initWorld() {
   });
   window.addEventListener('scroll', () => { if (navigating) idle(); }, { passive: true });
 
-  const wheelTo = gsap.quickTo(wheel, 'pos', { duration: 0.55, ease: 'power3.out', onUpdate: renderWheel });
   trigger = ScrollTrigger.create({
     trigger: section,
     start: 'top top',
@@ -204,23 +251,22 @@ export function initWorld() {
         if (Math.abs(raw - near) < 0.06) return near / (N - 1);
         return ((self?.direction ?? 1) > 0 ? Math.ceil(raw) : Math.floor(raw)) / (N - 1);
       },
-      duration: { min: 0.25, max: 0.7 },
+      duration: { min: 0.3, max: 0.8 },
       delay: 0.12,
       ease: 'power2.inOut',
       inertia: false,
     },
     onUpdate: (self) => {
-      const at = self.progress * (N - 1);
-      wheelTo(at);
-      progress.style.transform = `scaleX(${self.progress.toFixed(4)})`;
-      show(Math.round(at));
+      progress.style.transform = `scaleX(${(1 / N + (1 - 1 / N) * self.progress).toFixed(4)})`;
+      // A business takes over a little before its step, so the doorway is open as you arrive.
+      show(Math.round(self.progress * (N - 1) + 0.15));
     },
   });
 
-  // Arrival: the arch rises open, the words follow.
-  const arch = $('[data-want-arch]', section);
-  gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 75%', once: true } })
-    .from(arch, { yPercent: 14, scale: 0.88, autoAlpha: 0, duration: 1.3, ease: EASE.out }, 0)
-    .from($('img', scenes[0]), { scale: 1.25, duration: 1.7, ease: EASE.out }, 0)
-    .from(['.wants__lead', '.wheel', '.wants__answers', '.wants__timer', '.wants__badge'].map((s) => $(s, section)), { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.07, ease: EASE.soft }, 0.2);
+  // Arrival: the verb rises, the doorways line up.
+  gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 70%', once: true } })
+    .from($('img', scenes[0]), { scale: 1.15, duration: 1.8, ease: EASE.out }, 0)
+    .from(verb, { yPercent: 110, duration: 1.1, ease: EASE.out }, 0.15)
+    .from(['.wants__lead', '.wants__head', '.wants__count', '.wants__answers'].map((s) => $(s, section)), { autoAlpha: 0, y: 20, duration: 0.9, stagger: 0.06, ease: EASE.soft }, 0.2)
+    .from(chips, { autoAlpha: 0, y: 24, duration: 0.8, stagger: 0.05, ease: EASE.soft }, 0.35);
 }
