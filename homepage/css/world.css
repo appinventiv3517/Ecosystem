@@ -14,7 +14,8 @@
     radial-gradient(60% 70% at 78% 55%, rgba(180, 72, 61, 0.16), rgba(180, 72, 61, 0) 70%),
     var(--ink);
   color: var(--cream);
-  overflow: hidden;
+  /* clip, not hidden: the stage inside must stay sticky. */
+  overflow: clip;
 }
 
 .wants__inner {
@@ -276,25 +277,6 @@
   gap: 1rem;
 }
 
-/* A huge outlined verb drifts behind the arch. */
-.wants__ghost {
-  position: absolute;
-  top: 46%;
-  right: 38%;
-  z-index: 0;
-  margin: 0;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: calc(var(--arch-h) * 0.42);
-  line-height: 1;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(248, 246, 234, 0.12);
-  translate: 0 -50%;
-  pointer-events: none;
-  user-select: none;
-}
-
 .wants__arch {
   position: relative;
   z-index: 1;
@@ -454,31 +436,6 @@
   transform: scaleX(0);
 }
 
-.wants__pause {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2.25rem;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid rgba(248, 246, 234, 0.18);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--muted-on-dark);
-  font: inherit;
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-
-.wants__pause .icon {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
-.wants__pause:hover {
-  color: var(--cream);
-  border-color: rgba(248, 246, 234, 0.45);
-}
-
 html:not(.motion) .wants__timer {
   display: none;
 }
@@ -556,10 +513,6 @@ html:not(.motion) .wheel__nav {
     margin: 0;
   }
 
-  .wants__ghost {
-    display: none;
-  }
-
   .wants__badge {
     width: 5rem;
     left: auto;
@@ -620,6 +573,134 @@ html:not(.motion) .wheel__nav {
   inset: -0.35em -0.1em;
 }
 
-.wants__pause {
-  min-height: 2.5rem;
+
+
+/* ---------- Scrolling turns the wheel ----------
+   With motion the section is a tall track; its stage holds still while each step of
+   scrolling brings the next business (js/sections/world.js). */
+
+.wants {
+  --want-step: 55vh;
+}
+
+html.motion .wants {
+  height: calc(100vh + 7 * var(--want-step));
+  height: calc(100svh + 7 * var(--want-step));
+}
+
+html.motion .wants__inner {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+}
+
+/* Everything lines up on the arch: the heading with its top, the answer with the foot of the
+   controls under it. */
+.wants__inner {
+  --arch-h: clamp(21rem, calc(100svh - var(--header-h) - 8.5rem), 44rem);
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  padding-top: calc(var(--header-h) + 1.5rem);
+  padding-bottom: 1.5rem;
+}
+
+.wants__head {
+  align-self: start;
+}
+
+.wants__sentence {
+  align-self: center;
+}
+
+.wants__answers {
+  align-self: end;
+}
+
+.wants__visual {
+  align-self: start;
+}
+
+.wants__steps {
+  display: flex;
+  gap: 0.5rem;
+  flex: none;
+}
+
+.wants__timer .wheel__step {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+@media (max-width: 760px) {
+  .wants {
+    --want-step: 60vh;
+  }
+
+  .wants__inner {
+    --arch-h: 30svh;
+    row-gap: 0.875rem;
+    align-content: start;
+    padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  .wants__eyebrow {
+    margin-bottom: 0.375rem;
+  }
+
+  .wants__title {
+    font-size: 1.875rem;
+  }
+
+  .wants__visual {
+    gap: 0.625rem;
+  }
+
+  .wants__badge {
+    width: 4.5rem;
+  }
+
+  .wants__sentence {
+    --fs: 2.75rem;
+  }
+
+  .wheel__list {
+    height: calc(var(--fs) * 2.2);
+  }
+
+  .answer__name {
+    font-size: 1.1875rem;
+  }
+
+  .answer__text {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .answer__fact {
+    display: none;
+  }
+
+  .answer__go {
+    margin-top: 0.875rem;
+  }
+}
+
+/* Phones: leave the foot of the stage clear for the section dock. */
+@media (max-width: 760px) {
+  .wants__inner {
+    --arch-h: 24svh;
+    padding-bottom: 5rem;
+  }
+}
+
+@media (max-width: 760px) {
+  /* The ring sits on the arch's right edge, centred on it. */
+  .wants__badge {
+    left: calc(50% + var(--arch-h) * 0.38 - 2.25rem);
+    right: auto;
+    bottom: auto;
+    top: calc(var(--arch-h) * 0.55);
+  }
 }

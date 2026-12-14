@@ -24,9 +24,32 @@ export function initCursor() {
   const dotY = gsap.quickSetter(dot, 'y', 'px');
   let shown = false;
 
+  let last = null;
+  function describe(element) {
+    const named = element?.closest('[data-cursor]');
+    const interactive = element?.closest(INTERACTIVE);
+    // A labelled area keeps its word unless the pointer is on a control inside it.
+    const word = named && (!interactive || interactive === named || !named.contains(interactive)) ? named.dataset.cursor : '';
+    if (word) label.textContent = word;
+    root.classList.toggle('has-label', Boolean(word));
+    root.classList.toggle('is-hover', !word && Boolean(interactive));
+    root.classList.toggle('is-light', Boolean(element?.closest(LIGHT)));
+  }
+
+  // Scrolling moves the page under a still pointer: look again at what is under it now.
+  let looking = 0;
+  window.addEventListener('scroll', () => {
+    if (!last || looking) return;
+    looking = requestAnimationFrame(() => {
+      looking = 0;
+      describe(document.elementFromPoint(last.x, last.y));
+    });
+  }, { passive: true });
+
   window.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse') return;
     const { clientX: x, clientY: y, target } = event;
+    last = { x, y };
     if (!shown) {
       gsap.set(ring, { x, y });
       shown = true;
@@ -37,15 +60,7 @@ export function initCursor() {
     dotX(x);
     dotY(y);
 
-    const element = target instanceof Element ? target : null;
-    const named = element?.closest('[data-cursor]');
-    const interactive = element?.closest(INTERACTIVE);
-    // A labelled area keeps its word unless the pointer is on a control inside it.
-    const word = named && (!interactive || interactive === named || !named.contains(interactive)) ? named.dataset.cursor : '';
-    if (word) label.textContent = word;
-    root.classList.toggle('has-label', Boolean(word));
-    root.classList.toggle('is-hover', !word && Boolean(interactive));
-    root.classList.toggle('is-light', Boolean(element?.closest(LIGHT)));
+    describe(target instanceof Element ? target : null);
   }, { passive: true });
 
   document.documentElement.addEventListener('pointerleave', () => root.classList.remove('is-visible'));

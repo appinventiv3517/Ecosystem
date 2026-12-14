@@ -5,16 +5,14 @@
 // the sentence. Each is answered by a Bloom business (the last by the communities), whose
 // picture fills one tall Bloom arch beside it and changes with a curtain wipe.
 //
-// The wheel turns on its own while the section is on screen, with a thin line counting down
-// the time left on each verb. Pointing at the sentence or the arch holds it; there is a pause
-// button too. Without motion the verbs are a plain list that picks the answer.
+// With motion the section is a tall track and its stage holds still: scrolling turns the wheel,
+// one business per step, and settles on the nearest one when you stop. The verbs and the up and
+// down buttons scroll to their step. Without motion the verbs are a plain list of tabs.
 //
 // Clicks anywhere on the page reach a business here through the bloom:world event.
 
-import { $, $$, listen, scrollToTarget } from '../lib/dom.js';
+import { $, $$, emit, listen, scrollToTarget } from '../lib/dom.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
-
-const HOLD = 3; // seconds on each verb
 
 export function initWorld() {
   const section = $('#world');
@@ -26,30 +24,21 @@ export function initWorld() {
   const ids = answers.map((answer) => answer.dataset.want);
   const N = ids.length;
   const answersBox = $('[data-want-answers]', section);
-  const ghost = $('[data-want-ghost]', section);
   const count = $('[data-want-count]', section);
   const progress = $('[data-want-progress]', section);
-  const pause = $('[data-want-pause]', section);
-  const pauseLabel = $('[data-want-pause-label]', section);
 
   let current = 0;
-  let step = 0; // unwrapped position of the wheel, in verbs
-  let inView = false;
-  let holding = false;
-  let paused = false;
-  let timer = null;
-  let countdown = null;
+  let trigger = null;
 
   /* ---------- The wheel ---------- */
 
   const wheel = { pos: 0 };
   let fs = 0;
-  const offset = (o) => ((((o + N / 2) % N) + N) % N) - N / 2; // wrapped into [-N/2, N/2)
 
   function renderWheel() {
     if (!motionOK) return;
     items.forEach((item, i) => {
-      const o = offset(i - wheel.pos);
+      const o = i - wheel.pos;
       const a = Math.abs(o);
       const y = Math.sign(o) * (Math.min(a, 1) * 0.8 + Math.max(0, a - 1) * 0.48) * fs;
       const scale = 1 - 0.56 * Math.min(a, 1) - 0.08 * Math.max(0, a - 1);
@@ -65,19 +54,14 @@ export function initWorld() {
     renderWheel();
   }
 
-  /* ---------- Choosing ---------- */
+  /* ---------- One business ---------- */
 
   function show(index, { announce = false } = {}) {
-    index = ((index % N) + N) % N;
-    if (index === current) {
-      schedule();
-      return;
-    }
-    const delta = offset(index - current);
-    const dir = delta > 0 ? 1 : -1;
+    index = Math.min(N - 1, Math.max(0, index));
+    if (index === current) return;
+    const dir = index > current ? 1 : -1;
     const previous = current;
     current = index;
-    step += delta;
 
     items.forEach((item, i) => {
       item.classList.toggle('is-active', i === index);
@@ -93,137 +77,150 @@ export function initWorld() {
     const newScene = scenes[index];
 
     if (!motionOK) {
-      oldAnswer.hidden = true;
-      oldAnswer.classList.remove('is-active');
-      newAnswer.hidden = false;
-      newAnswer.classList.add('is-active');
-      oldScene.classList.remove('is-active');
-      newScene.classList.add('is-active');
-      ghost.textContent = newAnswer.dataset.verb;
+      answers.forEach((answer, i) => {
+        answer.hidden = i !== index;
+        answer.classList.toggle('is-active', i === index);
+      });
+      scenes.forEach((scene, i) => scene.classList.toggle('is-active', i === index));
       return;
     }
 
-    // The wheel turns to the verb.
-    gsap.to(wheel, { pos: step, duration: 0.95, ease: 'power3.inOut', overwrite: true, onUpdate: renderWheel });
-
     // Curtain: the new picture rises into the arch over the old one, which sinks back.
-    gsap.killTweensOf([oldScene, newScene, $('img', oldScene), $('img', newScene)]);
-    scenes.forEach((scene) => { scene.style.zIndex = scene === newScene ? 2 : scene === oldScene ? 1 : 0; });
+    const newImg = $('img', newScene);
+    const oldImg = $('img', oldScene);
+    gsap.killTweensOf([oldScene, newScene, oldImg, newImg]);
+    scenes.forEach((scene) => {
+      scene.style.zIndex = scene === newScene ? 2 : scene === oldScene ? 1 : 0;
+      if (scene !== newScene && scene !== oldScene) {
+        scene.classList.remove('is-active');
+        gsap.set([scene, $('img', scene)], { clearProps: 'transform' });
+      }
+    });
     newScene.classList.add('is-active');
-    gsap.fromTo(newScene, { yPercent: dir * 100 }, { yPercent: 0, duration: 1.15, ease: 'expo.inOut' });
-    gsap.fromTo($('img', newScene), { yPercent: -dir * 55, scale: 1.18 }, { yPercent: 0, scale: 1, duration: 1.15, ease: 'expo.inOut' });
-    gsap.fromTo($('img', oldScene), { yPercent: 0, scale: 1 }, {
-      yPercent: -dir * 22, scale: 1.06, duration: 1.15, ease: 'expo.inOut',
+    gsap.fromTo(newScene, { yPercent: dir * 100 }, { yPercent: 0, duration: 1, ease: 'expo.out' });
+    gsap.fromTo(newImg, { yPercent: -dir * 50, scale: 1.16 }, { yPercent: 0, scale: 1, duration: 1.1, ease: 'expo.out' });
+    gsap.fromTo(oldImg, { yPercent: 0, scale: 1 }, {
+      yPercent: -dir * 20, scale: 1.05, duration: 1, ease: 'expo.out',
       onComplete: () => {
         if (oldScene !== scenes[current]) oldScene.classList.remove('is-active');
-        gsap.set([oldScene, $('img', oldScene)], { clearProps: 'transform' });
+        gsap.set([oldScene, oldImg], { clearProps: 'transform' });
       },
     });
 
-    // The answer and the outlined verb behind the arch change places.
-    gsap.killTweensOf([oldAnswer, newAnswer, ghost]);
+    // The answer changes places.
+    gsap.killTweensOf(answers);
     answers.forEach((answer) => {
       if (answer !== oldAnswer && answer !== newAnswer) {
         answer.hidden = true;
         answer.classList.remove('is-active');
+        gsap.set(answer, { clearProps: 'opacity,visibility,transform' });
       }
     });
     gsap.to(oldAnswer, {
-      autoAlpha: 0, y: -12, duration: 0.3, ease: 'power2.in',
+      autoAlpha: 0, y: -dir * 12, duration: 0.25, ease: 'power2.in',
       onComplete: () => {
         oldAnswer.hidden = oldAnswer !== answers[current];
         oldAnswer.classList.toggle('is-active', !oldAnswer.hidden);
+        if (oldAnswer.hidden) gsap.set(oldAnswer, { clearProps: 'opacity,visibility,transform' });
       },
     });
     newAnswer.hidden = false;
     newAnswer.classList.add('is-active');
-    gsap.fromTo(newAnswer, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, delay: 0.25, ease: EASE.soft });
-    gsap.timeline()
-      .to(ghost, { autoAlpha: 0, xPercent: -dir * 6, duration: 0.35, ease: 'power2.in' })
-      .add(() => { ghost.textContent = newAnswer.dataset.verb; })
-      .fromTo(ghost, { autoAlpha: 0, xPercent: dir * 6 }, { autoAlpha: 1, xPercent: 0, duration: 0.9, ease: EASE.soft });
-
-    schedule();
+    gsap.fromTo(newAnswer, { autoAlpha: 0, y: dir * 16 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.18, ease: EASE.soft });
   }
 
-  function schedule() {
-    timer?.kill();
-    countdown?.kill();
-    timer = null;
-    if (!motionOK || !inView || holding || paused || document.hidden) {
-      gsap?.to(progress, { scaleX: 0, duration: 0.4, ease: 'power2.out' });
+  /* ---------- Choosing: scroll to its step ---------- */
+
+  function goTo(index, { smooth = true } = {}) {
+    index = Math.min(N - 1, Math.max(0, index));
+    if (!motionOK || !trigger) {
+      show(index, { announce: true });
       return;
     }
-    countdown = gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: HOLD, ease: 'none' });
-    timer = gsap.delayedCall(HOLD, () => show(current + 1));
+    emit('bloom:navigate');
+    const top = trigger.start + ((trigger.end - trigger.start) * index) / (N - 1);
+    window.scrollTo({ top: Math.round(top) + 1, behavior: smooth ? 'smooth' : 'auto' });
   }
 
   items.forEach((item, i) => {
-    item.addEventListener('click', () => show(i, { announce: true }));
+    item.addEventListener('click', () => goTo(i));
     item.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
       event.preventDefault();
       const next = current + (event.key === 'ArrowDown' ? 1 : -1);
-      show(next, { announce: true });
-      items[current].focus({ preventScroll: true });
+      goTo(next);
+      items[Math.min(N - 1, Math.max(0, next))].focus({ preventScroll: true });
     });
   });
   $$('[data-wheel-step]', section).forEach((button) => {
-    button.addEventListener('click', () => show(current + Number(button.dataset.wheelStep), { announce: true }));
+    button.addEventListener('click', () => goTo(current + Number(button.dataset.wheelStep)));
   });
 
-  // Hold while the pointer or keyboard focus is on the sentence, the answer or the arch.
-  const hold = (on) => {
-    holding = on;
-    schedule();
-  };
-  ['.wants__sentence', '.wants__answers', '.wants__visual'].forEach((selector) => {
-    const area = $(selector, section);
-    area.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') hold(true); });
-    area.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hold(false); });
-  });
-  section.addEventListener('focusin', () => hold(true));
-  section.addEventListener('focusout', (event) => {
-    if (!section.contains(event.relatedTarget)) hold(false);
-  });
-
-  pause.addEventListener('click', () => {
-    paused = !paused;
-    pause.setAttribute('aria-pressed', String(paused));
-    pauseLabel.textContent = paused ? 'Play' : 'Pause';
-    $('use', pause).setAttribute('href', paused ? '#i-play' : '#i-pause');
-    schedule();
-  });
-
-  // Reached from anywhere on the page (the orbit, the footer): turn to it and come here.
+  // Reached from anywhere on the page (the orbit, the footer): go to its step.
   listen('bloom:world', ({ id }) => {
-    const index = ids.indexOf(id);
-    if (index >= 0) show(index, { announce: true });
-    scrollToTarget(section);
+    const index = Math.max(0, ids.indexOf(id));
+    if (!motionOK || !trigger) {
+      show(index, { announce: true });
+      scrollToTarget(section);
+      return;
+    }
+    goTo(index);
   });
 
   if (!motionOK) return;
+
+  /* ---------- Scrolling turns the wheel ---------- */
 
   measure();
   window.addEventListener('resize', measure);
   document.fonts?.ready.then(measure);
 
-  ScrollTrigger.create({
+  // A link elsewhere on the page scrolls straight through: hold the snap until it arrives.
+  let navigating = false;
+  let settle = 0;
+  const idle = () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => { navigating = false; }, 400);
+  };
+  listen('bloom:navigate', () => {
+    navigating = true;
+    idle();
+  });
+  window.addEventListener('scroll', () => { if (navigating) idle(); }, { passive: true });
+
+  const wheelTo = gsap.quickTo(wheel, 'pos', { duration: 0.55, ease: 'power3.out', onUpdate: renderWheel });
+  trigger = ScrollTrigger.create({
     trigger: section,
-    start: 'top 60%',
-    end: 'bottom 30%',
-    onToggle: (self) => {
-      inView = self.isActive;
-      schedule();
+    start: 'top top',
+    end: 'bottom bottom',
+    invalidateOnRefresh: true,
+    // Let go and it settles on a business: the next one in the direction you were scrolling,
+    // unless you are already all but on one. Not while the page is travelling to a link.
+    snap: {
+      snapTo: (value, self) => {
+        if (navigating) return value;
+        const raw = value * (N - 1);
+        const near = Math.round(raw);
+        if (Math.abs(raw - near) < 0.06) return near / (N - 1);
+        return ((self?.direction ?? 1) > 0 ? Math.ceil(raw) : Math.floor(raw)) / (N - 1);
+      },
+      duration: { min: 0.25, max: 0.7 },
+      delay: 0.12,
+      ease: 'power2.inOut',
+      inertia: false,
+    },
+    onUpdate: (self) => {
+      const at = self.progress * (N - 1);
+      wheelTo(at);
+      progress.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+      show(Math.round(at));
     },
   });
-  document.addEventListener('visibilitychange', schedule);
 
-  // Arrival: the arch rises open, the verbs roll into place.
+  // Arrival: the arch rises open, the words follow.
   const arch = $('[data-want-arch]', section);
-  gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 70%', once: true } })
-    .from(arch, { yPercent: 18, scale: 0.86, autoAlpha: 0, duration: 1.4, ease: EASE.out }, 0)
-    .from($('img', scenes[0]), { scale: 1.3, duration: 1.8, ease: EASE.out }, 0)
-    .from(wheel, { pos: -2.5, duration: 1.6, ease: 'expo.out', onUpdate: renderWheel }, 0.15)
-    .from(['.wants__lead', '.wants__answers', '.wants__timer', '.wants__badge'].map((s) => $(s, section)), { autoAlpha: 0, y: 20, duration: 0.9, stagger: 0.08, ease: EASE.soft }, 0.3);
+  gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 75%', once: true } })
+    .from(arch, { yPercent: 14, scale: 0.88, autoAlpha: 0, duration: 1.3, ease: EASE.out }, 0)
+    .from($('img', scenes[0]), { scale: 1.25, duration: 1.7, ease: EASE.out }, 0)
+    .from(['.wants__lead', '.wheel', '.wants__answers', '.wants__timer', '.wants__badge'].map((s) => $(s, section)), { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.07, ease: EASE.soft }, 0.2);
 }

@@ -70,7 +70,11 @@ export function initCine(hero) {
 
   /* ---------- Geometry ---------- */
 
-  const geo = { vw: 0, vh: 0, fl: 0, ft: 0, fw: 0, fh: 0 };
+  const geo = { vw: 0, vh: 0, fl: 0, ft: 0, fw: 0, fh: 0, il: 0, it: 0, iw: 0, ih: 0 };
+  // The picture's own proportions: it is laid out uncropped, so that at the end it can fill the
+  // orbit's arch exactly as the arch's own copy of it does (centred, cover, 10% bleed).
+  const ratio = () => (image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 2400 / 1359);
+  const ORB_BLEED = 1.1; // hero.css: .orb__body img is 110% of the arch
 
   function measure() {
     const vw = cine.clientWidth;
@@ -85,10 +89,16 @@ export function initCine(hero) {
     const fr = (corner * fw) / to.width;
     const fl = (vw - fw) / 2;
     const ft = vh + fr - fh;
-    Object.assign(geo, { vw, vh, fl, ft, fw, fh, to });
+    // The picture covers the screen, uncropped, a little below centre.
+    const ar = ratio();
+    const iw = Math.max(vw, vh * ar);
+    const ih = iw / ar;
+    const il = -fl + (vw - iw) / 2;
+    const it = -ft + (vh - ih) * 0.62;
+    Object.assign(geo, { vw, vh, fl, ft, fw, fh, il, it, iw, ih, to });
     const vars = {
       '--fl': fl, '--ft': ft, '--fw': fw, '--fh': fh, '--fr': fr,
-      '--il': -fl, '--it': -ft, '--iw': vw, '--ih': vh,
+      '--il': il, '--it': it, '--iw': iw, '--ih': ih,
     };
     Object.entries(vars).forEach(([key, value]) => cine.style.setProperty(key, `${value.toFixed(2)}px`));
   }
@@ -97,16 +107,18 @@ export function initCine(hero) {
      One number, p, from 0 (the picture fills the screen) to 1 (it has closed into a target arch:
      the front of the orbit, or the loader's arch). The frame zooms about a fixed point, so the
      move reads as a single camera pull-back. The picture inside is scaled just enough to fill
-     whatever part of the frame is on screen, so it never shows an edge: while the arch closes in
-     it holds still, then it recedes with the arch. */
+     whatever part of the frame is on screen, so it never shows an edge, and by the end it is
+     framed exactly as the orbit's front arch frames the same picture: the hand-over is invisible. */
 
   const cam = { p: 0, target: null };
+  const drift = { d: 0 };
   const ease = gsap.parseEase('power2.inOut');
   const targetFor = (rect) => ({ x: rect.left - geo.fl, y: rect.top - geo.ft, s: rect.width / geo.fw });
   const smooth = (a, b, v) => {
     const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
     return t * t * (3 - 2 * t);
   };
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
   function render() {
     const t = cam.target || targetFor(geo.to);
@@ -115,7 +127,7 @@ export function initCine(hero) {
     const k = (1 - s) / (1 - t.s || 1);
     const x = t.x * k;
     const y = t.y * k;
-    gsap.set(frame, { x, y, scale: s, autoAlpha: cam.target ? 1 : 1 - smooth(0.9, 1, cam.p) });
+    gsap.set(frame, { x, y, scale: s, autoAlpha: cam.target ? 1 : 1 - smooth(0.93, 1, cam.p) });
 
     // The part of the frame on screen, in the frame's own coordinates.
     const ox = geo.fl + x;
@@ -124,16 +136,27 @@ export function initCine(hero) {
     const right = Math.min(geo.fw, (geo.vw - ox) / s);
     const top = Math.max(0, -oy / s);
     const bottom = Math.min(geo.fh, (geo.vh - oy) / s);
-    // 3% to spare, for the slow drift below.
-    const zoom = Math.max((right - left) / geo.vw, (bottom - top) / geo.vh, 1) * 1.03;
-    const tx = (left + right) / 2 - (geo.vw / 2 - geo.fl);
-    const ty = (top + bottom) / 2 - (geo.vh / 2 - geo.ft);
+    // Just enough to fill it: 3% spare for the drift at rest, the arch's own bleed at the end.
+    const spare = (1 + 0.03 * (1 - e)) * (1 + (ORB_BLEED - 1) * e);
+    const zoom = Math.max((right - left) / geo.iw, (bottom - top) / geo.ih, 1) * spare;
+    // Move the picture as little as possible, easing to dead centre by the end (where the
+    // arch's own copy is centred). Both ends keep the visible part covered, so all between do.
+    const cx = geo.il + geo.iw / 2;
+    const cy = geo.it + geo.ih / 2;
+    const fitX = (lo, hi) => clamp(drift.d * geo.iw * 0.012 * (1 - e), lo, hi);
+    const loX = right - cx - (zoom * geo.iw) / 2;
+    const hiX = left - cx + (zoom * geo.iw) / 2;
+    const loY = bottom - cy - (zoom * geo.ih) / 2;
+    const hiY = top - cy + (zoom * geo.ih) / 2;
+    const tx = fitX(loX, hiX) * (1 - e) + ((left + right) / 2 - cx) * e;
+    const ty = clamp(0, loY, hiY) * (1 - e) + ((top + bottom) / 2 - cy) * e;
     gsap.set(image, { x: tx, y: ty, scale: zoom });
     gsap.set(shade, { x: tx, y: ty, scale: zoom, autoAlpha: 1 - smooth(0.15, 0.7, cam.p) });
   }
 
   measure();
   render();
+  if (!image.complete) image.addEventListener('load', () => { measure(); render(); }, { once: true });
   ScrollTrigger.addEventListener('refreshInit', measure);
   ScrollTrigger.addEventListener('refresh', render);
 
@@ -145,10 +168,20 @@ export function initCine(hero) {
       trigger: track,
       start: 'top top',
       end: () => `+=${window.innerHeight * PLAY}`,
-      scrub: 0.9,
+      scrub: 0.6,
       invalidateOnRefresh: true,
-      onLeave: () => cine.classList.add('is-gone'),
-      onEnterBack: () => cine.classList.remove('is-gone'),
+      // The orbit keeps still, Real Estate at the front, until the picture has landed there.
+      onLeave: () => {
+        cine.classList.add('is-gone');
+        hero.release();
+      },
+      onEnterBack: () => {
+        cine.classList.remove('is-gone');
+        hero.hold();
+      },
+      onRefresh: (self) => {
+        if (self.progress === 1) hero.release();
+      },
       onToggle: (self) => {
         visible = self.isActive || self.progress === 0;
         loop();
@@ -177,8 +210,8 @@ export function initCine(hero) {
     onEnter: () => hero.enter(),
   });
 
-  // A slow drift on the picture while it waits.
-  gsap.fromTo(image, { xPercent: -1 }, { xPercent: 1, duration: 14, ease: 'sine.inOut', repeat: -1, yoyo: true });
+  // A slow drift on the picture while it waits (it fades out of the move as the arch closes).
+  gsap.fromTo(drift, { d: -1 }, { d: 1, duration: 14, ease: 'sine.inOut', repeat: -1, yoyo: true, onUpdate: () => { if (cam.p < 0.999) render(); } });
 
   document.addEventListener('visibilitychange', loop);
   window.addEventListener('resize', () => ScrollTrigger.refresh());

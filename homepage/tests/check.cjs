@@ -75,10 +75,12 @@ const toWorld = async (page) => {
 };
 /** Scroll to a point in the Bloom book: step 0 is the closed cover (desktop) or first page (phone). */
 /** True when the section's content sits wholly on one screen once the section is at the top. */
+// Sections that have folded back are moved while covered, so scroll by layout position.
+const layoutTop = (sel) => { let y = 0; for (let e = document.getElementById(sel); e; e = e.offsetParent) y += e.offsetTop; return y; };
 const fitsOneScreen = async (page, id) => {
-  await page.evaluate((sel) => { const s = document.getElementById(sel); window.scrollTo({ top: s.getBoundingClientRect().top + scrollY, behavior: 'instant' }); }, id);
+  await page.evaluate(`window.scrollTo({ top: (${layoutTop})(${JSON.stringify(id)}), behavior: 'instant' })`);
   await wait(page, 900);
-  await page.evaluate((sel) => { const s = document.getElementById(sel); window.scrollTo({ top: s.getBoundingClientRect().top + scrollY, behavior: 'instant' }); }, id);
+  await page.evaluate(`window.scrollTo({ top: (${layoutTop})(${JSON.stringify(id)}), behavior: 'instant' })`);
   await wait(page, 900);
   return page.evaluate((sel) => {
     const section = document.getElementById(sel);
@@ -171,7 +173,7 @@ async function desktop(browser) {
   // Glimpses of Bloom World: I want to…
   await page.mouse.move(20, 450);
   await toWorld(page);
-  await wait(page, 600);
+  await wait(page, 900);
   await shot(page, 'desktop-world');
   check('glimpses: the verb in the middle of the wheel, its answer and its picture agree', await page.evaluate(() => {
     const verb = document.querySelector('.wheel__item.is-active');
@@ -179,14 +181,16 @@ async function desktop(browser) {
     return document.querySelectorAll('.answer:not([hidden])').length === 1 && verb.textContent.trim() === `${answer.dataset.verb}.`
       && verb.dataset.wantChip === answer.dataset.want && document.querySelector('.arch-scene.is-active:last-of-type, .arch-scene.is-active').dataset.scene !== undefined;
   }));
-  // Start the wheel again from Live.
-  await page.evaluate(() => document.querySelector('[data-want-chip="real-estate"]').click());
-  await page.mouse.move(20, 450);
-  await page.evaluate(() => document.activeElement.blur());
-  await wait(page, 300);
-  check('glimpses: the sentence, answer and arch fit one laptop screen', await page.evaluate(() => {
+  check('glimpses: the sentence, answer and arch fit one laptop screen, the stage holding still', await page.evaluate(() => {
     const bottom = (selector) => Math.max(...[...document.querySelectorAll(selector)].filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect().bottom));
-    return Math.abs(document.querySelector('#world').getBoundingClientRect().top) < 2 && bottom('.answer.is-active, .wants__arch, .wants__timer, .wheel') <= innerHeight;
+    return Math.abs(document.querySelector('.wants__inner').getBoundingClientRect().top) < 2 && bottom('.answer.is-active, .wants__arch, .wants__timer, .wheel') <= innerHeight;
+  }));
+  check('glimpses: the heading lines up with the top of the arch, the answer with the controls under it', await page.evaluate(() => {
+    const head = document.querySelector('.wants__head').getBoundingClientRect();
+    const arch = document.querySelector('.wants__arch').getBoundingClientRect();
+    const answers = document.querySelector('.wants__answers').getBoundingClientRect();
+    const timer = document.querySelector('.wants__timer').getBoundingClientRect();
+    return Math.abs(head.top - arch.top) < 2 && Math.abs(answers.bottom - timer.bottom) < 2;
   }));
   check('glimpses: eight verbs, each answered by a business or the communities', await page.evaluate(() => document.querySelectorAll('.wheel__item').length === 8 && document.querySelectorAll('.answer').length === 8 && document.querySelectorAll('.arch-scene').length === 8));
   check('glimpses: each business has a button to its own website', await page.evaluate(() => {
@@ -195,34 +199,42 @@ async function desktop(browser) {
       && document.querySelectorAll('a.answer__go[target="_blank"]').length === 5 && document.querySelectorAll('button.answer__go[data-demo]').length === 2
       && document.querySelector('#answer-communities .answer__go').getAttribute('href') === '#communities';
   }));
-  await wait(page, 3400); // each verb holds for 3 seconds
-  check('glimpses: the wheel turns to the next verb by itself', (await activeMoment(page)) === 'education', await activeMoment(page));
-  await page.hover('.wants__arch');
-  const held = await activeMoment(page);
-  await wait(page, 4500);
-  check('glimpses: it waits while the pointer is on the arch', (await activeMoment(page)) === held);
-  await page.mouse.move(20, 450);
-  await page.click('[data-want-pause]');
-  await page.mouse.move(20, 450);
-  const pausedAt = await activeMoment(page);
-  await wait(page, 4500);
-  check('glimpses: the pause button stops it', (await activeMoment(page)) === pausedAt && (await page.getAttribute('[data-want-pause]', 'aria-pressed')) === 'true');
-  await page.evaluate(() => document.querySelector('[data-want-chip="hospitality"]').click());
-  await page.mouse.move(20, 450);
-  await wait(page, 1600);
-  check('glimpses: picking a verb turns the wheel and changes the arch', (await activeMoment(page)) === 'hospitality' && await page.evaluate(() => document.querySelector('.arch-scene.is-active').dataset.scene === 'hospitality' && !document.querySelector('#answer-hospitality').hidden && document.querySelector('[data-want-chip="hospitality"]').getAttribute('aria-pressed') === 'true'));
+  const worldStep = () => page.evaluate(() => (document.querySelector('#world').offsetHeight - innerHeight) / 7);
+  const worldTop = () => page.evaluate(() => document.querySelector('#world').getBoundingClientRect().top + scrollY);
+  const step = await worldStep();
+  const top0 = await worldTop();
+  check('glimpses: it starts on Live, answered by Real Estate', (await activeMoment(page)) === 'real-estate');
+  await page.mouse.wheel(0, step * 0.7);
+  await wait(page, 1800);
+  check('glimpses: scrolling turns the wheel to the next business and settles on it', (await activeMoment(page)) === 'education' && await page.evaluate(([t, st]) => Math.abs(scrollY - (t + st)) < 4, [top0, step]), { active: await activeMoment(page), y: await page.evaluate(() => scrollY), want: top0 + step });
+  await page.evaluate(([t, st]) => window.scrollTo({ top: t + st * 1.85, behavior: 'instant' }), [top0, step]);
+  await wait(page, 1800);
+  check('glimpses: each step of scrolling is one business', (await activeMoment(page)) === 'hospitality' && await page.evaluate(() => document.querySelector('.arch-scene.is-active:not([style*="z-index: 1"])') !== null && !document.querySelector('#answer-hospitality').hidden && document.querySelector('[data-want-chip="hospitality"]').getAttribute('aria-pressed') === 'true'));
   await page.click('[data-wheel-step="1"]');
   await page.mouse.move(20, 450);
-  await wait(page, 1600);
+  await wait(page, 2000);
   await shot(page, 'desktop-world-retail');
-  check('glimpses: stand-in photography is labelled and the website button says it is to come', (await activeMoment(page)) === 'retail' && await page.evaluate(() => document.querySelector('.arch-scene.is-active .arch-scene__tag')?.textContent.includes('Stand-in') && document.querySelector('#answer-retail .answer__go').textContent.includes('to come')));
+  check('glimpses: the down button scrolls on one business; stand-in photography is labelled', (await activeMoment(page)) === 'retail' && await page.evaluate(() => document.querySelector('#answer-retail .answer__go').textContent.includes('to come') && [...document.querySelectorAll('.arch-scene.is-active')].some((scene) => scene.dataset.scene === 'retail' && scene.querySelector('.arch-scene__tag')?.textContent.includes('Stand-in'))));
   await page.click('[data-wheel-step="-1"]');
   await page.mouse.move(20, 450);
-  await wait(page, 1600);
-  check('glimpses: the up button turns back', (await activeMoment(page)) === 'hospitality');
-  await page.click('[data-want-pause]');
+  await wait(page, 2000);
+  check('glimpses: the up button scrolls back', (await activeMoment(page)) === 'hospitality');
+  await page.evaluate(() => document.querySelector('[data-want-chip="landscaping"]').click());
+  await wait(page, 2200);
+  check('glimpses: a verb on the wheel scrolls to its business', (await activeMoment(page)) === 'landscaping');
+  await page.evaluate(([t, st]) => window.scrollTo({ top: t + st * 7 + innerHeight * 0.5, behavior: 'instant' }), [top0, step]);
+  await wait(page, 1500);
+  await shot(page, 'desktop-fold');
+  check('fold by fold: the next section rises over the glimpses, which sink back and darken', await page.evaluate(() => {
+    const world = document.querySelector('#world');
+    const find = document.querySelector('#find');
+    const m = new DOMMatrix(getComputedStyle(world).transform);
+    return Number(find.style.zIndex) > Number(world.style.zIndex) && m.a < 0.99 && m.f > 10 && Number(getComputedStyle(world.querySelector('.fold__shade')).opacity) > 0.2;
+  }));
+  await page.evaluate(`window.scrollTo({ top: (${layoutTop})('world'), behavior: 'instant' })`);
+  await wait(page, 1500);
   await page.click('.wants__badge');
-  await wait(page, 2400);
+  await wait(page, 3000);
   check('glimpses: the ring button leads on to the property search', await page.evaluate(() => Math.abs(document.querySelector('#find').getBoundingClientRect().top) < 90));
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await wait(page, 1500);
@@ -455,7 +467,7 @@ await wait(page, 1600);
   check('language switch explains Arabic is out of scope', (await toastText(page)).includes('Arabic'));
   await page.click('.footer__link[data-world-jump="landscaping"]');
   await wait(page, 2600);
-  check('footer business link opens it in the glimpses of Bloom World', (await activeMoment(page)) === 'landscaping' && await page.evaluate(() => Math.abs(document.querySelector('#world').getBoundingClientRect().top) < 4), await activeMoment(page));
+  check('footer business link opens it in the glimpses of Bloom World', (await activeMoment(page)) === 'landscaping' && await page.evaluate(() => Math.abs(document.querySelector('.wants__inner').getBoundingClientRect().top) < 4), await activeMoment(page));
   await page.click('.footer__top');
   await wait(page, 2500);
   check('back to top returns to the hero', (await page.evaluate(() => window.scrollY)) < 5);
@@ -485,7 +497,7 @@ await wait(page, 1600);
   await toOrbit(page);
   await page.click('[data-orb][data-id="education"] .orb__btn', { force: true });
   await wait(page, 2800);
-  check('clicking a business in the orbit opens it in the glimpses of Bloom World', (await activeMoment(page)) === 'education' && await page.evaluate(() => Math.abs(document.querySelector('#world').getBoundingClientRect().top) < 4), await activeMoment(page));
+  check('clicking a business in the orbit opens it in the glimpses of Bloom World', (await activeMoment(page)) === 'education' && await page.evaluate(() => Math.abs(document.querySelector('.wants__inner').getBoundingClientRect().top) < 4), await activeMoment(page));
   await toOrbit(page);
   const before = await frontOrb(page);
   await page.mouse.move(1100, 450);
@@ -558,14 +570,15 @@ async function phone(browser) {
   await wait(page, 2800);
   check('phone: the caption opens that business in the glimpses', (await activeMoment(page)) === phoneFront, { phoneFront, moment: await activeMoment(page) });
   await shot(page, 'phone-world');
-  await wait(page, 3600);
-  check('phone: the wheel moves on by itself', (await activeMoment(page)) !== phoneFront);
-  check('phone: the arch and the sentence share the first screen of the section', await page.evaluate(() => {
-    window.scrollTo({ top: document.querySelector('#world').getBoundingClientRect().top + scrollY, behavior: 'instant' });
+  check('phone: the whole stage (heading, arch, sentence and answer) fits the screen', await page.evaluate(() => {
+    const bottom = Math.max(...[...document.querySelectorAll('.wants__head, .wants__arch, .wants__timer, .wheel, .answer.is-active')].map((el) => el.getBoundingClientRect().bottom));
     const arch = document.querySelector('.wants__arch').getBoundingClientRect();
-    const verb = document.querySelector('.wheel__item.is-active').getBoundingClientRect();
-    return arch.left >= 0 && arch.right <= innerWidth && verb.bottom <= innerHeight;
+    return Math.abs(document.querySelector('.wants__inner').getBoundingClientRect().top) < 2 && bottom <= innerHeight && arch.left >= 0 && arch.right <= innerWidth;
   }));
+  const wantBefore = await activeMoment(page);
+  await page.evaluate(() => window.scrollBy({ top: (document.querySelector('#world').offsetHeight - innerHeight) / 7, behavior: 'instant' }));
+  await wait(page, 1800);
+  check('phone: scrolling moves on to the next business', (await activeMoment(page)) !== wantBefore, { wantBefore, now: await activeMoment(page) });
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await wait(page, 600);
   check('desktop navigation is replaced by the menu button', await page.evaluate(() => getComputedStyle(document.querySelector('.primary-nav')).display === 'none' && getComputedStyle(document.querySelector('[data-menu-toggle]')).display !== 'none'));
@@ -631,9 +644,10 @@ await wait(page, 1600);
 
   const small = await page.evaluate(() => // Verbs either side of the wheel are drawn small; their tap area (::after) is larger, and the step buttons are the main control.
     [...document.querySelectorAll('a, button, label.beds__chip, label.path')].filter((element) => !element.matches('.wheel__item:not(.is-active)')).filter((element) => {
-    const box = element.getBoundingClientRect();
+    // Layout size: a section sinking back as the next one folds over it is drawn smaller for a moment.
+    const box = { width: element.offsetWidth, height: element.offsetHeight };
     return box.width > 0 && box.height > 0 && (box.height < 40 || box.width < 40) && getComputedStyle(element).visibility === 'visible' && !element.closest('[hidden]');
-  }).map((element) => `${element.className || element.tagName} ${Math.round(element.getBoundingClientRect().width)}x${Math.round(element.getBoundingClientRect().height)}`));
+  }).map((element) => `${element.className || element.tagName} ${element.offsetWidth}x${element.offsetHeight}`));
   check('touch targets are at least 40px', small.length === 0, small.slice(0, 12));
   check('no horizontal overflow', (await overflow(page)) === 0, await overflow(page));
   check('no console errors or failed requests', problems.length === 0, problems);
@@ -655,9 +669,9 @@ async function tablet(browser) {
     const items = [...document.querySelectorAll('.wheel__item')];
     return items[(items.findIndex((item) => item.classList.contains('is-active')) + 1) % items.length].dataset.wantChip;
   });
-  await page.tap(`[data-want-chip="${nextVerb}"]`);
-  await wait(page, 1600);
-  check('tapping a verb on the wheel opens that business on a tablet', (await activeMoment(page)) === nextVerb, { nextVerb, active: await activeMoment(page) });
+  await page.tap('[data-wheel-step="1"]');
+  await wait(page, 2200);
+  check('the down button moves to the next business on a tablet', (await activeMoment(page)) === nextVerb, { nextVerb, active: await activeMoment(page) });
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await wait(page, 800);
   await page.tap('[data-menu-toggle]');

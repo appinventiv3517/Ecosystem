@@ -77,6 +77,8 @@ export function initHero() {
   let opened = false;
   let autoCall = null;
   let entered = false;
+  // Held still while the opening's picture is on its way to the front arch (cine.js).
+  let held = motionOK;
   const copyParts = () => [$('[data-hero-eyebrow]', hero), $('[data-hero-lede]', hero), $('[data-hero-actions] .btn', hero)];
 
   /* ---------- Geometry ---------- */
@@ -226,7 +228,7 @@ export function initHero() {
   function schedule() {
     autoCall?.kill();
     autoCall = null;
-    if (!motionOK || !opened || !inView || hovering || dragging || document.hidden) return;
+    if (!motionOK || !opened || held || !inView || hovering || dragging || document.hidden) return;
     autoCall = gsap.delayedCall(STEP_SECONDS, () => turnTo(Math.round(position()) + 1));
   }
 
@@ -495,6 +497,18 @@ export function initHero() {
         fold();
         gsap.set([...copyParts(), ...$$('.hero__char', hero)], { autoAlpha: 0 });
       }
+    },
+    /** Keep Real Estate at the front, still, for the opening's picture to land on. */
+    hold() {
+      held = true;
+      autoCall?.kill();
+      bring(0, 0.8);
+    },
+    /** The picture has landed: let the world turn. */
+    release() {
+      if (!held) return;
+      held = false;
+      schedule();
     },
     /** The opening's picture is closing into the front arch: open the world round it. */
     enter() {

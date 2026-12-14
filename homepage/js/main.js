@@ -10,6 +10,7 @@ import { initMagnetic, initTilt } from './ui/pointer.js';
 import { initCursor } from './ui/cursor.js';
 import { initRoll } from './ui/roll.js';
 import { initDock } from './ui/dock.js';
+import { initFolds } from './ui/folds.js';
 import { playIntro } from './sections/intro.js';
 import { initHeader } from './sections/header.js';
 import { initHero } from './sections/hero.js';
@@ -101,6 +102,7 @@ async function start() {
   // Headline splitting measures text, so wait for the web fonts (briefly).
   await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 1800))]);
   initReveals();
+  initFolds();
 
   if (motionOK) {
     ScrollTrigger.sort();

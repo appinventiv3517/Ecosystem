@@ -74,7 +74,8 @@ export function initHeader() {
   const visible = new Set();
   const spy = new IntersectionObserver((entries) => {
     entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
-    const section = [...spyTargets.keys()].find((target) => visible.has(target));
+    // Sections fold over one another, so the last one in view is the one on top.
+    const section = [...spyTargets.keys()].filter((target) => visible.has(target)).pop();
     const next = section ? spyTargets.get(section) : null;
     if (next === currentItem) return;
     currentItem = next;

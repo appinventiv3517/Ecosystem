@@ -31,9 +31,20 @@ export function scrollToTarget(target, { offset = null, instant = false } = {}) 
   if (element !== document.body) {
     const isSection = element.matches('section, footer');
     const gap = offset ?? (isSection ? 0 : headerHeight() + 24);
-    top = element.getBoundingClientRect().top + window.scrollY - gap;
+    top = pageTop(element) - gap;
   }
   window.scrollTo({ top: Math.max(0, top), behavior: instant || prefersInstant() ? 'auto' : 'smooth' });
+}
+
+/**
+ * Where an element sits in the page, from layout rather than from the screen: sections that
+ * have folded back under the next one are moved and scaled while they are covered.
+ */
+export function pageTop(element) {
+  if (getComputedStyle(element).position === 'sticky') return element.getBoundingClientRect().top + window.scrollY;
+  let top = 0;
+  for (let node = element; node; node = node.offsetParent) top += node.offsetTop;
+  return top;
 }
 
 export function headerHeight() {

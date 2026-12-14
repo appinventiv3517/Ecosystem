@@ -343,7 +343,7 @@
           <ul class="world__orbs" aria-label="The seven businesses of Bloom World" data-world-orbs>
             <li class="orb" data-orb data-id="real-estate" data-name="Real Estate" data-brand="Bloom Properties">
               <button class="orb__btn" type="button" aria-label="Real Estate, Bloom Properties: see it in Bloom World">
-                <span class="orb__body"><img src="assets/img/ecosystem-real-estate-card-560.webp" srcset="assets/img/ecosystem-real-estate-card-560.webp 560w, assets/img/ecosystem-real-estate-card-900.webp 900w" sizes="(max-width: 760px) 30vw, 16vw" width="900" height="1216" alt="" fetchpriority="high" loading="eager" decoding="async" draggable="false"></span>
+                <span class="orb__body"><img src="assets/img/hero-lakeside-villas-1600.webp" width="2400" height="1359" alt="" loading="eager" decoding="async" draggable="false" data-orb-landing></span>
                 <span class="orb__label" aria-hidden="true"><span class="orb__num">01</span><span class="orb__name">Real Estate</span><span class="orb__brand">Bloom Properties</span></span>
               </button>
             </li>
@@ -412,7 +412,8 @@
            03 · Glimpses of Bloom World: "I want to…"
            One sentence with a turning verb: live, learn, stay, shop, heal, rest easy, breathe,
            belong. Each verb is answered by a Bloom business (the last by the communities), with
-           its picture in one tall Bloom arch. The verb turns on its own; pick one to take over.
+           its picture in one tall Bloom arch. The section holds still while scrolling turns the
+           wheel, one business per step.
            ============================================================ -->
       <section class="wants on-dark" id="world" data-section="world" aria-labelledby="world-title">
         <div class="wants__inner wrap">
@@ -434,10 +435,6 @@
                 <li class="wheel__row" style="--i: 6"><button type="button" class="wheel__item" data-want-chip="landscaping" aria-controls="answer-landscaping" aria-pressed="false">Breathe<span class="wheel__dot">.</span></button></li>
                 <li class="wheel__row" style="--i: 7"><button type="button" class="wheel__item" data-want-chip="communities" aria-controls="answer-communities" aria-pressed="false">Belong<span class="wheel__dot">.</span></button></li>
               </ul>
-              <div class="wheel__nav">
-                <button type="button" class="wheel__step" data-wheel-step="-1" aria-label="Previous"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-                <button type="button" class="wheel__step" data-wheel-step="1" aria-label="Next"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-              </div>
             </div>
           </div>
 
@@ -489,7 +486,6 @@
           </div>
 
           <div class="wants__visual">
-            <p class="wants__ghost" aria-hidden="true" data-want-ghost>Live</p>
             <div class="wants__arch" data-want-arch>
               <figure class="arch-scene is-active" data-scene="real-estate"><img src="assets/img/ecosystem-real-estate-card-900.webp" width="900" height="1216" alt="Villas with terracotta roofs behind flowering bougainvillea" loading="eager" decoding="async" draggable="false"></figure>
               <figure class="arch-scene" data-scene="education"><img src="assets/img/ecosystem-education-card-900.webp" width="900" height="1216" alt="Two pupils in school gowns under a colonnade" loading="lazy" decoding="async" draggable="false"></figure>
@@ -511,7 +507,10 @@
             </a>
             <div class="wants__timer">
               <span class="wants__progress" aria-hidden="true"><i data-want-progress></i></span>
-              <button type="button" class="wants__pause" aria-pressed="false" data-want-pause><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span data-want-pause-label>Pause</span></button>
+              <span class="wants__steps">
+                <button type="button" class="wheel__step" data-wheel-step="-1" aria-label="Previous"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+                <button type="button" class="wheel__step" data-wheel-step="1" aria-label="Next"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              </span>
             </div>
           </div>
         </div>

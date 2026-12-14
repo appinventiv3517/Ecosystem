@@ -336,3 +336,30 @@ html.is-locked .dock {
     display: none;
   }
 }
+
+/* ---------- Fold by fold (js/ui/folds.js) ----------
+   Each section from the glimpses on rises over the one before; the covered one sinks back. */
+
+html.motion .fold {
+  position: relative;
+}
+
+html.motion .fold--rise {
+  margin-top: calc(var(--radius-l) * -1);
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  box-shadow: 0 -1.5rem 3rem -1.5rem rgba(11, 11, 11, 0.35);
+}
+
+html.motion .fold.is-folding {
+  will-change: transform;
+}
+
+.fold__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(11, 9, 7, 0.55);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}

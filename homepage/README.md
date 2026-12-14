@@ -71,9 +71,13 @@ drive the ecosystem without the modules importing one another.
 
 Different techniques per section, on purpose: a page load whose centre arch grows into the
 full-screen opening picture, a scrubbed "camera pull-back" that closes that picture into the
-front arch of the Bloom World orbit (transform only: the picture is counter-scaled every frame
+front arch of the Bloom World orbit, which holds still and shows the same picture with the same
+crop, so the hand-over cannot be seen (transform only: the picture is counter-scaled every frame
 so the arch never shows an edge), a draggable orbit that turns, tilts and leans towards the
-pointer, a picker wheel of verbs with a curtain wipe inside the glimpses' arch, a pop and tilt on the Buy / Rent pathways,
+pointer, a picker wheel of verbs turned by the scroll (the glimpses hold still and step through
+the businesses one per scroll, settling on each) with a curtain wipe inside its arch, then
+**fold by fold** from the glimpses to the footer: each section rises over the one before with a
+rounded top while the covered one sinks back, shrinks a little and darkens (`js/ui/folds.js`), a pop and tilt on the Buy / Rent pathways,
 drag with inertia in the carousel, a pinned scroll sequence for Life at Bloom, counting figures
 in About, and a scrubbed reveal in the footer.
 
