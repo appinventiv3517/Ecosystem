@@ -7,6 +7,7 @@
 
 import { $, $$, clamp, listen, scrollToTarget, pageTop } from '../lib/dom.js';
 import { scrollToY, onSmoothScroll } from '../lib/scroll.js';
+import { tune } from '../lib/tune.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
 
 export function initStory() {
@@ -115,7 +116,7 @@ export function initStory() {
     clearTimeout(restTimer);
     restTimer = setTimeout(() => {
       const y = window.scrollY;
-      if (travelling || y <= driver.start + 2 || y >= driver.end - 2) return;
+      if (!tune.settle || travelling || y <= driver.start + 2 || y >= driver.end - 2) return;
       const f = driver.progress * last;
       const k = Math.floor(f);
       const t = f - k;

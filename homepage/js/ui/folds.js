@@ -11,6 +11,9 @@
 // motion.
 
 import { gsap, ScrollTrigger, motionOK } from '../lib/motion.js';
+import { tune } from '../lib/tune.js';
+
+const k = tune.strength; // 1 = as designed; the #tune panel can scale it
 
 const ORDER = [
   // [section, how the next section takes over from it]
@@ -31,21 +34,21 @@ const tail = (section) => () => `50% ${Math.max(0, section.offsetHeight - window
 const STYLES = {
   stack(section, next, shade, timeline) {
     timeline
-      .fromTo(section, { y: 0, scale: 1, transformOrigin: tail(section) }, { y: () => window.innerHeight * 0.32, scale: 0.955, transformOrigin: tail(section), ease: 'sine.inOut' }, 0)
-      .fromTo(shade, { opacity: 0 }, { opacity: 0.65, ease: 'sine.in' }, 0);
+      .fromTo(section, { y: 0, scale: 1, transformOrigin: tail(section) }, { y: () => window.innerHeight * 0.32 * k, scale: 1 - 0.045 * k, transformOrigin: tail(section), ease: 'sine.inOut' }, 0)
+      .fromTo(shade, { opacity: 0 }, { opacity: Math.min(1, 0.65 * k), ease: 'sine.in' }, 0);
   },
   expand(section, next, shade, timeline) {
     timeline
-      .fromTo(next, { scale: 0.93, transformOrigin: '50% 0%' }, { scale: 1, transformOrigin: '50% 0%', ease: 'sine.out' }, 0)
-      .fromTo(section, { y: 0 }, { y: () => window.innerHeight * 0.25, ease: 'sine.inOut' }, 0)
-      .fromTo(shade, { opacity: 0 }, { opacity: 0.6, ease: 'sine.in' }, 0);
+      .fromTo(next, { scale: 1 - 0.07 * k, transformOrigin: '50% 0%' }, { scale: 1, transformOrigin: '50% 0%', ease: 'sine.out' }, 0)
+      .fromTo(section, { y: 0 }, { y: () => window.innerHeight * 0.25 * k, ease: 'sine.inOut' }, 0)
+      .fromTo(shade, { opacity: 0 }, { opacity: Math.min(1, 0.6 * k), ease: 'sine.in' }, 0);
   },
   tilt(section, next, shade, timeline) {
     timeline
       .fromTo(section, { y: 0, rotationX: 0, scale: 1, transformPerspective: 1600, transformOrigin: tail(section) }, {
-        y: () => window.innerHeight * 0.3, rotationX: 4.5, scale: 0.95, transformPerspective: 1600, transformOrigin: tail(section), ease: 'sine.inOut',
+        y: () => window.innerHeight * 0.3 * k, rotationX: 4.5 * k, scale: 1 - 0.05 * k, transformPerspective: 1600, transformOrigin: tail(section), ease: 'sine.inOut',
       }, 0)
-      .fromTo(shade, { opacity: 0 }, { opacity: 0.65, ease: 'sine.in' }, 0);
+      .fromTo(shade, { opacity: 0 }, { opacity: Math.min(1, 0.65 * k), ease: 'sine.in' }, 0);
   },
 };
 
@@ -86,7 +89,7 @@ export function initFolds() {
         start: 'top 88%',
         end: 'top top',
         // A breath of lag, so the hand-over follows the scroll without ever stepping.
-        scrub: 0.5,
+        scrub: tune.lag > 0 ? tune.lag : true,
         invalidateOnRefresh: true,
       },
     });

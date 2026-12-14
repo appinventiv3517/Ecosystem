@@ -14,6 +14,7 @@
 import { $, $$, emit, listen, scrollToTarget, finePointer } from '../lib/dom.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
 import { scrollToY, smoothScroller, onSmoothScroll } from '../lib/scroll.js';
+import { tune } from '../lib/tune.js';
 
 export function initWorld() {
   const section = $('#world');
@@ -244,7 +245,7 @@ export function initWorld() {
   onSmoothScroll((lenis) => {
     if (lenis.direction) lastDirection = lenis.direction;
     clearTimeout(restTimer);
-    if (navigating || !trigger) return;
+    if (navigating || !trigger || !tune.settle) return;
     restTimer = setTimeout(() => {
       const y = window.scrollY;
       if (navigating || y <= trigger.start + 2 || y >= trigger.end - 2) return;
@@ -260,7 +261,7 @@ export function initWorld() {
     invalidateOnRefresh: true,
     // Let go and it settles on a card: the next one in the direction you were scrolling,
     // unless you are already all but on one. Not while the page is travelling to a link.
-    snap: smoothScroller() ? false : {
+    snap: smoothScroller() || !tune.settle ? false : {
       snapTo: (value, self) => (navigating ? value : settleOn(value, self?.direction ?? 1) / (N - 1)),
       duration: { min: 0.3, max: 0.8 },
       delay: 0.12,

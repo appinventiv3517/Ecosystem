@@ -4,6 +4,7 @@
 // scrollToY, so links, the menu, the dock and the slots all glide the same way.
 
 import { gsap, ScrollTrigger, motionOK } from './motion.js';
+import { tune } from './tune.js';
 
 let lenis = null;
 let glideFrom = null; // where the current programmatic glide set off from
@@ -13,12 +14,12 @@ const listeners = new Set();
 const glide = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) * 0.35 + (1 - Math.pow(1 - t, 4)) * 0.65;
 
 export function initSmoothScroll() {
-  if (!motionOK || !window.Lenis) return null;
+  if (!motionOK || !window.Lenis || !tune.smooth) return null;
   lenis = new window.Lenis({
     autoRaf: false,
     // A long, soft glide: each flick travels a little less and eases out over a longer tail.
-    lerp: 0.065,
-    wheelMultiplier: 0.68,
+    lerp: tune.lerp,
+    wheelMultiplier: tune.speed,
     touchMultiplier: 1,
     smoothWheel: true,
     syncTouch: false,

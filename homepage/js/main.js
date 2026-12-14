@@ -12,6 +12,7 @@ import { initRoll } from './ui/roll.js';
 import { initDock } from './ui/dock.js';
 import { initFolds } from './ui/folds.js';
 import { initSmoothScroll } from './lib/scroll.js';
+import { initTuner } from './ui/tuner.js';
 import { playIntro } from './sections/intro.js';
 import { initHeader } from './sections/header.js';
 import { initHero } from './sections/hero.js';
@@ -105,6 +106,7 @@ async function start() {
   await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 1800))]);
   initReveals();
   initFolds();
+  initTuner();
 
   if (motionOK) {
     ScrollTrigger.sort();
