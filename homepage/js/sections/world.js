@@ -249,8 +249,8 @@ export function initWorld() {
       const y = window.scrollY;
       if (navigating || y <= trigger.start + 2 || y >= trigger.end - 2) return;
       const target = trigger.start + ((trigger.end - trigger.start) * settleOn(trigger.progress, lastDirection)) / (N - 1);
-      if (Math.abs(target - y) > 2) scrollToY(target, { duration: 0.75 });
-    }, 140);
+      if (Math.abs(target - y) > 2) scrollToY(target, { duration: 1.1 });
+    }, 240);
   });
 
   trigger = ScrollTrigger.create({

@@ -6,26 +6,40 @@
 import { gsap, ScrollTrigger, motionOK } from './motion.js';
 
 let lenis = null;
+let glideFrom = null; // where the current programmatic glide set off from
 const listeners = new Set();
 
-/** A gentle exponential ease-out: quick to start, a long soft landing. */
-const glide = (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+/** Eases in a touch, then a long soft landing (no sudden start, no abrupt stop). */
+const glide = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) * 0.35 + (1 - Math.pow(1 - t, 4)) * 0.65;
 
 export function initSmoothScroll() {
   if (!motionOK || !window.Lenis) return null;
   lenis = new window.Lenis({
     autoRaf: false,
-    lerp: 0.085,
-    wheelMultiplier: 0.95,
+    // A long, soft glide: each flick travels a little less and eases out over a longer tail.
+    lerp: 0.065,
+    wheelMultiplier: 0.68,
+    touchMultiplier: 1,
     smoothWheel: true,
     syncTouch: false,
     // Panels that scroll on their own keep their own scrolling.
     prevent: (node) => Boolean(node.closest?.('[data-mega], [data-mobile-menu], .enquiry, [data-lenis-prevent]')),
   });
+  window.__bloomLenis = lenis; // handy when debugging in the console
   lenis.on('scroll', (instance) => {
     ScrollTrigger.update();
     listeners.forEach((listener) => listener(instance));
   });
+  // Something else moved the page mid-glide (the Home key, the scrollbar, a script): give way to
+  // it rather than pulling the page back to where the glide was heading.
+  window.addEventListener('scroll', () => {
+    if (lenis.isScrolling !== 'smooth') return;
+    const y = window.scrollY;
+    // A late event from just before the glide set off reports where it started: not a move.
+    if (glideFrom !== null && Math.abs(y - glideFrom) < 3) return;
+    if (Math.abs(y - lenis.animatedScroll) > 80) lenis.scrollTo(y, { immediate: true, force: true });
+  }, { passive: true });
+
   // One clock for Lenis and GSAP, so scroll-driven animation never lags a frame behind.
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -57,7 +71,13 @@ export function scrollToY(y, { immediate = false, duration } = {}) {
   if (lenis?.isStopped && !document.documentElement.classList.contains('is-locked')) lenis.start();
   if (lenis && !immediate) {
     const distance = Math.abs(top - window.scrollY);
-    lenis.scrollTo(top, { duration: duration ?? Math.min(2.4, 1 + distance / 5000), easing: glide, force: true });
+    glideFrom = window.scrollY;
+    lenis.scrollTo(top, {
+      duration: duration ?? Math.min(2.8, 1.3 + distance / 4500),
+      easing: glide,
+      force: true,
+      onComplete: () => { glideFrom = null; },
+    });
     return;
   }
   if (lenis) lenis.scrollTo(top, { immediate: true, force: true });

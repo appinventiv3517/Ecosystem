@@ -122,8 +122,8 @@ export function initStory() {
       // The reel rests on a year for the first 30% of its step: nothing to do there.
       if (t <= 0.3) return;
       const to = direction > 0 || t > 0.85 ? k + 1 : k;
-      scrollToY(driver.start + ((driver.end - driver.start) * Math.min(to, last)) / last + 2, { duration: 0.8 });
-    }, 160);
+      scrollToY(driver.start + ((driver.end - driver.start) * Math.min(to, last)) / last + 2, { duration: 1.1 });
+    }, 260);
   });
 
   // Arrival: the heading and the first year rise in.

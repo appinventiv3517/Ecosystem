@@ -236,7 +236,7 @@ async function desktop(browser) {
     const m = new DOMMatrix(getComputedStyle(world).transform);
     const grow = new DOMMatrix(getComputedStyle(find).transform);
     // The glimpses hand over with 'expand': Find Your Property widens from an inset card.
-    return Number(find.style.zIndex) > Number(world.style.zIndex) && m.f > 10 && grow.a < 0.99 && Number(getComputedStyle(world.querySelector('.fold__shade')).opacity) > 0.2;
+    return Number(find.style.zIndex) > Number(world.style.zIndex) && m.f > 10 && grow.a < 0.99 && Number(getComputedStyle(world.querySelector('.fold__shade')).opacity) > 0.1;
   }));
   await page.evaluate(`window.scrollTo({ top: (${layoutTop})('world'), behavior: 'instant' })`);
   await wait(page, 1500);
@@ -371,12 +371,13 @@ async function desktop(browser) {
   await page.evaluate(() => { const track = document.querySelector('[data-stage-track]'); window.scrollTo({ top: track.getBoundingClientRect().top + scrollY - 400, behavior: 'instant' }); });
   await wait(page, 2400);
   check('scrolling into the stage starts at the first community', (await activeCommunity(page)) === 'zayed-city', await activeCommunity(page));
-  for (let i = 0; i < 6; i += 1) {
+  // Each flick of the wheel travels about two thirds of its raw distance (the smooth scroll).
+  for (let i = 0; i < 9; i += 1) {
     await page.mouse.move(700, 450);
     await page.mouse.wheel(0, 300);
     await wait(page, 600);
   }
-  await wait(page, 1800);
+  await wait(page, 2400);
   const reached = await activeCommunity(page);
   check('scrolling on moves through the communities while the stage stays put', order.indexOf(reached) >= 2 && await page.evaluate(() => Math.abs(document.querySelector('[data-stage]').getBoundingClientRect().top - parseFloat(getComputedStyle(document.querySelector('[data-stage]')).top)) < 2), await activeCommunity(page));
   await page.click('.community.is-active [data-find]');
@@ -474,7 +475,7 @@ await wait(page, 1600);
   await wait(page, 2600);
   check('footer business link opens it in the glimpses of Bloom World', (await activeMoment(page)) === 'landscaping' && await page.evaluate(() => Math.abs(document.querySelector('.wants__inner').getBoundingClientRect().top) < 4), await activeMoment(page));
   await page.click('.footer__top');
-  await wait(page, 2500);
+  await wait(page, 3600); // the longest glide on the page
   check('back to top returns to the hero', (await page.evaluate(() => window.scrollY)) < 5);
 
 
@@ -592,7 +593,7 @@ async function phone(browser) {
   check('full-screen menu opens and locks the page', await page.evaluate(() => !document.querySelector('[data-mobile-menu]').hidden && document.documentElement.classList.contains('is-locked') && document.querySelector('[data-menu-toggle]').getAttribute('aria-expanded') === 'true'));
   await shot(page, 'phone-menu');
   await page.tap('.mobile-menu__link[href="#communities"]');
-  await wait(page, 2200);
+  await wait(page, 3400);
   check('menu link closes the menu and scrolls', await page.evaluate(() => document.querySelector('[data-mobile-menu]').hidden && Math.abs(document.querySelector('#communities').getBoundingClientRect().top) < 90 && !document.documentElement.classList.contains('is-locked')));
   await shot(page, 'phone-communities');
 

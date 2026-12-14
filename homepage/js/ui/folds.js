@@ -2,7 +2,7 @@
 // one before with a rounded top, and the hand-over between them takes one of three styles, so
 // the page has a rhythm rather than one trick repeated:
 //
-//   stack   the section behind sinks back: it scrolls on at half speed, shrinks a little, dims
+//   stack   the section behind sinks back: it scrolls on more slowly, shrinks a little, dims
 //   expand  the next section rises as an inset card and widens to the full screen as it lands,
 //           while the one behind drifts down and dims
 //   tilt    the section behind tips away in 3D, like a page laid back, as the next rises over it
@@ -10,7 +10,7 @@
 // Every hand-over is scrubbed by the scroll (transform and opacity only). Nothing runs without
 // motion.
 
-import { gsap, motionOK } from '../lib/motion.js';
+import { gsap, ScrollTrigger, motionOK } from '../lib/motion.js';
 
 const ORDER = [
   // [section, how the next section takes over from it]
@@ -27,27 +27,34 @@ const ORDER = [
 /** The part of a section still on screen as the next one arrives: its last screen. */
 const tail = (section) => () => `50% ${Math.max(0, section.offsetHeight - window.innerHeight * 0.5)}px`;
 
+// Gentle on purpose: small amounts, eased curves, so each hand-over feels like a breath.
 const STYLES = {
   stack(section, next, shade, timeline) {
     timeline
-      .fromTo(section, { y: 0, scale: 1, transformOrigin: tail(section) }, { y: () => window.innerHeight * 0.5, scale: 0.92, transformOrigin: tail(section) }, 0)
-      .fromTo(shade, { opacity: 0 }, { opacity: 1 }, 0);
+      .fromTo(section, { y: 0, scale: 1, transformOrigin: tail(section) }, { y: () => window.innerHeight * 0.32, scale: 0.955, transformOrigin: tail(section), ease: 'sine.inOut' }, 0)
+      .fromTo(shade, { opacity: 0 }, { opacity: 0.65, ease: 'sine.in' }, 0);
   },
   expand(section, next, shade, timeline) {
-    next.classList.add('fold--card');
     timeline
-      .fromTo(next, { scale: 0.86, transformOrigin: '50% 0%' }, { scale: 1, transformOrigin: '50% 0%', ease: 'power2.out' }, 0)
-      .fromTo(section, { y: 0 }, { y: () => window.innerHeight * 0.35 }, 0)
-      .fromTo(shade, { opacity: 0 }, { opacity: 0.85 }, 0);
+      .fromTo(next, { scale: 0.93, transformOrigin: '50% 0%' }, { scale: 1, transformOrigin: '50% 0%', ease: 'sine.out' }, 0)
+      .fromTo(section, { y: 0 }, { y: () => window.innerHeight * 0.25, ease: 'sine.inOut' }, 0)
+      .fromTo(shade, { opacity: 0 }, { opacity: 0.6, ease: 'sine.in' }, 0);
   },
   tilt(section, next, shade, timeline) {
     timeline
-      .fromTo(section, { y: 0, rotationX: 0, scale: 1, transformPerspective: 1400, transformOrigin: tail(section) }, {
-        y: () => window.innerHeight * 0.42, rotationX: 9, scale: 0.9, transformPerspective: 1400, transformOrigin: tail(section), ease: 'power1.in',
+      .fromTo(section, { y: 0, rotationX: 0, scale: 1, transformPerspective: 1600, transformOrigin: tail(section) }, {
+        y: () => window.innerHeight * 0.3, rotationX: 4.5, scale: 0.95, transformPerspective: 1600, transformOrigin: tail(section), ease: 'sine.inOut',
       }, 0)
-      .fromTo(shade, { opacity: 0 }, { opacity: 1, ease: 'power1.in' }, 0);
+      .fromTo(shade, { opacity: 0 }, { opacity: 0.65, ease: 'sine.in' }, 0);
   },
 };
+
+/** A section can take part in two hand-overs at once (arriving and leaving): count them. */
+function layer(section, on) {
+  const n = Math.max(0, (Number(section.dataset.layers) || 0) + (on ? 1 : -1));
+  section.dataset.layers = String(n);
+  section.classList.toggle('is-folding', n > 0);
+}
 
 export function initFolds() {
   if (!motionOK) return;
@@ -78,12 +85,20 @@ export function initFolds() {
         // screen sits still at the top.
         start: 'top 88%',
         end: 'top top',
-        scrub: true,
+        // A breath of lag, so the hand-over follows the scroll without ever stepping.
+        scrub: 0.5,
         invalidateOnRefresh: true,
-        onToggle: (self) => {
-          section.classList.toggle('is-folding', self.isActive);
-          next.classList.toggle('is-folding', self.isActive);
-        },
+      },
+    });
+    // Promote both sections to their own layers a little before the hand-over starts (and drop
+    // them after), so the first frame of the move never hitches.
+    ScrollTrigger.create({
+      trigger: next,
+      start: 'top bottom+=50%',
+      end: 'top top-=20%',
+      onToggle: (self) => {
+        layer(section, self.isActive);
+        layer(next, self.isActive);
       },
     });
     (STYLES[style] || STYLES.stack)(section, next, shade, timeline);
