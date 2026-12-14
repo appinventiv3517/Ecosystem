@@ -13,6 +13,7 @@ import { initDock } from './ui/dock.js';
 import { playIntro } from './sections/intro.js';
 import { initHeader } from './sections/header.js';
 import { initHero } from './sections/hero.js';
+import { initCine } from './sections/cine.js';
 import { initWorld } from './sections/world.js';
 import { initFind } from './sections/find.js';
 import { initCommunities } from './sections/communities.js';
@@ -81,6 +82,7 @@ async function start() {
   initEnquiry();
   initHeader();
   const hero = initHero();
+  const cine = initCine(hero);
   initWorld();
   initFind();
   initCommunities();
@@ -129,8 +131,9 @@ async function start() {
     }).observe(document.body);
   }
 
-  const bloomed = await playIntro(hero);
-  hero.start({ bloomed });
+  // The orbit waits folded behind the opening until the opening's picture closes onto it.
+  hero.start();
+  await playIntro(cine);
   document.documentElement.classList.add('is-ready');
 }
 

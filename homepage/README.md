@@ -44,8 +44,10 @@ tools/build_images.py   downloads and crops the photographs
 tests/check.cjs         the browser checks
 ```
 
-The page opens in the order the RFP asks for: **Welcome to Bloom World** (the hero),
-**Glimpses of Bloom World** (`#world`, an illustrative day through all seven businesses), then
+The page opens in the order the RFP asks for: **Welcome to Bloom World** (a cinematic opening,
+`#top`: a full-screen evening view of a Bloom community that, as you scroll, closes into a Bloom
+arch and settles at the front of the **Bloom World orbit**, `#orbit`, the second fold),
+**Glimpses of Bloom World** (`#world`, "I want to…": a turning verb answered by each business), then
 **Find Your Property** (`#find`), followed by communities, the ecosystem book, life at Bloom,
 customer services, about and the footer.
 
@@ -61,16 +63,17 @@ drive the ecosystem without the modules importing one another.
 | Unclear brand positioning | The hero welcomes you to Bloom World: all seven businesses travel one orbit around "Curated Community Living", each named, with its brand under the one at the front; the About section carries the master-developer statement and the RFP figures |
 | Limited visibility of user journeys | The hero's two actions (Find a Home, Explore Bloom World), every hero arch, and the header's four destinations lead straight into the page; the day in the glimpses ends on "Find your place in Bloom World" |
 | Fragmented property discovery | Find Your Property: two big Buy and Rent pathways drive one search (community, type, bedrooms, and a budget that changes with the pathway), with featured developments that search or register interest in one click |
-| Disconnected ecosystem storytelling | Glimpses of Bloom World: one illustrative day, 07:00 to 20:00, passes through all seven businesses; a dial draws each business's links to the others, and by evening they are one visible web |
+| Disconnected ecosystem storytelling | Glimpses of Bloom World: "I want to… live, learn, stay, shop, heal, rest easy, breathe, belong". A picker wheel turns through the verbs; each is answered by a Bloom business (the last by the communities) with its picture in one tall Bloom arch and a link to its own website |
 | Limited community discovery | A draggable editorial gallery of the five communities; each card names its Bloom developments and links straight into the search for that community |
 | Customer service discoverability | A full section, not a footer link: say what you need to do and the matching pathway highlights |
 
 ## Motion
 
-Different techniques per section, on purpose: a masked arch opening for the page load that
-flies three arches onto the Bloom World orbit, a draggable orbit that turns, tilts and leans
-towards the pointer, an arch-shaped window that opens onto the glimpses, a sun that travels the
-day while the dial draws its links, a pop and tilt on the Buy / Rent pathways,
+Different techniques per section, on purpose: a page load whose centre arch grows into the
+full-screen opening picture, a scrubbed "camera pull-back" that closes that picture into the
+front arch of the Bloom World orbit (transform only: the picture is counter-scaled every frame
+so the arch never shows an edge), a draggable orbit that turns, tilts and leans towards the
+pointer, a picker wheel of verbs with a curtain wipe inside the glimpses' arch, a pop and tilt on the Buy / Rent pathways,
 drag with inertia in the carousel, a pinned scroll sequence for Life at Bloom, counting figures
 in About, and a scrubbed reveal in the footer.
 
@@ -101,10 +104,12 @@ Placeholder or unverified, and marked as such on the page:
   Bloom Living landscape render) noted in the image manifest.
 - **Life at Bloom chapter titles and copy**: written for this prototype from the discovery
   deck's audience work, not supplied by Bloom.
-- **Glimpses of Bloom World.** The day, its times and its moments are illustrative and say so
-  ("An illustrative day in a Bloom community"). Each business's description reuses the copy
-  already on the page; the figures are the RFP's. The Retail and Healthcare scenes carry a
-  "Stand-in image" label.
+- **Glimpses of Bloom World.** The "I want to" verbs are written for this prototype. Each
+  business's description reuses the copy already on the page; the figures are the RFP's. The
+  Retail and Healthcare pictures carry a "Stand-in image" label and their buttons say the website
+  is to come. "Belong" is answered by the Bloom communities, not by an eighth business.
+- **Opening counter.** "01 / 07 Businesses" cycles through the seven business names; the eyebrow
+  "Curated community living — Abu Dhabi · Dubai" is Bloom's own positioning line.
 - **Featured developments.** Bloom Living, Bloom Gardens and Soho Square, with the communities
   the page already pairs them with, under a "Placeholder selection" tag until Bloom chooses what
   to feature. Their photographs come from the matching pages on bloomholding.com. The launch slot

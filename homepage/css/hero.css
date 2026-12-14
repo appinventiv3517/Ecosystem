@@ -50,25 +50,29 @@ html.is-intro .intro {
   display: flex;
   align-items: flex-end;
   gap: clamp(0.75rem, 1.6vw, 1.5rem);
-  height: 54vh;
   transform: translateX(-50%);
 }
 
 .intro__arch {
   position: relative;
   display: block;
-  width: clamp(5rem, 9.5vw, 9rem);
-  height: 64%;
+  width: clamp(4.5rem, 10.5vw, 10rem);
+  aspect-ratio: 0.62;
   border-radius: 999px 999px 0 0;
   background: var(--sand);
   overflow: hidden;
   transform-origin: bottom;
 }
 
+/* The centre arch has the proportions of an orbit arch: it grows into the opening picture. */
 .intro__arch--centre {
-  width: clamp(6.5rem, 12.5vw, 12rem);
-  height: 100%;
+  width: min(clamp(8rem, 17vw, 15.5rem), 34vh);
+  aspect-ratio: 0.76;
   background: transparent;
+}
+
+.intro__arch--centre img {
+  object-position: 50% 58%;
 }
 
 .intro__arch img {
@@ -137,8 +141,15 @@ html.is-intro .intro {
 
 @media (max-width: 760px) {
   .intro__arches {
-    height: 46vh;
     bottom: 5.5rem;
+  }
+
+  .intro__arch {
+    width: 24vw;
+  }
+
+  .intro__arch--centre {
+    width: 38vw;
   }
 
   .intro__words {
@@ -159,6 +170,7 @@ html.is-intro .intro {
 
 /* Until the intro hands over, keep the page chrome out of sight. */
 html.is-intro .site-header__bar,
+html.is-intro .cine__ui,
 html.is-intro .hero__copy > *,
 html.is-intro .world,
 html.is-intro .world__caption {
@@ -200,8 +212,8 @@ html.is-intro .world__caption {
 
 /* Scroll room for the world to swing open before the glimpses arrive. */
 .hero-runway {
-  height: 80vh;
-  height: 80svh;
+  height: 190vh;
+  height: 190svh;
 }
 
 html:not(.motion) .hero-runway {

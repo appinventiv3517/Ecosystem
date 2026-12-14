@@ -1,5 +1,6 @@
-// Hero, "Bloom World": Bloom's seven businesses as seven arches travelling round a tilted
-// orbit, with the name Bloom World at its centre. The arch at the front of the orbit is in focus;
+// Bloom World orbit (the second fold, behind the cinematic opening): Bloom's seven businesses
+// as seven arches travelling round a tilted orbit, with "Seven Bloom businesses, one world" at
+// its centre. The opening's picture closes into the arch at the front, and the orbit opens. The arch at the front of the orbit is in focus;
 // the world turns to the next business every few seconds, follows a drag (with momentum),
 // tilts towards the pointer, and swings outwards as you scroll on into the glimpses below.
 //
@@ -8,7 +9,7 @@
 // Only transform and opacity change per frame.
 
 import { $, $$, clamp, emit, finePointer } from '../lib/dom.js';
-import { gsap, ScrollTrigger, motionOK } from '../lib/motion.js';
+import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
 
 const STEP_SECONDS = 1.8; // how long each business stays at the front before the world turns
 const TURN_SECONDS = 1.1;
@@ -44,7 +45,8 @@ export function initHero() {
   if (!hero || !world) return { start() {} };
 
   if (motionOK) {
-    $('[data-hero-title]', hero).setAttribute('aria-label', 'Bloom World');
+    const title = $('[data-hero-title]', hero);
+    title.setAttribute('aria-label', title.textContent.replace(/\s+/g, ' ').trim());
     $$('.hero__word', hero).forEach((word) => {
       splitLetters(word);
       word.setAttribute('aria-hidden', 'true');
@@ -74,6 +76,8 @@ export function initHero() {
   let dragging = false;
   let opened = false;
   let autoCall = null;
+  let entered = false;
+  const copyParts = () => [$('[data-hero-eyebrow]', hero), $('[data-hero-lede]', hero), $('[data-hero-actions] .btn', hero)];
 
   /* ---------- Geometry ---------- */
 
@@ -380,7 +384,7 @@ export function initHero() {
     ScrollTrigger.create({
       trigger: '.opening',
       start: 'top bottom',
-      end: () => `top+=${window.innerHeight * 1.7} top`,
+      end: () => `top+=${window.innerHeight * 3} top`,
       onToggle: (self) => {
         inView = self.isActive;
         if (inView) gsap.ticker.add(tick);
@@ -402,7 +406,8 @@ export function initHero() {
   function buildRunway() {
     gsap.timeline({
       // Measured on the wrapper: the hero itself is sticky, so its own position moves with the scroll.
-      scrollTrigger: { trigger: hero.parentElement, start: 'top top', end: () => `+=${window.innerHeight * 1.5}`, scrub: 1, invalidateOnRefresh: true },
+      // It starts once the opening has handed over to the orbit and you have had a moment with it.
+      scrollTrigger: { trigger: hero.parentElement, start: () => `top+=${window.innerHeight * 1.25} top`, end: () => `+=${window.innerHeight * 1.35}`, scrub: 1, invalidateOnRefresh: true },
     })
       .fromTo(state, { spread: 0, turn: 0 }, { spread: 1, turn: -STEP * 2, ease: 'power1.inOut', duration: 1 }, 0)
       .fromTo(copy, { y: 0, autoAlpha: 1, scale: 1 }, { y: () => -window.innerHeight * 0.12, autoAlpha: 0, scale: 0.95, ease: 'none', duration: 0.45 }, 0);
@@ -478,25 +483,34 @@ export function initHero() {
       render();
     },
     open,
-    /** Called when the intro has finished. */
-    start({ bloomed = false } = {}) {
-      if (motionOK) buildRunway();
-      if (bloomed) {
-        opened = true;
-        world.classList.add('is-open');
-        schedule();
-        return;
-      }
+    /** Called when the intro has finished: build the scroll, and wait folded behind the opening. */
+    start() {
       if (!motionOK) {
         world.classList.add('is-open');
         open();
         return;
       }
+      buildRunway();
+      if (!entered) {
+        fold();
+        gsap.set([...copyParts(), ...$$('.hero__char', hero)], { autoAlpha: 0 });
+      }
+    },
+    /** The opening's picture is closing into the front arch: open the world round it. */
+    enter() {
+      if (entered || !motionOK) return;
+      entered = true;
       fold();
       flown.forEach((i) => { if (i !== 0) arch[i].b = 0; });
       gsap.to(flown.map((i) => arch[i]), { o: 1, duration: 0.5, ease: 'power1.out' });
       gsap.to(flown.filter((i) => i !== 0).map((i) => arch[i]), { b: 1, duration: 1.9, ease: 'expo.out' });
       open();
+      const [eyebrow, lede, button] = copyParts();
+      gsap.timeline()
+        .fromTo(eyebrow, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.2)
+        .fromTo($$('.hero__char', hero), { autoAlpha: 1, yPercent: 120, rotate: 8 }, { autoAlpha: 1, yPercent: 0, rotate: 0, duration: 1.15, stagger: 0.03, ease: EASE.out }, 0.25)
+        .fromTo(lede, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 0.6)
+        .fromTo(button, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'transform' }, 0.7);
     },
   };
 }

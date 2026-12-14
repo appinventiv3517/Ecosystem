@@ -1,0 +1,441 @@
+/* Cinematic opening: a full-bleed evening view of a Bloom community with the welcome set over it.
+   With motion, the opening holds still (sticky inside a track) over the Bloom World orbit while
+   you scroll; js/sections/cine.js closes the picture into a Bloom arch that settles at the front
+   of the orbit. Only transform and opacity change while scrolling. */
+
+.cine-track {
+  position: relative;
+  z-index: 6;
+}
+
+html.motion .cine-track {
+  /* Two screens of track for one screen of opening: the first screen of scrolling plays the
+     transition; the track then overlaps the orbit, which starts at the same place. */
+  height: 200vh;
+  height: 200svh;
+  margin-bottom: -200vh;
+  margin-bottom: -200svh;
+  pointer-events: none;
+}
+
+.cine {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 34rem;
+  color: var(--cream);
+  background: var(--ink);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+html.motion .cine {
+  position: sticky;
+  top: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+html.motion .cine.is-gone {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- The picture ---------- */
+
+.cine__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ink);
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+/* Motion: the frame is a very large Bloom arch whose straight part fills the screen, so it can
+   shrink into the arch at the front of the orbit with transform alone. cine.js sizes it. */
+html.motion .cine__frame {
+  inset: auto;
+  left: var(--fl, 0px);
+  top: var(--ft, 0px);
+  width: var(--fw, 100vw);
+  height: var(--fh, 100vh);
+  border-radius: calc(var(--fw, 100vw) / 2) calc(var(--fw, 100vw) / 2) var(--fr, 0px) var(--fr, 0px);
+  /* Rounded clipping with a transform needs its own layer in Safari. */
+  isolation: isolate;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+.cine__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  user-select: none;
+}
+
+html.motion .cine__img {
+  inset: auto;
+  left: var(--il, 0px);
+  top: var(--it, 0px);
+  width: var(--iw, 100vw);
+  height: var(--ih, 100vh);
+}
+
+/* Warm dusk shade: deep at the foot for the copy, soft at the top for the header. */
+.cine__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(20, 12, 8, 0.52) 0%, rgba(20, 12, 8, 0.08) 30%, rgba(20, 12, 8, 0.05) 50%, rgba(20, 12, 8, 0.62) 100%),
+    linear-gradient(90deg, rgba(36, 16, 10, 0.5) 0%, rgba(36, 16, 10, 0) 58%),
+    linear-gradient(0deg, rgba(150, 70, 30, 0.16), rgba(150, 70, 30, 0.16));
+  pointer-events: none;
+}
+
+html.motion .cine__shade {
+  inset: auto;
+  left: var(--il, 0px);
+  top: var(--it, 0px);
+  width: var(--iw, 100vw);
+  height: var(--ih, 100vh);
+}
+
+/* ---------- The words ---------- */
+
+.cine__ui {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "eyebrow count"
+    "title   title"
+    "foot    foot";
+  height: 100%;
+  padding-top: calc(var(--header-h) + clamp(1.25rem, 4vh, 3rem));
+  padding-bottom: clamp(1.75rem, 5vh, 3.25rem);
+}
+
+.cine__eyebrow {
+  grid-area: eyebrow;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 0;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: rgba(248, 246, 234, 0.86);
+}
+
+.cine__rule {
+  width: 2.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.cine__sep {
+  opacity: 0.6;
+}
+
+.cine__count {
+  grid-area: count;
+  display: grid;
+  justify-items: end;
+  gap: 0.25rem;
+  text-align: right;
+}
+
+.cine__count-num {
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  color: rgba(248, 246, 234, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+.cine__count-num b {
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.cine__count-label {
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: rgba(248, 246, 234, 0.62);
+}
+
+.cine__count-name {
+  display: block;
+  min-width: 10ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  color: var(--cream);
+}
+
+.cine__title {
+  --cine-fs: clamp(3.5rem, min(11.4vw, 17.5vh), 12rem);
+  grid-area: title;
+  align-self: center;
+  display: grid;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--cine-fs);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+  color: var(--cream);
+  text-shadow: 0 2px 40px rgba(20, 10, 6, 0.25);
+}
+
+.cine__line {
+  display: block;
+  overflow: hidden;
+  /* Room for descenders and the italic overhang inside the mask. */
+  padding: 0.04em 0.12em 0.1em 0;
+  margin-bottom: -0.1em;
+}
+
+.cine__words {
+  display: inline-block;
+  will-change: transform;
+}
+
+.cine__line--1 {
+  font-size: 0.56em;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.02em;
+}
+
+.cine__line--2 {
+  padding-left: 0.62em;
+}
+
+.cine__line--3 {
+  padding-left: 1.9em;
+}
+
+.cine__title em {
+  font-style: italic;
+  color: #F2C9B4;
+}
+
+.cine__foot {
+  grid-area: foot;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.cine__lede {
+  max-width: 34rem;
+  margin: 0;
+  font-size: var(--text-lede);
+  line-height: 1.5;
+  color: rgba(248, 246, 234, 0.88);
+}
+
+/* Outlined, light: the picture is the hero, the button only points onwards. */
+.cine__go {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  padding: 0 1.75rem;
+  border: 1px solid rgba(248, 246, 234, 0.62);
+  border-radius: var(--radius-pill);
+  background: rgba(20, 12, 8, 0.08);
+  color: var(--cream);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+}
+
+.cine__go::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cream);
+  border-radius: inherit;
+  transform: translateY(101%);
+  transition: transform 520ms var(--ease-out);
+}
+
+.cine__go .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  transition: transform 520ms var(--ease-out);
+}
+
+.cine__go:hover,
+.cine__go:focus-visible {
+  color: var(--ink);
+  border-color: var(--cream);
+}
+
+.cine__go:hover::before,
+.cine__go:focus-visible::before {
+  transform: translateY(0);
+}
+
+.cine__go:hover .icon,
+.cine__go:focus-visible .icon {
+  transform: translate(2px, -2px);
+}
+
+/* A slow line falls down the right edge: scroll on. */
+.cine__scroll {
+  position: absolute;
+  right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  transform: translate(50%, -50%);
+}
+
+.cine__scroll-text {
+  writing-mode: vertical-rl;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(248, 246, 234, 0.75);
+}
+
+.cine__scroll-line {
+  position: relative;
+  width: 1px;
+  height: 4.5rem;
+  background: rgba(248, 246, 234, 0.25);
+  overflow: hidden;
+}
+
+.cine__scroll-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  transform: translateY(-100%);
+  animation: cine-scroll 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes cine-scroll {
+  0% { transform: translateY(-100%); }
+  55% { transform: translateY(0); }
+  100% { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cine__scroll-line::after {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Tall screens (tablets upright): the welcome sits a little higher. */
+@media (min-width: 761px) and (max-aspect-ratio: 4/5) {
+  .cine__title {
+    --cine-fs: clamp(3.5rem, 15vw, 9rem);
+    align-self: end;
+    margin-bottom: 3rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .cine__ui {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "eyebrow"
+      "count"
+      "title"
+      "foot";
+    padding-top: calc(var(--header-h) + 1.25rem);
+    padding-bottom: 1.5rem;
+  }
+
+  .cine__eyebrow {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.625rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+  }
+
+  .cine__rule {
+    width: 1.5rem;
+  }
+
+  .cine__count {
+    justify-items: start;
+    grid-auto-flow: column;
+    align-items: baseline;
+    justify-content: start;
+    gap: 0.625rem;
+    margin-top: 0.875rem;
+    text-align: left;
+  }
+
+  .cine__count-name {
+    font-size: 1.0625rem;
+  }
+
+  .cine__title {
+    --cine-fs: clamp(3.25rem, 19vw, 6rem);
+    align-self: end;
+    margin-bottom: 1.5rem;
+  }
+
+  .cine__line--2 {
+    padding-left: 0.4em;
+  }
+
+  .cine__line--3 {
+    padding-left: 1.1em;
+  }
+
+  .cine__foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+
+  .cine__lede {
+    font-size: 1rem;
+  }
+
+  .cine__go {
+    justify-content: center;
+  }
+
+  .cine__scroll {
+    display: none;
+  }
+}
+
+.cine__go {
+  flex: none;
+}

@@ -1,301 +1,229 @@
-// Glimpses of Bloom World: one illustrative day that passes through all seven businesses.
+// Glimpses of Bloom World: "I want to…".
 //
-// As the section arrives an arch opens onto the scene. The day then plays on its own: the sun
-// travels a dial from morning to evening, stopping a few seconds at each business. At every
-// stop the scene and its story change and the dial draws the links from that business to the
-// others it works with. The links stay drawn as the day goes on, so by evening the seven are
-// visibly one connected web; a last step says so, then the day starts again. It waits while
-// the pointer or focus is on the story or dial, and has a pause button.
+// One sentence with a turning verb: live, learn, stay, shop, heal, rest easy, breathe, belong.
+// The verbs sit on a picker wheel (like a clock or date picker); the one in the middle answers
+// the sentence. Each is answered by a Bloom business (the last by the communities), whose
+// picture fills one tall Bloom arch beside it and changes with a curtain wipe.
 //
-// Without motion (or reduced motion) nothing plays: the dial's stops work as tabs.
-// Clicks anywhere on the page reach a business through the bloom:world event.
+// The wheel turns on its own while the section is on screen, with a thin line counting down
+// the time left on each verb. Pointing at the sentence or the arch holds it; there is a pause
+// button too. Without motion the verbs are a plain list that picks the answer.
+//
+// Clicks anywhere on the page reach a business here through the bloom:world event.
 
-import { $, $$, clamp, listen, scrollToTarget } from '../lib/dom.js';
+import { $, $$, listen, scrollToTarget } from '../lib/dom.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
 
-const SVG_W = 1000;
-const ARC = { cx: 500, cy: 290, rx: 470, ry: 250 };
-const FIRST = 168; // degrees round the arc of the first and last stops
-const LAST = 12;
-const HOLD = 2.8; // seconds on each business
-const HOLD_ALL = 4; // seconds on "all seven, together" before the day starts again
-
-const point = (deg) => {
-  const rad = (deg * Math.PI) / 180;
-  return { x: ARC.cx + ARC.rx * Math.cos(rad), y: ARC.cy - ARC.ry * Math.sin(rad) };
-};
+const HOLD = 3; // seconds on each verb
 
 export function initWorld() {
   const section = $('#world');
   if (!section) return;
 
-  const track = $('[data-glimpse-track]', section);
-  const windowEl = $('[data-glimpse-window]', section);
-  const ui = $('[data-glimpse-ui]', section);
-  const svg = $('[data-dial-svg]', section);
-  const sun = $('[data-dial-sun]', section);
-  const stops = $$('[data-stop]', section);
-  const moments = $$('[data-moment]', section);
+  const items = $$('[data-want-chip]', section);
+  const answers = $$('.answer', section);
   const scenes = $$('[data-scene]', section);
-  const ids = stops.map((stop) => stop.dataset.id);
-  const COUNT = stops.length; // seven businesses
-  const angles = ids.map((_, k) => FIRST - ((FIRST - LAST) * k) / (COUNT - 1));
-  const points = angles.map(point);
+  const ids = answers.map((answer) => answer.dataset.want);
+  const N = ids.length;
+  const answersBox = $('[data-want-answers]', section);
+  const ghost = $('[data-want-ghost]', section);
+  const count = $('[data-want-count]', section);
+  const progress = $('[data-want-progress]', section);
+  const pause = $('[data-want-pause]', section);
+  const pauseLabel = $('[data-want-pause-label]', section);
 
-  let current = -1;
-  let shownScene = scenes.find((scene) => scene.classList.contains('is-active'));
-
-  /* ---------- The dial ---------- */
-
-  // Each business's links (its "connects with" list), drawn once as curves inside the arch.
-  // ownLinks[k] holds the keys of the links business k's story names.
-  const pairs = new Map();
-  const ownLinks = ids.map(() => new Set());
-  moments.forEach((moment) => {
-    const a = ids.indexOf(moment.dataset.moment);
-    if (a < 0) return;
-    moment.dataset.links.split(' ').filter(Boolean).forEach((id) => {
-      const b = ids.indexOf(id);
-      const key = [Math.min(a, b), Math.max(a, b)].join('-');
-      if (!pairs.has(key)) pairs.set(key, [Math.min(a, b), Math.max(a, b)]);
-      ownLinks[a].add(key);
-    });
-  });
-
-  const start = point(180);
-  const end = point(0);
-  const linkPaths = [...pairs.values()].map(([a, b]) => {
-    const p = points[a];
-    const q = points[b];
-    // Each curve bows in towards the foot of the arch, so the links fan out as a web inside it.
-    const mx = (p.x + q.x) / 2;
-    const my = (p.y + q.y) / 2;
-    const pull = 0.35 + (Math.abs(b - a) / (COUNT - 1)) * 0.4;
-    const kx = mx + (ARC.cx - mx) * pull;
-    const ky = my + (ARC.cy + 20 - my) * pull;
-    return `<path class="dial__link" data-key="${a}-${b}" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)} Q${kx.toFixed(1)} ${ky.toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}"/>`;
-  });
-  svg.innerHTML = `
-    <path class="dial__arc" d="M${start.x} ${start.y} A${ARC.rx} ${ARC.ry} 0 0 1 ${end.x} ${end.y}"/>
-    <path class="dial__arc dial__arc--day" data-dial-day d="M${start.x} ${start.y}"/>
-    <g class="dial__links">${linkPaths.join('')}</g>`;
-  const day = $('[data-dial-day]', svg);
-  const links = $$('.dial__link', svg);
-
-  stops.forEach((stop, k) => {
-    stop.parentElement.style.left = `${(points[k].x / SVG_W) * 100}%`;
-    stop.parentElement.style.top = `${(points[k].y / 300) * 100}%`;
-  });
-
-  /** Place the sun (and the stretch of the day already travelled) at stop position s. */
-  function drawSun(s) {
-    const k = clamp(Math.floor(s), 0, COUNT - 1);
-    const t = s - k;
-    const deg = k >= COUNT - 1 ? angles[COUNT - 1] : angles[k] + (angles[k + 1] - angles[k]) * t;
-    const p = point(deg);
-    // The dial keeps the SVG's 1000 × 300 proportions, so both axes scale with its width.
-    sun.style.transform = `translate3d(${((p.x / SVG_W) * 100).toFixed(3)}cqw, ${((p.y / SVG_W) * 100).toFixed(3)}cqw, 0)`;
-    day.setAttribute('d', `M${start.x} ${start.y} A${ARC.rx} ${ARC.ry} 0 0 1 ${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
-  }
-
-  /* ---------- Moments ---------- */
-
-  function setMoment(k, { animate = motionOK } = {}) {
-    if (k === current) return;
-    const previous = current;
-    current = k;
-    const id = k < COUNT ? ids[k] : 'all';
-    const incoming = moments.find((moment) => moment.dataset.moment === id);
-    const outgoing = moments.find((moment) => moment.classList.contains('is-active') && moment !== incoming);
-    const sceneIn = scenes.find((scene) => scene.dataset.scene === id);
-    const sceneOut = shownScene !== sceneIn ? shownScene : null;
-    shownScene = sceneIn;
-
-    // Dial: the active stop, the links its story names, and every link named earlier that day.
-    stops.forEach((stop, i) => {
-      stop.classList.toggle('is-active', i === k);
-      stop.classList.toggle('is-passed', i < k);
-      if (i === k) stop.setAttribute('aria-current', 'step');
-      else stop.removeAttribute('aria-current');
-    });
-    const known = new Set(ownLinks.slice(0, k + 1).flatMap((set) => [...set]));
-    links.forEach((link) => {
-      const key = link.dataset.key;
-      link.classList.toggle('is-live', k < COUNT && ownLinks[k].has(key));
-      link.classList.toggle('is-known', k >= COUNT || known.has(key));
-    });
-    section.classList.toggle('is-all', k >= COUNT);
-
-    // Story
-    if (outgoing) {
-      outgoing.classList.remove('is-active');
-      if (animate) {
-        gsap.to(outgoing, { autoAlpha: 0, y: -18, duration: 0.35, ease: 'power2.in', onComplete: () => { outgoing.hidden = true; gsap.set(outgoing, { clearProps: 'all' }); } });
-      } else {
-        outgoing.hidden = true;
-      }
-    }
-    // A story coming straight back must not be hidden by its own fade-out finishing.
-    gsap.killTweensOf(incoming);
-    gsap.set(incoming, { clearProps: 'opacity,visibility,transform' });
-    incoming.hidden = false;
-    incoming.classList.add('is-active');
-    if (animate) {
-      const parts = [...incoming.children];
-      gsap.fromTo(parts, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.05, ease: EASE.out, delay: outgoing ? 0.25 : 0, clearProps: 'transform,opacity,visibility' });
-    }
-
-    // Scene: the new photograph fades up over the old one and settles from a slight zoom.
-    // Any scene left over from a transition that was cut short drops out of sight.
-    scenes.forEach((scene) => {
-      if (scene === sceneIn || scene === sceneOut) return;
-      gsap.killTweensOf(scene);
-      scene.classList.remove('is-active');
-      gsap.set(scene, { clearProps: 'zIndex,opacity,visibility' });
-    });
-    if (sceneIn !== sceneOut) {
-      if (animate) {
-        gsap.killTweensOf([sceneIn, sceneOut]);
-        gsap.set(sceneIn, { zIndex: 2, autoAlpha: 0 });
-        if (sceneOut) gsap.set(sceneOut, { zIndex: 1 });
-        gsap.to(sceneIn, {
-          autoAlpha: 1, duration: 0.7, ease: 'power2.inOut',
-          onComplete: () => {
-            sceneOut?.classList.remove('is-active');
-            gsap.set([sceneIn, sceneOut].filter(Boolean), { clearProps: 'zIndex,opacity,visibility' });
-          },
-        });
-        gsap.fromTo($('img', sceneIn), { scale: 1.1 }, { scale: 1.02, duration: 2.4, ease: EASE.out });
-        sceneIn.classList.add('is-active');
-      } else {
-        sceneOut?.classList.remove('is-active');
-        sceneIn.classList.add('is-active');
-      }
-    }
-
-    return previous;
-  }
-
-  /* ---------- Playing the day ---------- */
-
-  const pause = $('[data-glimpse-pause]', section);
-  let timer = null;
+  let current = 0;
+  let step = 0; // unwrapped position of the wheel, in verbs
   let inView = false;
-  let held = false; // pointer on the story or dial, or focus inside them
-  let paused = false; // the visitor pressed pause
+  let holding = false;
+  let paused = false;
+  let timer = null;
+  let countdown = null;
 
-  /** Glide the sun to stop s. */
-  function sunTo(s) {
-    gsap.to(sunAt, { s: Math.min(s, COUNT - 1), duration: 0.8, ease: EASE.inOut, overwrite: true, onUpdate: () => drawSun(sunAt.s) });
+  /* ---------- The wheel ---------- */
+
+  const wheel = { pos: 0 };
+  let fs = 0;
+  const offset = (o) => ((((o + N / 2) % N) + N) % N) - N / 2; // wrapped into [-N/2, N/2)
+
+  function renderWheel() {
+    if (!motionOK) return;
+    items.forEach((item, i) => {
+      const o = offset(i - wheel.pos);
+      const a = Math.abs(o);
+      const y = Math.sign(o) * (Math.min(a, 1) * 0.8 + Math.max(0, a - 1) * 0.48) * fs;
+      const scale = 1 - 0.56 * Math.min(a, 1) - 0.08 * Math.max(0, a - 1);
+      const opacity = a < 1 ? 1 - 0.6 * a : Math.max(0, 0.4 - 0.32 * (a - 1));
+      item.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      item.style.opacity = opacity.toFixed(3);
+      item.style.visibility = opacity < 0.02 ? 'hidden' : '';
+    });
   }
-  const sunAt = { s: 0 };
 
-  function show(k) {
-    setMoment(k);
-    if (motionOK) sunTo(k);
-    else drawSun(Math.min(k, COUNT - 1));
+  function measure() {
+    fs = parseFloat(getComputedStyle(items[0]).fontSize) || 80;
+    renderWheel();
+  }
+
+  /* ---------- Choosing ---------- */
+
+  function show(index, { announce = false } = {}) {
+    index = ((index % N) + N) % N;
+    if (index === current) {
+      schedule();
+      return;
+    }
+    const delta = offset(index - current);
+    const dir = delta > 0 ? 1 : -1;
+    const previous = current;
+    current = index;
+    step += delta;
+
+    items.forEach((item, i) => {
+      item.classList.toggle('is-active', i === index);
+      item.setAttribute('aria-pressed', String(i === index));
+    });
+    section.dataset.active = ids[index];
+    answersBox.setAttribute('aria-live', announce ? 'polite' : 'off');
+    count.textContent = String(index + 1).padStart(2, '0');
+
+    const oldAnswer = answers[previous];
+    const newAnswer = answers[index];
+    const oldScene = scenes[previous];
+    const newScene = scenes[index];
+
+    if (!motionOK) {
+      oldAnswer.hidden = true;
+      oldAnswer.classList.remove('is-active');
+      newAnswer.hidden = false;
+      newAnswer.classList.add('is-active');
+      oldScene.classList.remove('is-active');
+      newScene.classList.add('is-active');
+      ghost.textContent = newAnswer.dataset.verb;
+      return;
+    }
+
+    // The wheel turns to the verb.
+    gsap.to(wheel, { pos: step, duration: 0.95, ease: 'power3.inOut', overwrite: true, onUpdate: renderWheel });
+
+    // Curtain: the new picture rises into the arch over the old one, which sinks back.
+    gsap.killTweensOf([oldScene, newScene, $('img', oldScene), $('img', newScene)]);
+    scenes.forEach((scene) => { scene.style.zIndex = scene === newScene ? 2 : scene === oldScene ? 1 : 0; });
+    newScene.classList.add('is-active');
+    gsap.fromTo(newScene, { yPercent: dir * 100 }, { yPercent: 0, duration: 1.15, ease: 'expo.inOut' });
+    gsap.fromTo($('img', newScene), { yPercent: -dir * 55, scale: 1.18 }, { yPercent: 0, scale: 1, duration: 1.15, ease: 'expo.inOut' });
+    gsap.fromTo($('img', oldScene), { yPercent: 0, scale: 1 }, {
+      yPercent: -dir * 22, scale: 1.06, duration: 1.15, ease: 'expo.inOut',
+      onComplete: () => {
+        if (oldScene !== scenes[current]) oldScene.classList.remove('is-active');
+        gsap.set([oldScene, $('img', oldScene)], { clearProps: 'transform' });
+      },
+    });
+
+    // The answer and the outlined verb behind the arch change places.
+    gsap.killTweensOf([oldAnswer, newAnswer, ghost]);
+    answers.forEach((answer) => {
+      if (answer !== oldAnswer && answer !== newAnswer) {
+        answer.hidden = true;
+        answer.classList.remove('is-active');
+      }
+    });
+    gsap.to(oldAnswer, {
+      autoAlpha: 0, y: -12, duration: 0.3, ease: 'power2.in',
+      onComplete: () => {
+        oldAnswer.hidden = oldAnswer !== answers[current];
+        oldAnswer.classList.toggle('is-active', !oldAnswer.hidden);
+      },
+    });
+    newAnswer.hidden = false;
+    newAnswer.classList.add('is-active');
+    gsap.fromTo(newAnswer, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, delay: 0.25, ease: EASE.soft });
+    gsap.timeline()
+      .to(ghost, { autoAlpha: 0, xPercent: -dir * 6, duration: 0.35, ease: 'power2.in' })
+      .add(() => { ghost.textContent = newAnswer.dataset.verb; })
+      .fromTo(ghost, { autoAlpha: 0, xPercent: dir * 6 }, { autoAlpha: 1, xPercent: 0, duration: 0.9, ease: EASE.soft });
+
+    schedule();
   }
 
   function schedule() {
     timer?.kill();
+    countdown?.kill();
     timer = null;
-    section.classList.toggle('is-playing', motionOK && inView && !held && !paused);
-    if (!motionOK || !inView || held || paused || document.hidden) return;
-    // Each business stays for a few seconds; the day ends on all seven, then starts again.
-    const wait = current >= COUNT ? HOLD_ALL : HOLD;
-    section.style.setProperty('--hold', `${wait}s`);
-    restartProgress();
-    timer = gsap.delayedCall(wait, () => {
-      show(current >= COUNT ? 0 : current + 1);
-      schedule();
-    });
+    if (!motionOK || !inView || holding || paused || document.hidden) {
+      gsap?.to(progress, { scaleX: 0, duration: 0.4, ease: 'power2.out' });
+      return;
+    }
+    countdown = gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: HOLD, ease: 'none' });
+    timer = gsap.delayedCall(HOLD, () => show(current + 1));
   }
 
-  /** Restart the thin line that fills under the active stop while it waits. */
-  function restartProgress() {
-    section.classList.remove('is-counting');
-    void section.offsetWidth;
-    section.classList.add('is-counting');
-  }
-
-  function goTo(id) {
-    const k = id === 'all' ? COUNT : ids.indexOf(id);
-    if (k < 0) return;
-    show(k);
-    const box = section.getBoundingClientRect();
-    if (Math.abs(box.top) > 4) scrollToTarget(section);
-    schedule();
-  }
-
-  listen('bloom:world', ({ id }) => goTo(id));
-  stops.forEach((stop, k) => {
-    stop.addEventListener('click', () => goTo(ids[k]));
-    stop.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+  items.forEach((item, i) => {
+    item.addEventListener('click', () => show(i, { announce: true }));
+    item.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
       event.preventDefault();
-      const next = clamp(k + (event.key === 'ArrowRight' ? 1 : -1), 0, COUNT - 1);
-      stops[next].focus({ preventScroll: true });
-      goTo(ids[next]);
+      const next = current + (event.key === 'ArrowDown' ? 1 : -1);
+      show(next, { announce: true });
+      items[current].focus({ preventScroll: true });
     });
   });
-
-  setMoment(0, { animate: false });
-  drawSun(0);
-  if (!motionOK) {
-    if (pause) pause.hidden = true;
-    return;
-  }
-
-  // The day waits while you read or use the story and the dial, and when you press pause.
-  $$('[data-glimpse-story], [data-dial]', section).forEach((area) => {
-    area.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      held = true;
-      schedule();
-    });
-    area.addEventListener('pointerleave', (event) => {
-      if (event.pointerType !== 'mouse') return;
-      held = false;
-      schedule();
-    });
-    area.addEventListener('focusin', () => { held = true; schedule(); });
-    area.addEventListener('focusout', (event) => {
-      if (area.contains(event.relatedTarget)) return;
-      held = false;
-      schedule();
-    });
+  $$('[data-wheel-step]', section).forEach((button) => {
+    button.addEventListener('click', () => show(current + Number(button.dataset.wheelStep), { announce: true }));
   });
-  pause?.addEventListener('click', () => {
+
+  // Hold while the pointer or keyboard focus is on the sentence, the answer or the arch.
+  const hold = (on) => {
+    holding = on;
+    schedule();
+  };
+  ['.wants__sentence', '.wants__answers', '.wants__visual'].forEach((selector) => {
+    const area = $(selector, section);
+    area.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') hold(true); });
+    area.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hold(false); });
+  });
+  section.addEventListener('focusin', () => hold(true));
+  section.addEventListener('focusout', (event) => {
+    if (!section.contains(event.relatedTarget)) hold(false);
+  });
+
+  pause.addEventListener('click', () => {
     paused = !paused;
     pause.setAttribute('aria-pressed', String(paused));
-    $('[data-pause-label]', pause).textContent = paused ? 'Play the day' : 'Pause the day';
+    pauseLabel.textContent = paused ? 'Play' : 'Pause';
     $('use', pause).setAttribute('href', paused ? '#i-play' : '#i-pause');
     schedule();
   });
-  document.addEventListener('visibilitychange', schedule);
 
-  // Plays only while the section is on screen.
+  // Reached from anywhere on the page (the orbit, the footer): turn to it and come here.
+  listen('bloom:world', ({ id }) => {
+    const index = ids.indexOf(id);
+    if (index >= 0) show(index, { announce: true });
+    scrollToTarget(section);
+  });
+
+  if (!motionOK) return;
+
+  measure();
+  window.addEventListener('resize', measure);
+  document.fonts?.ready.then(measure);
+
   ScrollTrigger.create({
     trigger: section,
     start: 'top 60%',
-    end: 'bottom 40%',
+    end: 'bottom 30%',
     onToggle: (self) => {
       inView = self.isActive;
       schedule();
     },
   });
+  document.addEventListener('visibilitychange', schedule);
 
-  // Arrival: an arch-shaped window opens out to the full scene as the section slides up.
-  gsap.timeline({
-    scrollTrigger: { trigger: track, start: 'top bottom', end: 'top top', scrub: 0.8, invalidateOnRefresh: true },
-  })
-    .fromTo(windowEl, {
-      clipPath: () => {
-        const r = Math.round(Math.min(window.innerWidth * 0.32, window.innerHeight * 0.6));
-        return `inset(10% 18% 0% 18% round ${r}px ${r}px 0px 0px)`;
-      },
-    // The arch keeps its shape while it rises and opens out to the edges as it settles.
-    }, { clipPath: 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)', ease: 'power2.in' }, 0)
-    .fromTo($('[data-glimpse-media]', section), { scale: 1.12 }, { scale: 1, ease: 'power1.out' }, 0)
-    .fromTo(ui, { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, ease: 'power2.out' }, 0.45);
+  // Arrival: the arch rises open, the verbs roll into place.
+  const arch = $('[data-want-arch]', section);
+  gsap.timeline({ scrollTrigger: { trigger: section, start: 'top 70%', once: true } })
+    .from(arch, { yPercent: 18, scale: 0.86, autoAlpha: 0, duration: 1.4, ease: EASE.out }, 0)
+    .from($('img', scenes[0]), { scale: 1.3, duration: 1.8, ease: EASE.out }, 0)
+    .from(wheel, { pos: -2.5, duration: 1.6, ease: 'expo.out', onUpdate: renderWheel }, 0.15)
+    .from(['.wants__lead', '.wants__answers', '.wants__timer', '.wants__badge'].map((s) => $(s, section)), { autoAlpha: 0, y: 20, duration: 0.9, stagger: 0.08, ease: EASE.soft }, 0.3);
 }
