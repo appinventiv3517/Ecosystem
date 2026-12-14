@@ -9,6 +9,7 @@
 // Without motion the opening is a plain first screen above the orbit.
 
 import { $, $$, emit } from '../lib/dom.js';
+import { scrollToY } from '../lib/scroll.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
 
 const NAMES = ['Real Estate', 'Education', 'Hospitality', 'Retail', 'Healthcare', 'Facilities Management', 'Landscaping'];
@@ -63,7 +64,7 @@ export function initCine(hero) {
   go.addEventListener('click', () => {
     emit('bloom:navigate');
     const top = track.getBoundingClientRect().top + window.scrollY + (motionOK ? window.innerHeight * (PLAY + 0.05) : cine.offsetHeight);
-    window.scrollTo({ top, behavior: motionOK ? 'smooth' : 'auto' });
+    scrollToY(top, { duration: 1.8 });
   });
 
   if (!motionOK) return none;

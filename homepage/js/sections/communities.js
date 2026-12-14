@@ -8,6 +8,7 @@
 // swipe and the arrows move between the five.
 
 import { $, $$, clamp, listen, pad2, scrollToTarget } from '../lib/dom.js';
+import { scrollToY } from '../lib/scroll.js';
 import { gsap, ScrollTrigger, SplitText, motionOK, EASE } from '../lib/motion.js';
 
 const AUTO_SECONDS = 7;
@@ -167,7 +168,7 @@ export function initCommunities() {
       lock = index;
       clearTimeout(lockTimer);
       lockTimer = setTimeout(() => { lock = null; }, 1800);
-      window.scrollTo({ top: driver.start + (driver.end - driver.start) * ((index + 0.3) / count), behavior: 'smooth' });
+      scrollToY(driver.start + (driver.end - driver.start) * ((index + 0.3) / count));
     }
     go(index, options);
   }

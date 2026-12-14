@@ -203,7 +203,7 @@ async function desktop(browser) {
   const top0 = await worldTop();
   check('glimpses: it starts on Live, answered by Real Estate', (await activeMoment(page)) === 'real-estate');
   await page.mouse.wheel(0, step * 0.7);
-  await wait(page, 1800);
+  await wait(page, 3000); // the glide, then the settle onto the card
   check('glimpses: scrolling deals the top card and settles on the next business', (await activeMoment(page)) === 'education' && await page.evaluate(([t, st]) => Math.abs(scrollY - (t + st)) < 4, [top0, step]), { active: await activeMoment(page), y: await page.evaluate(() => scrollY), want: top0 + step });
   await page.evaluate(([t, st]) => window.scrollTo({ top: t + st * 1.45, behavior: 'instant' }), [top0, step]);
   await wait(page, 400);
@@ -230,11 +230,13 @@ async function desktop(browser) {
   await page.evaluate(([t, st]) => window.scrollTo({ top: t + st * 7 + innerHeight * 0.5, behavior: 'instant' }), [top0, step]);
   await wait(page, 1500);
   await shot(page, 'desktop-fold');
-  check('fold by fold: the next section rises over the glimpses, which sink back and darken', await page.evaluate(() => {
+  check('fold by fold: Find Your Property widens over the glimpses as they sink back and darken', await page.evaluate(() => {
     const world = document.querySelector('#world');
     const find = document.querySelector('#find');
     const m = new DOMMatrix(getComputedStyle(world).transform);
-    return Number(find.style.zIndex) > Number(world.style.zIndex) && m.a < 0.99 && m.f > 10 && Number(getComputedStyle(world.querySelector('.fold__shade')).opacity) > 0.2;
+    const grow = new DOMMatrix(getComputedStyle(find).transform);
+    // The glimpses hand over with 'expand': Find Your Property widens from an inset card.
+    return Number(find.style.zIndex) > Number(world.style.zIndex) && m.f > 10 && grow.a < 0.99 && Number(getComputedStyle(world.querySelector('.fold__shade')).opacity) > 0.2;
   }));
   await page.evaluate(`window.scrollTo({ top: (${layoutTop})('world'), behavior: 'instant' })`);
   await wait(page, 1500);
@@ -439,7 +441,7 @@ await wait(page, 1600);
     await page.mouse.wheel(0, 300);
     await wait(page, 350);
   }
-  await wait(page, 1400);
+  await wait(page, 2600); // smooth scrolling glides on a little after the last wheel
   const scrolledTo = await storyYear();
   check('story: scrolling down moves on through the years while the stage holds still', !['2008', undefined].includes(scrolledTo) && await page.evaluate(() => Math.abs(document.querySelector('[data-story-stage]').getBoundingClientRect().top) < 2), scrolledTo);
   check('story: the year in focus sits in view, the faint year behind matches it', await page.evaluate(() => {

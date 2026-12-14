@@ -363,3 +363,18 @@ html.motion .fold.is-folding {
   opacity: 0;
   pointer-events: none;
 }
+
+/* ---------- Smooth scrolling (Lenis, js/lib/scroll.js) ---------- */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}

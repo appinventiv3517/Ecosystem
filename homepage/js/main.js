@@ -11,6 +11,7 @@ import { initCursor } from './ui/cursor.js';
 import { initRoll } from './ui/roll.js';
 import { initDock } from './ui/dock.js';
 import { initFolds } from './ui/folds.js';
+import { initSmoothScroll } from './lib/scroll.js';
 import { playIntro } from './sections/intro.js';
 import { initHeader } from './sections/header.js';
 import { initHero } from './sections/hero.js';
@@ -78,6 +79,7 @@ function initActions() {
 }
 
 async function start() {
+  initSmoothScroll();
   initActions();
   initRoll();
   initEnquiry();

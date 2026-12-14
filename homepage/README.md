@@ -69,6 +69,11 @@ drive the ecosystem without the modules importing one another.
 
 ## Motion
 
+Scrolling is smoothed with Lenis (`vendor/lenis`, MIT, wrapped in its own scope) on the page's
+native scroll, so sticky stages and ScrollTrigger keep working; touch scrolling stays native, and
+every in-page link glides through one helper (`js/lib/scroll.js`). The deck of arches and Our Story
+settle onto a card or a year when the scroll comes to rest.
+
 Different techniques per section, on purpose: a page load whose centre arch grows into the
 full-screen opening picture, a scrubbed "camera pull-back" that closes that picture into the
 front arch of the Bloom World orbit, which holds still and shows the same picture with the same
@@ -77,8 +82,9 @@ so the arch never shows an edge), a draggable orbit that turns, tilts and leans 
 pointer, a deck of arch cards dealt by the scroll (the glimpses hold still; each card lifts off,
 arcs over and lands in its slot, all placed from one scroll-driven number, so it is fully
 reversible), then
-**fold by fold** from the glimpses to the footer: each section rises over the one before with a
-rounded top while the covered one sinks back, shrinks a little and darkens (`js/ui/folds.js`), a pop and tilt on the Buy / Rent pathways,
+**fold by fold** from the glimpses to the footer, in three alternating styles (`js/ui/folds.js`):
+*stack* (the section behind sinks back, shrinks and dims), *expand* (the next section arrives as an
+inset card and widens to the full screen) and *tilt* (the section behind tips away in 3D), a pop and tilt on the Buy / Rent pathways,
 drag with inertia in the carousel, a pinned scroll sequence for Life at Bloom, counting figures
 in About, and a scrubbed reveal in the footer.
 

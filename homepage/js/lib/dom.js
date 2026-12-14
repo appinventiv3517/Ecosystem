@@ -1,5 +1,7 @@
 // Small DOM helpers shared by every module.
 
+import { scrollToY } from './scroll.js';
+
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
@@ -33,7 +35,7 @@ export function scrollToTarget(target, { offset = null, instant = false } = {}) 
     const gap = offset ?? (isSection ? 0 : headerHeight() + 24);
     top = pageTop(element) - gap;
   }
-  window.scrollTo({ top: Math.max(0, top), behavior: instant || prefersInstant() ? 'auto' : 'smooth' });
+  scrollToY(top, { immediate: instant || prefersInstant() });
 }
 
 /**

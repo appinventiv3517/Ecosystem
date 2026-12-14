@@ -13,6 +13,7 @@
 
 import { $, $$, emit, listen, scrollToTarget, finePointer } from '../lib/dom.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
+import { scrollToY, smoothScroller, onSmoothScroll } from '../lib/scroll.js';
 
 export function initWorld() {
   const section = $('#world');
@@ -103,7 +104,7 @@ export function initWorld() {
     }
     emit('bloom:navigate');
     const top = trigger.start + ((trigger.end - trigger.start) * index) / (N - 1);
-    window.scrollTo({ top: Math.round(top) + 1, behavior: smooth ? 'smooth' : 'auto' });
+    scrollToY(top + 1, { immediate: !smooth, duration: 1.1 });
   }
 
   chips.forEach((chip, i) => {
@@ -229,6 +230,29 @@ export function initWorld() {
   });
   window.addEventListener('scroll', () => { if (navigating) idle(); }, { passive: true });
 
+  /** The card to settle on: the next one in the direction of travel, unless all but on one. */
+  function settleOn(progress, direction) {
+    const raw = progress * (N - 1);
+    const near = Math.round(raw);
+    if (Math.abs(raw - near) < 0.06) return near;
+    return direction > 0 ? Math.ceil(raw) : Math.floor(raw);
+  }
+
+  // With smooth scrolling, settle once the glide has come to rest inside the deck's track.
+  let restTimer = 0;
+  let lastDirection = 1;
+  onSmoothScroll((lenis) => {
+    if (lenis.direction) lastDirection = lenis.direction;
+    clearTimeout(restTimer);
+    if (navigating || !trigger) return;
+    restTimer = setTimeout(() => {
+      const y = window.scrollY;
+      if (navigating || y <= trigger.start + 2 || y >= trigger.end - 2) return;
+      const target = trigger.start + ((trigger.end - trigger.start) * settleOn(trigger.progress, lastDirection)) / (N - 1);
+      if (Math.abs(target - y) > 2) scrollToY(target, { duration: 0.75 });
+    }, 140);
+  });
+
   trigger = ScrollTrigger.create({
     trigger: section,
     start: 'top top',
@@ -236,14 +260,8 @@ export function initWorld() {
     invalidateOnRefresh: true,
     // Let go and it settles on a card: the next one in the direction you were scrolling,
     // unless you are already all but on one. Not while the page is travelling to a link.
-    snap: {
-      snapTo: (value, self) => {
-        if (navigating) return value;
-        const raw = value * (N - 1);
-        const near = Math.round(raw);
-        if (Math.abs(raw - near) < 0.06) return near / (N - 1);
-        return ((self?.direction ?? 1) > 0 ? Math.ceil(raw) : Math.floor(raw)) / (N - 1);
-      },
+    snap: smoothScroller() ? false : {
+      snapTo: (value, self) => (navigating ? value : settleOn(value, self?.direction ?? 1) / (N - 1)),
       duration: { min: 0.3, max: 0.8 },
       delay: 0.12,
       ease: 'power2.inOut',

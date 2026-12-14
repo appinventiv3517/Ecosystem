@@ -5,7 +5,8 @@
 //
 // Without motion (or reduced motion) the years are an ordinary list and the rail is hidden.
 
-import { $, $$, clamp, scrollToTarget } from '../lib/dom.js';
+import { $, $$, clamp, listen, scrollToTarget, pageTop } from '../lib/dom.js';
+import { scrollToY, onSmoothScroll } from '../lib/scroll.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
 
 export function initStory() {
@@ -53,9 +54,9 @@ export function initStory() {
       scrollToTarget(items[k], { offset: 120 });
       return;
     }
-    const top = track.getBoundingClientRect().top + window.scrollY;
+    const top = pageTop(track);
     const room = track.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + (room * k) / last + 2, behavior: 'smooth' });
+    scrollToY(top + (room * k) / last + 2);
   }
 
   stops.forEach((stop, k) => {
@@ -89,13 +90,40 @@ export function initStory() {
     setActive(clamp(Math.round(k + eased), 0, last));
   }
 
-  ScrollTrigger.create({
+  const driver = ScrollTrigger.create({
     trigger: track,
     start: 'top top',
     end: 'bottom bottom',
     invalidateOnRefresh: true,
     onUpdate: (self) => follow(self.progress),
     onRefresh: (self) => follow(self.progress),
+  });
+
+  // When the scroll comes to rest between two years, glide on to one of them: the next in the
+  // direction of travel, unless the reel has hardly left the last.
+  let restTimer = 0;
+  let direction = 1;
+  let travelling = false;
+  let travelTimer = 0;
+  listen('bloom:navigate', () => {
+    travelling = true;
+    clearTimeout(travelTimer);
+    travelTimer = setTimeout(() => { travelling = false; }, 2600);
+  });
+  onSmoothScroll((lenis) => {
+    if (lenis.direction) direction = lenis.direction;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => {
+      const y = window.scrollY;
+      if (travelling || y <= driver.start + 2 || y >= driver.end - 2) return;
+      const f = driver.progress * last;
+      const k = Math.floor(f);
+      const t = f - k;
+      // The reel rests on a year for the first 30% of its step: nothing to do there.
+      if (t <= 0.3) return;
+      const to = direction > 0 || t > 0.85 ? k + 1 : k;
+      scrollToY(driver.start + ((driver.end - driver.start) * Math.min(to, last)) / last + 2, { duration: 0.8 });
+    }, 160);
   });
 
   // Arrival: the heading and the first year rise in.
