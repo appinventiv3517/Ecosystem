@@ -180,7 +180,7 @@ async function desktop(browser) {
       && verb.dataset.wantChip === answer.dataset.want && document.querySelector('.arch-scene.is-active:last-of-type, .arch-scene.is-active').dataset.scene !== undefined;
   }));
   // Start the wheel again from Live.
-  await page.click('[data-want-chip="real-estate"]', { force: true });
+  await page.evaluate(() => document.querySelector('[data-want-chip="real-estate"]').click());
   await page.mouse.move(20, 450);
   await page.evaluate(() => document.activeElement.blur());
   await wait(page, 300);
@@ -207,7 +207,7 @@ async function desktop(browser) {
   const pausedAt = await activeMoment(page);
   await wait(page, 4500);
   check('glimpses: the pause button stops it', (await activeMoment(page)) === pausedAt && (await page.getAttribute('[data-want-pause]', 'aria-pressed')) === 'true');
-  await page.click('[data-want-chip="hospitality"]', { force: true });
+  await page.evaluate(() => document.querySelector('[data-want-chip="hospitality"]').click());
   await page.mouse.move(20, 450);
   await wait(page, 1600);
   check('glimpses: picking a verb turns the wheel and changes the arch', (await activeMoment(page)) === 'hospitality' && await page.evaluate(() => document.querySelector('.arch-scene.is-active').dataset.scene === 'hospitality' && !document.querySelector('#answer-hospitality').hidden && document.querySelector('[data-want-chip="hospitality"]').getAttribute('aria-pressed') === 'true'));
