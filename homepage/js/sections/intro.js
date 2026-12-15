@@ -1,17 +1,18 @@
-// Page-load sequence. A large Bloom arch in the middle of the screen is drawn round and fills
-// with the opening picture as the page loads; seven small arches in a crown above it light up
-// one business at a time, a large faint percentage runs behind, and the line at the foot fills.
-// The progress is real: it follows the key pictures and the fonts arriving, never faster than
-// a short minimum so the sequence can be seen. At 100% the seven arches fly into the large one,
-// which then grows into the full-screen opening picture (the reverse of what scrolling does to
-// it later), the wordmark settles into the header and the welcome rises over the picture.
+// Page-load sequence, "the bloom". As the page loads, seven arch-shaped petals, one per
+// business, grow out from a centre and open into a flower that turns slowly, the percentage in
+// its heart with a ring drawn round it; the business blooming is named beneath. The progress is
+// real: it follows the key pictures and the fonts arriving, never faster than a short minimum so
+// the bloom can be seen. At 100% the flower turns and opens out past the edges of the screen
+// while an arch rises from its heart and grows into the full-screen opening picture (the reverse
+// of what scrolling does to it later); the wordmark settles into the header and the welcome
+// rises over the picture.
 
 import { $, $$ } from '../lib/dom.js';
 import { gsap, motionOK } from '../lib/motion.js';
 
 const root = document.documentElement;
 const SMOOTH = 'power3.out';
-const MIN_SECONDS = 2.4; // the counter never runs faster than this from 0 to 100
+const MIN_SECONDS = 2.6; // the bloom never runs faster than this from 0 to 100
 const MAX_SECONDS = 6.5; // and never waits longer than this for a slow picture
 
 /** Entrance for the header. The opening's words have their own (cine.js). */
@@ -50,18 +51,20 @@ export async function playIntro(cine) {
     return;
   }
 
-  const stage = $('[data-intro-stage]', overlay);
+  const petalsBox = $('[data-intro-petals]', overlay);
+  const petals = $$('[data-intro-petal]', overlay);
+  const fills = petals.map((petal) => $('[data-petal-fill]', petal));
+  const heart = $('[data-intro-heart]', overlay);
   const centre = $('[data-intro-arch]', overlay);
-  const veil = $('[data-intro-veil]', overlay);
   const ring = $('[data-intro-ring]', overlay);
-  const buds = $$('[data-intro-bud]', overlay);
-  const big = $('[data-intro-big]', overlay);
   const count = $('[data-intro-count]', overlay);
   const bar = $('[data-intro-bar]', overlay);
   const stepEl = $('[data-intro-step]', overlay);
   const nameEl = $('[data-intro-name]', overlay);
+  const now = $('.intro__now', overlay);
   const words = $$('[data-intro-words] span', overlay);
-  const furniture = [$('.intro__foot', overlay), $('.intro__now', overlay), big];
+  const foot = $('.intro__foot', overlay);
+  const N = petals.length;
 
   const header = headerTimeline({ withBrand: false }).pause();
   const welcome = cine.intro(); // paused, its words already set to where they start
@@ -81,49 +84,73 @@ export async function playIntro(cine) {
   let done = 0;
   tasks.forEach((task) => task.then(() => { done += 1; }));
 
+  /* ---------- Drawing the bloom ---------- */
+
+  // p: loading, 0 to 1. open: 0 while loading, 0 to 1 as the flower opens out at the end.
+  const state = { p: 0, open: 0 };
+  const grow = gsap.parseEase('power2.out');
+  const pop = gsap.parseEase('back.out(2)');
+  let radius = 0;
+  // The flower's radius comes from CSS (--R); a petal is 0.74 of it tall.
+  const measure = () => { radius = petals[0].offsetHeight / 0.74 || 240; };
+  measure();
+  window.addEventListener('resize', measure);
+
+  function draw() {
+    const { p, open } = state;
+    petals.forEach((petal, k) => {
+      // Each petal grows in its own seventh of the run.
+      const v = Math.min(1, Math.max(0, p * N - k));
+      const shown = grow(v);
+      const angle = (k * 360) / N;
+      const gap = radius * (0.26 + 1.5 * open);
+      const scale = (0.82 + 0.18 * pop(v)) * (1 + 1.4 * open);
+      petal.style.transform = `rotate(${angle.toFixed(2)}deg) translateY(${(-gap).toFixed(2)}px) scale(${scale.toFixed(4)})`;
+      petal.style.opacity = (1 - open).toFixed(3);
+      // The photograph grows out from the centre while the picture itself holds still.
+      fills[k].style.transform = `translateY(${((1 - shown) * 100).toFixed(2)}%)`;
+      fills[k].firstElementChild.style.transform = `translateY(${(-(1 - shown) * 100).toFixed(2)}%)`;
+    });
+    petalsBox.style.transform = `rotate(${(p * 26 + open * 70).toFixed(2)}deg)`;
+    count.textContent = Math.round(p * 100);
+    bar.style.setProperty('--p', p.toFixed(4));
+    ring.style.strokeDashoffset = (1 - p).toFixed(4);
+  }
+
+  let named = -1;
+  function name(p) {
+    const k = Math.min(N - 1, Math.floor(p * N));
+    if (k === named) return;
+    named = k;
+    stepEl.textContent = String(k + 1).padStart(2, '0');
+    nameEl.textContent = petals[k].dataset.name;
+    gsap.fromTo(nameEl, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: SMOOTH });
+  }
+
   /* ---------- Entrance ---------- */
 
+  draw();
   gsap.timeline()
-    .from(stage, { scale: 0.9, autoAlpha: 0, duration: 1.1, ease: 'expo.out' }, 0)
-    .from(buds, { autoAlpha: 0, y: 24, scale: 0.6, duration: 0.8, stagger: { each: 0.06, from: 'center' }, ease: 'back.out(1.6)' }, 0.2)
-    .from(words, { autoAlpha: 0, y: 12, duration: 0.6, stagger: 0.12, ease: SMOOTH }, 0.4)
-    .from(['.intro__place', '.intro__count'].map((s) => $(s, overlay)), { autoAlpha: 0, y: 12, duration: 0.6, stagger: 0.1, ease: SMOOTH }, 0.5);
+    .from(heart, { scale: 0, duration: 0.9, ease: 'back.out(1.8)' }, 0.05)
+    .from(petals, { autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: 'power1.out' }, 0.15)
+    .from(now, { autoAlpha: 0, y: 10, duration: 0.6, ease: SMOOTH }, 0.4)
+    .from([...words, $('.intro__place', overlay)], { autoAlpha: 0, y: 12, duration: 0.6, stagger: 0.1, ease: SMOOTH }, 0.4);
 
   /* ---------- The run to 100 ---------- */
 
-  const names = buds.map((bud) => bud.dataset.name);
-  let lit = -1;
-  function draw(p) {
-    const percent = Math.round(p * 100);
-    big.textContent = percent;
-    count.textContent = percent;
-    bar.style.setProperty('--p', p.toFixed(4));
-    ring.style.strokeDashoffset = (1 - p).toFixed(4);
-    veil.style.transform = `scaleY(${(1 - p).toFixed(4)})`;
-    // A business lights up as the run passes it.
-    const reached = Math.min(buds.length - 1, Math.floor(p * buds.length));
-    if (reached !== lit) {
-      for (let k = lit + 1; k <= reached; k += 1) buds[k].classList.add('is-on');
-      lit = reached;
-      stepEl.textContent = String(reached + 1).padStart(2, '0');
-      nameEl.textContent = names[reached];
-      gsap.fromTo(nameEl, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: SMOOTH });
-    }
-  }
-
   await new Promise((resolve) => {
     const started = performance.now();
-    let p = 0;
     const tick = () => {
       const elapsed = (performance.now() - started) / 1000;
       // Where loading actually is, held back to the minimum pace, and given up on if it stalls.
       const loaded = elapsed > MAX_SECONDS ? 1 : done / tasks.length;
       const allowed = Math.min(1, elapsed / MIN_SECONDS);
       const target = Math.min(loaded, allowed);
-      p += (target - p) * 0.12;
-      if (target >= 1 && p > 0.996) p = 1;
-      draw(p);
-      if (p >= 1) {
+      state.p += (target - state.p) * 0.1;
+      if (target >= 1 && state.p > 0.996) state.p = 1;
+      draw();
+      name(state.p);
+      if (state.p >= 1) {
         gsap.ticker.remove(tick);
         resolve();
       }
@@ -132,30 +159,18 @@ export async function playIntro(cine) {
   });
   mark.style.animation = 'none';
 
-  /* ---------- Hand-over ---------- */
+  /* ---------- Hand-over: the flower opens out, an arch rises from its heart ---------- */
 
-  // The seven fly into the large arch: seven businesses, one world.
-  const centreBox = centre.getBoundingClientRect();
-  const cx = centreBox.left + centreBox.width / 2;
-  const cy = centreBox.top + centreBox.height * 0.45;
-  // The arch starts growing while the last of them arrive: no pause between the two.
-  const gather = gsap.timeline()
-    .to(furniture, { autoAlpha: 0, y: 10, duration: 0.4, stagger: 0.04, ease: 'power2.in' }, 0)
-    .to(ring, { autoAlpha: 0, duration: 0.4, ease: 'power1.in' }, 0.1)
-    .to(buds, {
-      x: (i) => { const b = buds[i].getBoundingClientRect(); return cx - (b.left + b.width / 2); },
-      y: (i) => { const b = buds[i].getBoundingClientRect(); return cy - (b.top + b.height / 2); },
-      rotation: 0,
-      scale: 0.25,
-      autoAlpha: 0,
-      duration: 0.75,
-      stagger: { each: 0.05, from: 'edges' },
-      ease: 'power3.in',
-    }, 0);
-  await new Promise((resolve) => { gather.call(resolve, null, 0.55); });
+  const bloom = gsap.timeline()
+    .to([now, foot], { autoAlpha: 0, y: 10, duration: 0.4, ease: 'power2.in' }, 0)
+    .to(state, { open: 1, duration: 1.5, ease: 'power3.inOut', onUpdate: draw }, 0)
+    .to(heart, { scale: 0.4, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0.05)
+    .to(centre, { scale: 1, autoAlpha: 1, duration: 0.75, ease: 'power3.out' }, 0.2);
+  await new Promise((resolve) => { bloom.call(resolve, null, 0.95); });
 
-  // Swap the large arch for the opening picture, shrunk to exactly the same arch. The orbit
-  // behind waits folded on the same cream, so the loader's own cream can simply go.
+  // Swap the arch for the opening picture, shrunk to exactly the same arch. The orbit behind
+  // waits folded on the same cream, so the loader's own cream can simply go; the petals fly on
+  // out over the picture as it grows.
   cine.placeAt(centre.getBoundingClientRect());
   root.classList.remove('is-intro');
   overlay.style.display = 'block';
@@ -176,6 +191,6 @@ export async function playIntro(cine) {
       // Hand the wordmark over to the header logo once it has landed.
       .to(mark, { autoAlpha: 0, duration: 0.25, ease: 'none' }, 1.2)
       .to(brand, { autoAlpha: 1, duration: 0.25, ease: 'none' }, 1.2)
-      .add(() => overlay.remove(), 1.6);
+      .add(() => overlay.remove(), 1.7);
   });
 }

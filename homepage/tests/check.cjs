@@ -539,12 +539,10 @@ async function intro(browser) {
   const counted = Number(await page.textContent('[data-intro-count]'));
   check('loader counts up while the arches rise', counted > 0 && counted <= 100, counted);
   await wait(page, 700);
-  check('loader: the outline draws round the arch, the picture rises in it and the businesses light up', await page.evaluate(() => {
+  check('loader: petals grow out into a flower, one per business, and the ring in its heart fills', await page.evaluate(() => {
     const ring = Number(document.querySelector('[data-intro-ring]').style.strokeDashoffset);
-    const veil = new DOMMatrix(getComputedStyle(document.querySelector('[data-intro-veil]')).transform).d;
-    const lit = document.querySelectorAll('[data-intro-bud].is-on').length;
-    const big = Number(document.querySelector('[data-intro-big]').textContent);
-    return ring < 0.8 && veil < 0.8 && lit >= 2 && big === Number(document.querySelector('[data-intro-count]').textContent);
+    const grown = [...document.querySelectorAll('[data-petal-fill]')].filter((fill) => new DOMMatrix(getComputedStyle(fill).transform).f < 1).length;
+    return document.querySelectorAll('[data-intro-petal]').length === 7 && ring < 0.8 && grown >= 2 && document.querySelector('[data-intro-name]').textContent.length > 3;
   }));
   await shot(page, 'intro-1');
   for (const [index, pause] of [800, 800, 900].entries()) {

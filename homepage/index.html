@@ -76,39 +76,35 @@
     <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M14 3.5v10.8a3.7 3.7 0 1 1-3.7-3.7M14 3.5c.3 2.6 2 4.3 4.5 4.6"/></symbol>
   </svg>
 
-  <!-- Loader: a large Bloom arch is drawn round and fills with the opening picture as the page
-       loads, while seven small arches (one per business) light up in a crown above it and a
-       large faint percentage runs behind. At 100% the seven fly into the arch, which then grows
-       into the opening picture (js/sections/intro.js). -->
+  <!-- Loader, "the bloom": as the page loads, seven arch-shaped petals (one per business) grow
+       out from a centre and open into a flower, the percentage in its heart. At 100% the flower
+       turns and opens out past the screen while an arch rises from its heart and grows into the
+       opening picture (js/sections/intro.js). -->
   <div class="intro" data-intro aria-hidden="true">
     <div class="intro__glow"></div>
-    <p class="intro__big" data-intro-big>0</p>
     <img class="intro__mark" src="assets/brand/wordmark-red.png" alt="" width="762" height="237" data-intro-mark>
 
-    <div class="intro__stage" data-intro-stage>
-      <div class="intro__crown" data-intro-crown>
-      <span class="intro__bud" data-intro-bud data-name="Real Estate" style="--k: 0"><img src="assets/img/ecosystem-real-estate-card-560.webp" alt="" width="560" height="757"></span>
-      <span class="intro__bud" data-intro-bud data-name="Education" style="--k: 1"><img src="assets/img/ecosystem-education-card-560.webp" alt="" width="560" height="757"></span>
-      <span class="intro__bud" data-intro-bud data-name="Hospitality" style="--k: 2"><img src="assets/img/ecosystem-hospitality-card-560.webp" alt="" width="560" height="757"></span>
-      <span class="intro__bud" data-intro-bud data-name="Retail" style="--k: 3"><img src="assets/img/ecosystem-retail-card-560.webp" alt="" width="560" height="757"></span>
-      <span class="intro__bud" data-intro-bud data-name="Healthcare" style="--k: 4"><img src="assets/img/ecosystem-healthcare-card-560.webp" alt="" width="560" height="757"></span>
-      <span class="intro__bud" data-intro-bud data-name="Facilities Management" style="--k: 5"><img src="assets/img/ecosystem-facilities-card-560.webp" alt="" width="560" height="757"></span>
-      <span class="intro__bud" data-intro-bud data-name="Landscaping" style="--k: 6"><img src="assets/img/ecosystem-landscape-card-560.webp" alt="" width="560" height="757"></span>
+    <div class="intro__flower" data-intro-flower>
+      <div class="intro__petals" data-intro-petals>
+        <span class="intro__petal" data-intro-petal data-name="Real Estate" style="--k: 0"><span class="intro__petal-fill" data-petal-fill><img src="assets/img/ecosystem-real-estate-card-560.webp" alt="" width="560" height="757"></span></span>
+        <span class="intro__petal" data-intro-petal data-name="Education" style="--k: 1"><span class="intro__petal-fill" data-petal-fill><img src="assets/img/ecosystem-education-card-560.webp" alt="" width="560" height="757"></span></span>
+        <span class="intro__petal" data-intro-petal data-name="Hospitality" style="--k: 2"><span class="intro__petal-fill" data-petal-fill><img src="assets/img/ecosystem-hospitality-card-560.webp" alt="" width="560" height="757"></span></span>
+        <span class="intro__petal" data-intro-petal data-name="Retail" style="--k: 3"><span class="intro__petal-fill" data-petal-fill><img src="assets/img/ecosystem-retail-card-560.webp" alt="" width="560" height="757"></span></span>
+        <span class="intro__petal" data-intro-petal data-name="Healthcare" style="--k: 4"><span class="intro__petal-fill" data-petal-fill><img src="assets/img/ecosystem-healthcare-card-560.webp" alt="" width="560" height="757"></span></span>
+        <span class="intro__petal" data-intro-petal data-name="Facilities Management" style="--k: 5"><span class="intro__petal-fill" data-petal-fill><img src="assets/img/ecosystem-facilities-card-560.webp" alt="" width="560" height="757"></span></span>
+        <span class="intro__petal" data-intro-petal data-name="Landscaping" style="--k: 6"><span class="intro__petal-fill" data-petal-fill><img src="assets/img/ecosystem-landscape-card-560.webp" alt="" width="560" height="757"></span></span>
       </div>
-      <svg class="intro__ring" viewBox="0 0 100 132" preserveAspectRatio="none" aria-hidden="true">
-        <path class="intro__ring-track" d="M2 130 V50 A48 48 0 0 1 98 50 V130"/>
-        <path class="intro__ring-draw" data-intro-ring d="M2 130 V50 A48 48 0 0 1 98 50 V130" pathLength="1"/>
-      </svg>
-      <span class="intro__arch intro__arch--centre" data-intro-arch>
-        <img src="assets/img/hero-lakeside-villas-1600.webp" alt="" width="2400" height="1359">
-        <i class="intro__veil" data-intro-veil></i>
-      </span>
-      <p class="intro__now"><span data-intro-step>01</span> / 07 <b data-intro-name>Real Estate</b></p>
+      <div class="intro__heart" data-intro-heart>
+        <svg class="intro__heart-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="1"/><circle class="intro__heart-draw" data-intro-ring cx="50" cy="50" r="47" pathLength="1"/></svg>
+        <p class="intro__heart-count"><span data-intro-count>0</span><small>%</small></p>
+      </div>
+      <span class="intro__arch intro__arch--centre" data-intro-arch><img src="assets/img/hero-lakeside-villas-1600.webp" alt="" width="2400" height="1359"></span>
     </div>
+
+    <p class="intro__now"><span data-intro-step>01</span> / 07 <b data-intro-name>Real Estate</b></p>
 
     <div class="intro__foot">
       <p class="intro__words" data-intro-words><span>Welcome</span> <span>to</span> <span>Bloom World</span></p>
-      <div class="intro__count"><span data-intro-count>0</span><small>%</small></div>
       <p class="intro__place">Abu Dhabi · Dubai</p>
     </div>
     <span class="intro__bar"><i data-intro-bar></i></span>
