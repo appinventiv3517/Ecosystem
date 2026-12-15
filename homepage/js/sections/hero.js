@@ -186,29 +186,38 @@ export function initHero() {
     }
   }
 
-  /** Crossfade the centre to business i: the old one lifts away, the new one rises in, line by line. */
+  /**
+   * Swap the centre to business i: the old one fades and lifts away first, then the new one rises
+   * in line by line, so two businesses never show at once in the shared space.
+   */
+  const OUT = 0.28;
   function showBusiness(i) {
     const next = panels[i];
-    const prev = panels[shown];
     if (!next || i === shown) return;
+    const prev = panels[shown];
     shown = i;
-    prev?.classList.remove('is-active');
-    next.classList.add('is-active');
+    panels.forEach((panel) => panel?.classList.toggle('is-active', panel === next));
     next.hidden = false;
     if (!motionOK) {
-      if (prev) prev.hidden = true;
+      panels.forEach((panel) => { if (panel && panel !== next) panel.hidden = true; });
       return;
     }
-    if (prev) {
-      gsap.killTweensOf(prev);
-      gsap.to(prev, {
-        autoAlpha: 0, y: -12, duration: 0.35, ease: 'power2.in',
-        onComplete: () => { if (!prev.classList.contains('is-active')) prev.hidden = true; },
-      });
-    }
+    let delay = 0;
+    panels.forEach((panel) => {
+      if (!panel || panel === next) return;
+      gsap.killTweensOf([panel, ...panel.children]);
+      const visible = !panel.hidden && Number(gsap.getProperty(panel, 'opacity')) > 0.01;
+      if (panel === prev && visible) {
+        delay = OUT;
+        gsap.to(panel, { autoAlpha: 0, y: -10, duration: OUT, ease: 'power2.in', onComplete: () => { panel.hidden = true; } });
+      } else {
+        gsap.set(panel, { autoAlpha: 0 });
+        panel.hidden = true;
+      }
+    });
     gsap.killTweensOf([next, ...next.children]);
     gsap.set(next, { autoAlpha: 1, y: 0 });
-    gsap.fromTo(next.children, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, delay: 0.18, stagger: 0.07, ease: 'power3.out' });
+    gsap.fromTo(next.children, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.65, delay, stagger: 0.06, ease: 'power3.out' });
   }
 
   /* ---------- Turning ---------- */
