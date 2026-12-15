@@ -1,18 +1,17 @@
-// Page-load sequence, "the bloom". As the page loads, seven arch-shaped petals, one per
-// business, grow out from a centre and open into a flower that turns slowly, the percentage in
-// its heart with a ring drawn round it; the business blooming is named beneath. The progress is
-// real: it follows the key pictures and the fonts arriving, never faster than a short minimum so
-// the bloom can be seen. At 100% the flower turns and opens out past the edges of the screen
-// while an arch rises from its heart and grows into the full-screen opening picture (the reverse
-// of what scrolling does to it later); the wordmark settles into the header and the welcome
-// rises over the picture.
+// Page-load sequence. The Bloom logo sits in a circle at the centre of the screen while a
+// rounded ring is drawn round it as the page loads, with the percentage under the logo and
+// "Entering Bloom World" beneath the circle. The progress is real: it follows the key pictures
+// and the fonts arriving, never faster than a short minimum so it can be seen. At 100% the logo
+// glides up into the header, the opening picture appears in the same circle, and the circle grows
+// (the picture holding still inside it) until the picture fills the screen; the loader then
+// dissolves into the opening and the welcome rises over it.
 
 import { $, $$ } from '../lib/dom.js';
 import { gsap, motionOK } from '../lib/motion.js';
 
 const root = document.documentElement;
 const SMOOTH = 'power3.out';
-const MIN_SECONDS = 2.6; // the bloom never runs faster than this from 0 to 100
+const MIN_SECONDS = 2.2; // the ring never fills faster than this
 const MAX_SECONDS = 6.5; // and never waits longer than this for a slow picture
 
 /** Entrance for the header. The opening's words have their own (cine.js). */
@@ -20,7 +19,7 @@ function headerTimeline({ withBrand = true } = {}) {
   const bar = $('.site-header__bar');
   const headerItems = [withBrand ? $('.brand') : null, ...$$('.primary-nav'), ...$$('.site-header__tools > *')];
   return gsap.timeline()
-    // While the wordmark flies into the logo, the capsule only fades in: moving it would move the landing spot.
+    // While the logo flies into the header, the capsule only fades in: moving it would move the landing spot.
     .fromTo(bar, withBrand ? { autoAlpha: 0, y: -14, scale: 0.97 } : { autoAlpha: 0 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.9, ease: SMOOTH, clearProps: 'transform' }, 0)
     .fromTo(headerItems.filter(Boolean), { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.06, ease: SMOOTH }, 0.1);
 }
@@ -42,7 +41,6 @@ export async function playIntro(cine) {
   }
 
   const brand = $('[data-brand]');
-  const mark = $('[data-intro-mark]');
 
   if (!root.classList.contains('is-intro')) {
     overlay?.remove();
@@ -51,20 +49,14 @@ export async function playIntro(cine) {
     return;
   }
 
-  const petalsBox = $('[data-intro-petals]', overlay);
-  const petals = $$('[data-intro-petal]', overlay);
-  const fills = petals.map((petal) => $('[data-petal-fill]', petal));
-  const heart = $('[data-intro-heart]', overlay);
-  const centre = $('[data-intro-arch]', overlay);
+  const disc = $('[data-intro-disc]', overlay);
+  const photo = $('[data-intro-photo]', overlay);
+  const photoImg = $('[data-intro-photo-img]', overlay);
   const ring = $('[data-intro-ring]', overlay);
+  const ringSvg = ring.ownerSVGElement;
+  const mark = $('[data-intro-mark]', overlay);
   const count = $('[data-intro-count]', overlay);
-  const bar = $('[data-intro-bar]', overlay);
-  const stepEl = $('[data-intro-step]', overlay);
-  const nameEl = $('[data-intro-name]', overlay);
-  const now = $('.intro__now', overlay);
-  const words = $$('[data-intro-words] span', overlay);
-  const foot = $('.intro__foot', overlay);
-  const N = petals.length;
+  const words = $('[data-intro-words]', overlay);
 
   const header = headerTimeline({ withBrand: false }).pause();
   const welcome = cine.intro(); // paused, its words already set to where they start
@@ -76,121 +68,82 @@ export async function playIntro(cine) {
     ...$$('img', overlay),
     $('[data-cine-img]'),
     $('[data-orb-landing]'),
-    ...$$('.dcard img').slice(0, 2),
   ].filter(Boolean);
-  // Lazy pictures would never start on their own: ask for them now.
   pictures.forEach((image) => { if (image.loading === 'lazy') image.loading = 'eager'; });
   const tasks = [...pictures.map(settled), document.fonts?.ready ?? Promise.resolve()];
   let done = 0;
   tasks.forEach((task) => task.then(() => { done += 1; }));
 
-  /* ---------- Drawing the bloom ---------- */
-
-  // p: loading, 0 to 1. open: 0 while loading, 0 to 1 as the flower opens out at the end.
-  const state = { p: 0, open: 0 };
-  const grow = gsap.parseEase('power2.out');
-  const pop = gsap.parseEase('back.out(2)');
-  let radius = 0;
-  // The flower's radius comes from CSS (--R); a petal is 0.74 of it tall.
-  const measure = () => { radius = petals[0].offsetHeight / 0.74 || 240; };
-  measure();
-  window.addEventListener('resize', measure);
-
-  function draw() {
-    const { p, open } = state;
-    petals.forEach((petal, k) => {
-      // Each petal grows in its own seventh of the run.
-      const v = Math.min(1, Math.max(0, p * N - k));
-      const shown = grow(v);
-      const angle = (k * 360) / N;
-      const gap = radius * (0.26 + 1.5 * open);
-      const scale = (0.82 + 0.18 * pop(v)) * (1 + 1.4 * open);
-      petal.style.transform = `rotate(${angle.toFixed(2)}deg) translateY(${(-gap).toFixed(2)}px) scale(${scale.toFixed(4)})`;
-      petal.style.opacity = (1 - open).toFixed(3);
-      // The photograph grows out from the centre while the picture itself holds still.
-      fills[k].style.transform = `translateY(${((1 - shown) * 100).toFixed(2)}%)`;
-      fills[k].firstElementChild.style.transform = `translateY(${(-(1 - shown) * 100).toFixed(2)}%)`;
-    });
-    petalsBox.style.transform = `rotate(${(p * 26 + open * 70).toFixed(2)}deg)`;
-    count.textContent = Math.round(p * 100);
-    bar.style.setProperty('--p', p.toFixed(4));
-    ring.style.strokeDashoffset = (1 - p).toFixed(4);
-  }
-
-  let named = -1;
-  function name(p) {
-    const k = Math.min(N - 1, Math.floor(p * N));
-    if (k === named) return;
-    named = k;
-    stepEl.textContent = String(k + 1).padStart(2, '0');
-    nameEl.textContent = petals[k].dataset.name;
-    gsap.fromTo(nameEl, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: SMOOTH });
-  }
-
   /* ---------- Entrance ---------- */
 
-  draw();
   gsap.timeline()
-    .from(heart, { scale: 0, duration: 0.9, ease: 'back.out(1.8)' }, 0.05)
-    .from(petals, { autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: 'power1.out' }, 0.15)
-    .from(now, { autoAlpha: 0, y: 10, duration: 0.6, ease: SMOOTH }, 0.4)
-    .from([...words, $('.intro__place', overlay)], { autoAlpha: 0, y: 12, duration: 0.6, stagger: 0.1, ease: SMOOTH }, 0.4);
+    .from(disc, { scale: 0.82, autoAlpha: 0, duration: 1.1, ease: 'expo.out' }, 0)
+    .from(mark, { autoAlpha: 0, y: 14, duration: 0.9, ease: SMOOTH }, 0.2)
+    .from(count, { autoAlpha: 0, duration: 0.6, ease: 'power1.out' }, 0.45)
+    .from(words.children, { autoAlpha: 0, y: 12, duration: 0.7, stagger: 0.12, ease: SMOOTH }, 0.35);
 
-  /* ---------- The run to 100 ---------- */
+  /* ---------- The ring fills ---------- */
 
   await new Promise((resolve) => {
     const started = performance.now();
+    let p = 0;
     const tick = () => {
       const elapsed = (performance.now() - started) / 1000;
       // Where loading actually is, held back to the minimum pace, and given up on if it stalls.
       const loaded = elapsed > MAX_SECONDS ? 1 : done / tasks.length;
       const allowed = Math.min(1, elapsed / MIN_SECONDS);
       const target = Math.min(loaded, allowed);
-      state.p += (target - state.p) * 0.1;
-      if (target >= 1 && state.p > 0.996) state.p = 1;
-      draw();
-      name(state.p);
-      if (state.p >= 1) {
+      p += (target - p) * 0.1;
+      if (target >= 1 && p > 0.996) p = 1;
+      ring.style.strokeDashoffset = (1 - p).toFixed(4);
+      count.textContent = Math.round(p * 100);
+      if (p >= 1) {
         gsap.ticker.remove(tick);
         resolve();
       }
     };
     gsap.ticker.add(tick);
   });
-  mark.style.animation = 'none';
 
-  /* ---------- Hand-over: the flower opens out, an arch rises from its heart ---------- */
+  /* ---------- 100%: the picture in the circle, then the circle fills the screen ---------- */
 
-  const bloom = gsap.timeline()
-    .to([now, foot], { autoAlpha: 0, y: 10, duration: 0.4, ease: 'power2.in' }, 0)
-    .to(state, { open: 1, duration: 1.5, ease: 'power3.inOut', onUpdate: draw }, 0)
-    .to(heart, { scale: 0.4, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0.05)
-    .to(centre, { scale: 1, autoAlpha: 1, duration: 0.75, ease: 'power3.out' }, 0.2);
-  await new Promise((resolve) => { bloom.call(resolve, null, 0.95); });
-
-  // Swap the arch for the opening picture, shrunk to exactly the same arch. The orbit behind
-  // waits folded on the same cream, so the loader's own cream can simply go; the petals fly on
-  // out over the picture as it grows.
-  cine.placeAt(centre.getBoundingClientRect());
-  root.classList.remove('is-intro');
-  overlay.style.display = 'block';
-  overlay.style.background = 'transparent';
-  gsap.set([centre, $('.intro__glow', overlay)], { autoAlpha: 0 });
-
-  // Where the wordmark has to travel to sit exactly on the header logo.
+  // Where the logo has to travel to sit exactly on the header logo.
   const fromMark = mark.getBoundingClientRect();
   const toMark = brand.getBoundingClientRect();
+  // How far the circle must grow to cover the whole screen, corners included.
+  const box = disc.getBoundingClientRect();
+  const cover = (Math.hypot(window.innerWidth, window.innerHeight) / box.width) * 1.04;
+  // s: how far the circle has grown; z: the picture's own settling zoom.
+  const grow = { s: 1, z: 1.25 };
+  const setGrow = () => {
+    gsap.set(photo, { scale: grow.s });
+    // The picture holds still while the circle grows round it.
+    gsap.set(photoImg, { scale: grow.z / grow.s });
+  };
+  setGrow();
 
   await new Promise((resolve) => {
     gsap.timeline({ onComplete: resolve })
-      .add(cine.grow(), 0)
-      .to(mark, { x: toMark.left - fromMark.left, y: toMark.top - fromMark.top, scale: toMark.width / fromMark.width, duration: 1.2, ease: 'power3.inOut' }, 0)
-      .add(() => root.classList.remove('is-locked'), 1.1)
-      .add(header.play(), 0.6)
-      .add(welcome.play(), 1)
-      // Hand the wordmark over to the header logo once it has landed.
-      .to(mark, { autoAlpha: 0, duration: 0.25, ease: 'none' }, 1.2)
-      .to(brand, { autoAlpha: 1, duration: 0.25, ease: 'none' }, 1.2)
-      .add(() => overlay.remove(), 1.7);
+      // The logo glides up into the header; the count and the words step away.
+      .to([count, words], { autoAlpha: 0, y: 8, duration: 0.35, ease: 'power2.in' }, 0)
+      .to(mark, { x: toMark.left - fromMark.left, y: toMark.top - fromMark.top, scale: toMark.width / fromMark.width, duration: 1.1, ease: 'power3.inOut' }, 0.05)
+      .add(header.play(), 0.45)
+      // The header's own logo waits underneath; the two cross over as the loader dissolves.
+      .set(brand, { autoAlpha: 1 }, 1.1)
+      // The opening picture appears in the circle, settling from a slight zoom.
+      .to(photo, { autoAlpha: 1, duration: 0.6, ease: 'power1.out' }, 0.25)
+      .to(grow, { z: 1, duration: 1.1, ease: 'power3.out', onUpdate: setGrow }, 0.25)
+      .to(ringSvg, { autoAlpha: 0, scale: 1.08, transformOrigin: '50% 50%', duration: 0.5, ease: 'power2.in' }, 0.5)
+      // Then the circle grows until the picture fills the screen.
+      .to(grow, { s: cover, duration: 1.15, ease: 'power3.inOut', onUpdate: setGrow }, 1)
+      .add(() => {
+        root.classList.remove('is-intro');
+        overlay.style.display = 'block';
+        root.classList.remove('is-locked');
+      }, 1.9)
+      // The loader dissolves into the opening, whose words rise over the picture.
+      .to(overlay, { autoAlpha: 0, duration: 0.45, ease: 'power1.inOut' }, 2.15)
+      .add(welcome.play(), 2.05);
   });
+  overlay.remove();
 }

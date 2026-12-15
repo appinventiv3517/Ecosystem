@@ -1,11 +1,10 @@
-/* Loader, "the bloom". Seven arch-shaped petals, one per business, grow out from a centre and
-   open into a flower as the page loads, with the percentage in its heart; the flower turns
-   slowly as it opens. At 100% it turns and opens out past the edges of the screen while an arch
-   rises from its heart and grows into the opening picture (js/sections/intro.js).
-   Only transform and opacity animate. */
+/* Loader. The Bloom logo in a circle at the centre of the screen, a rounded ring drawn round it
+   as the page loads, "Entering Bloom World" beneath. At 100% the logo settles into the header,
+   the opening picture appears in the same circle, and the circle grows until the picture fills
+   the screen (js/sections/intro.js). Only transform and opacity animate. */
 
 .intro {
-  --R: min(33vh, 38vw); /* the flower's radius, from its centre to a petal's tip */
+  --d: min(54vh, 80vw); /* the circle's diameter */
   position: fixed;
   inset: 0;
   z-index: var(--z-intro);
@@ -24,256 +23,141 @@ html.is-intro .intro {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(34% 44% at 50% 52%, rgba(224, 170, 120, 0.3), rgba(224, 170, 120, 0) 72%),
-    radial-gradient(70% 50% at 50% 115%, rgba(150, 43, 35, 0.08), rgba(150, 43, 35, 0) 70%);
+    radial-gradient(closest-side at 50% 50%, rgba(224, 170, 120, 0.32), rgba(224, 170, 120, 0) 100%) 50% 50% / calc(var(--d) * 2.2) calc(var(--d) * 2.2) no-repeat,
+    radial-gradient(70% 50% at 50% 115%, rgba(150, 43, 35, 0.07), rgba(150, 43, 35, 0) 70%);
 }
 
-.intro__mark {
+/* ---------- The circle ---------- */
+
+.intro__disc {
   position: absolute;
   left: 50%;
-  top: 5vh;
-  width: clamp(7.5rem, 10vw, 10rem);
-  height: auto;
-  margin-left: calc(clamp(7.5rem, 10vw, 10rem) / -2);
-  transform-origin: 0 0;
-  animation: intro-mark 900ms var(--ease-out) both;
-}
-
-@keyframes intro-mark {
-  from {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-    translate: 0 0.75rem;
-  }
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 -10% 0);
-    translate: 0 0;
-  }
-}
-
-/* ---------- The flower ---------- */
-
-.intro__flower {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  width: 0;
-  height: 0;
-}
-
-.intro__petals {
-  position: absolute;
-  inset: 0;
-}
-
-/* A petal: an arch standing on the centre, turned to its place round the flower. */
-.intro__petal {
-  --w: calc(var(--R) * 0.46);
-  --h: calc(var(--R) * 0.74);
-  position: absolute;
-  left: calc(var(--w) / -2);
-  bottom: 0;
-  width: var(--w);
-  height: var(--h);
-  overflow: hidden;
-  border-radius: 999px 999px 42% 42% / 999px 999px 26% 26%;
-  background: rgba(255, 253, 247, 0.55);
-  box-shadow: inset 0 0 0 1px rgba(150, 43, 35, 0.22);
-  transform-origin: 50% 100%;
-  transform: rotate(calc(var(--k) * 360deg / 7)) translateY(calc(var(--R) * -0.26));
-}
-
-/* The photograph grows out from the flower's centre: the fill slides up, the picture holds still. */
-.intro__petal-fill {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  transform: translateY(100%);
-}
-
-.intro__petal-fill img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: translateY(-100%);
-}
-
-/* The heart: the percentage, with a ring drawn round it as the page loads. */
-.intro__heart {
-  --d: calc(var(--R) * 0.46);
-  position: absolute;
-  left: calc(var(--d) / -2);
-  top: calc(var(--d) / -2);
-  display: grid;
-  place-items: center;
+  top: 50%;
   width: var(--d);
   height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
   border-radius: 50%;
   background: var(--ivory);
-  box-shadow: 0 0 0 0.375rem var(--cream), 0 18px 40px -18px rgba(74, 38, 24, 0.45);
+  box-shadow: 0 30px 70px -30px rgba(74, 38, 24, 0.35), 0 0 0 1px rgba(150, 43, 35, 0.06);
 }
 
-.intro__heart-ring {
+/* The opening picture, laid out at full-screen size and centred on the circle, so the circle
+   can grow round it while it holds still. */
+.intro__photo {
   position: absolute;
-  inset: 8%;
-  width: 84%;
-  height: 84%;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0;
+  will-change: transform;
+}
+
+.intro__photo img {
+  position: absolute;
+  left: calc(50% - 50vw);
+  top: calc(50% - 50vh);
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 62%;
+  will-change: transform;
+}
+
+/* The loading ring: a rounded line drawn round the circle. */
+.intro__ring {
+  position: absolute;
+  inset: calc(var(--d) * -0.045);
+  z-index: 3;
+  width: calc(100% + var(--d) * 0.09);
+  height: calc(100% + var(--d) * 0.09);
   max-width: none;
   fill: none;
+  overflow: visible;
   transform: rotate(-90deg);
 }
 
-.intro__heart-ring circle {
-  stroke: rgba(150, 43, 35, 0.15);
-  stroke-width: 1.5;
+.intro__ring-track {
+  stroke: rgba(150, 43, 35, 0.12);
+  stroke-width: 0.9;
 }
 
-.intro__heart-ring .intro__heart-draw {
+.intro__ring-draw {
   stroke: var(--red);
-  stroke-width: 2.5;
+  stroke-width: 0.9;
   stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
 
-.intro__heart-count {
-  position: relative;
+.intro__inner {
+  position: absolute;
+  inset: 0;
+  z-index: 4; /* above the picture, so the logo stays in view as it leaves */
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--d) * 0.06);
+}
+
+/* The Bloom logo, large and clear. */
+.intro__mark {
+  display: block;
+  width: calc(var(--d) * 0.66);
+  height: auto;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+.intro__count {
   margin: 0;
   font-family: var(--font-display);
-  font-size: calc(var(--R) * 0.15);
+  font-size: calc(var(--d) * 0.075);
   line-height: 1;
-  color: var(--red);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.intro__heart-count small {
-  font-size: 0.42em;
+.intro__count small {
+  font-size: 0.6em;
   font-style: italic;
-  margin-left: 0.08em;
+  margin-left: 0.06em;
 }
 
-/* The arch that rises from the heart at 100% and becomes the opening picture. */
-.intro__arch--centre {
-  --w: calc(var(--R) * 0.38);
-  position: absolute;
-  left: calc(var(--w) / -2);
-  top: calc(var(--w) / 0.76 / -2);
-  display: block;
-  width: var(--w);
-  aspect-ratio: 0.76;
-  overflow: hidden;
-  border-radius: 999px 999px 0.75rem 0.75rem;
-  transform: scale(0);
-  opacity: 0;
-}
+/* ---------- Entering Bloom World ---------- */
 
-.intro__arch--centre img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Which business is blooming, under the flower. */
-.intro__now {
+.intro__words {
   position: absolute;
   left: 50%;
-  top: calc(52% + var(--R) + 1.75rem);
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  top: calc(50% + var(--d) / 2 + var(--d) * 0.045 + 2rem);
   margin: 0;
-  font-size: var(--text-micro);
-  font-weight: 700;
-  letter-spacing: var(--tracking-label);
-  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  line-height: 1.2;
   white-space: nowrap;
   transform: translateX(-50%);
-  font-variant-numeric: tabular-nums;
-}
-
-.intro__now span {
-  color: var(--red);
-}
-
-.intro__now b {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.25rem;
-  letter-spacing: 0;
-  color: var(--ink);
-}
-
-/* ---------- The foot ---------- */
-
-.intro__foot {
-  position: absolute;
-  left: max(var(--gutter), env(safe-area-inset-left, 0px));
-  right: max(var(--gutter), env(safe-area-inset-right, 0px));
-  bottom: 1.75rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.intro__words,
-.intro__place {
-  margin: 0;
-  font-size: var(--text-micro);
-  font-weight: 700;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 
 .intro__words span {
-  display: inline-block;
-}
-
-.intro__place {
+  font-family: var(--font-body);
+  font-size: 0.5em;
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   color: var(--muted);
+  vertical-align: 0.3em;
+  margin-right: 0.5em;
 }
 
-.intro__bar {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 4px;
-  background: var(--sand);
-}
-
-.intro__bar i {
-  display: block;
-  height: 100%;
-  background: var(--red);
-  transform-origin: left;
-  transform: scaleX(var(--p, 0));
+.intro__words em {
+  font-style: italic;
+  color: var(--red);
 }
 
 @media (max-width: 760px) {
   .intro {
-    --R: min(27vh, 40vw);
-  }
-
-  .intro__flower {
-    top: 48%;
-  }
-
-  .intro__now {
-    top: calc(48% + var(--R) + 1.5rem);
-  }
-
-  .intro__now b {
-    font-size: 1.0625rem;
-  }
-
-  .intro__words {
-    font-size: 0.625rem;
-    letter-spacing: 0.14em;
-  }
-
-  .intro__place {
-    display: none;
+    --d: min(44vh, 80vw);
   }
 }
 

@@ -539,10 +539,13 @@ async function intro(browser) {
   const counted = Number(await page.textContent('[data-intro-count]'));
   check('loader counts up while the arches rise', counted > 0 && counted <= 100, counted);
   await wait(page, 700);
-  check('loader: petals grow out into a flower, one per business, and the ring in its heart fills', await page.evaluate(() => {
+  check('loader: the Bloom logo sits in the circle while its ring fills, with "Entering Bloom World" beneath', await page.evaluate(() => {
     const ring = Number(document.querySelector('[data-intro-ring]').style.strokeDashoffset);
-    const grown = [...document.querySelectorAll('[data-petal-fill]')].filter((fill) => new DOMMatrix(getComputedStyle(fill).transform).f < 1).length;
-    return document.querySelectorAll('[data-intro-petal]').length === 7 && ring < 0.8 && grown >= 2 && document.querySelector('[data-intro-name]').textContent.length > 3;
+    const disc = document.querySelector('[data-intro-disc]').getBoundingClientRect();
+    const mark = document.querySelector('[data-intro-mark]').getBoundingClientRect();
+    const inside = mark.left > disc.left && mark.right < disc.right && mark.top > disc.top && mark.bottom < disc.bottom;
+    return ring < 0.85 && ring > 0 && inside && mark.width > disc.width * 0.5 && document.querySelector('[data-intro-words]').textContent.replace(/\s+/g, ' ').trim() === 'Entering Bloom World'
+      && !document.querySelector('[data-intro-petal], [data-intro-bud]');
   }));
   await shot(page, 'intro-1');
   for (const [index, pause] of [800, 800, 900].entries()) {
