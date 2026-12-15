@@ -68,8 +68,8 @@ export function initDock() {
     const range = document.documentElement.scrollHeight - window.innerHeight;
     progress.style.setProperty('--progress', range > 0 ? (y / range).toFixed(4) : 0);
     // The dock appears once the opening and the Bloom World orbit have both gone by.
-    const world = document.getElementById('world');
-    const pastHero = !hero || (world ? world.getBoundingClientRect().top < window.innerHeight * 0.5 : y > hero.offsetHeight * 2.5);
+    const next = document.getElementById('find');
+    const pastHero = !hero || (next ? next.getBoundingClientRect().top < window.innerHeight * 0.5 : y > hero.offsetHeight * 2.5);
     dock.classList.toggle('is-visible', pastHero);
     if (!pastHero) close();
     // The section whose top has passed the middle of the screen is the current one.

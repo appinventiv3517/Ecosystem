@@ -46,14 +46,15 @@ tests/check.cjs         the browser checks
 
 The page opens in the order the RFP asks for: **Welcome to Bloom World** (a cinematic opening,
 `#top`: a full-screen evening view of a Bloom community that, as you scroll, closes into a Bloom
-arch and settles at the front of the **Bloom World orbit**, `#orbit`, the second fold),
-**Glimpses of Bloom World** (`#world`, "I want to…": a turning verb answered by each business), then
+arch and settles at the front of the **Bloom World orbit**, `#orbit`, the second fold: the
+heading "One world · Seven Bloom businesses" sits in its pill, and the centre shows the business at
+the front, its brand, what it does and a button to its website, changing as the world turns), then
 **Find Your Property** (`#find`), followed by communities, the ecosystem book, life at Bloom,
 customer services, about and the footer.
 
 Sections talk to each other through page events (`bloom:find`, `bloom:world`,
-`bloom:community`, `bloom:vertical`, `bloom:service`, `bloom:enquire`), so a hero arch can open
-its business in the glimpses, a featured development can drive the search and the footer can
+`bloom:community`, `bloom:vertical`, `bloom:service`, `bloom:enquire`), so a menu or footer link can bring
+a business to the front of the orbit, a featured development can drive the search and the footer can
 drive the ecosystem without the modules importing one another.
 
 ## How the design answers the discovery
@@ -61,9 +62,9 @@ drive the ecosystem without the modules importing one another.
 | Discovery finding | In the design |
 |---|---|
 | Unclear brand positioning | The hero welcomes you to Bloom World: all seven businesses travel one orbit around "Curated Community Living", each named, with its brand under the one at the front; the About section carries the master-developer statement and the RFP figures |
-| Limited visibility of user journeys | The hero's two actions (Find a Home, Explore Bloom World), every hero arch, and the header's four destinations lead straight into the page; the day in the glimpses ends on "Find your place in Bloom World" |
+| Limited visibility of user journeys | The opening's actions, every business's website button at the centre of the orbit, and the header's four destinations lead straight into the page |
 | Fragmented property discovery | Find Your Property: two big Buy and Rent pathways drive one search (community, type, bedrooms, and a budget that changes with the pathway), with featured developments that search or register interest in one click |
-| Disconnected ecosystem storytelling | Glimpses of Bloom World: "I want to… live, learn, stay, shop, heal, rest easy, breathe, belong" as a deck of eight arch cards, one per business (the last answered by the communities). Scrolling deals each card into a row called "Your Bloom World", which fills as you go; the room takes on each business's colour, and each answer links to that business's website |
+| Disconnected ecosystem storytelling | The Bloom World orbit: seven arches on one world. The business at the front fills the centre with its brand, what it does and its website; the world turns on its own, waits while you read, and any arch (or a business link in the menu or footer) brings that business to the front |
 | Limited community discovery | A draggable editorial gallery of the five communities; each card names its Bloom developments and links straight into the search for that community |
 | Customer service discoverability | A full section, not a footer link: say what you need to do and the matching pathway highlights |
 
@@ -71,18 +72,16 @@ drive the ecosystem without the modules importing one another.
 
 Scrolling is smoothed with Lenis (`vendor/lenis`, MIT, wrapped in its own scope) on the page's
 native scroll, so sticky stages and ScrollTrigger keep working; touch scrolling stays native, and
-every in-page link glides through one helper (`js/lib/scroll.js`). The deck of arches and Our Story
-settle onto a card or a year when the scroll comes to rest.
+every in-page link glides through one helper (`js/lib/scroll.js`). Our Story settles onto a year when
+the scroll comes to rest.
 
 Different techniques per section, on purpose: a page load whose centre arch grows into the
 full-screen opening picture, a scrubbed "camera pull-back" that closes that picture into the
 front arch of the Bloom World orbit, which holds still and shows the same picture with the same
 crop, so the hand-over cannot be seen (transform only: the picture is counter-scaled every frame
 so the arch never shows an edge), a draggable orbit that turns, tilts and leans towards the
-pointer, a deck of arch cards dealt by the scroll (the glimpses hold still; each card lifts off,
-arcs over and lands in its slot, all placed from one scroll-driven number, so it is fully
-reversible), then
-**fold by fold** from the glimpses to the footer, in three alternating styles (`js/ui/folds.js`):
+pointer (the business at its centre crossfades line by line as each arch comes to the front), then
+**fold by fold** from the orbit to the footer, in three alternating styles (`js/ui/folds.js`):
 *stack* (the section behind sinks back, shrinks and dims), *expand* (the next section arrives as an
 inset card and widens to the full screen) and *tilt* (the section behind tips away in 3D), a pop and tilt on the Buy / Rent pathways,
 drag with inertia in the carousel, a pinned scroll sequence for Life at Bloom, counting figures
@@ -115,10 +114,9 @@ Placeholder or unverified, and marked as such on the page:
   Bloom Living landscape render) noted in the image manifest.
 - **Life at Bloom chapter titles and copy**: written for this prototype from the discovery
   deck's audience work, not supplied by Bloom.
-- **Glimpses of Bloom World.** The "I want to" verbs are written for this prototype. Each
-  business's description reuses the copy already on the page; the figures are the RFP's. The
-  Retail and Healthcare pictures carry a "Stand-in image" label and their buttons say the website
-  is to come. "Belong" is answered by the Bloom communities, not by an eighth business.
+- **The business at the centre of the orbit.** Each description is written for this prototype
+  from Bloom's own pages. Retail and Healthcare carry a "Stand-in image" label and their buttons
+  say the website is to come.
 - **Opening counter.** "01 / 07 Businesses" cycles through the seven business names; the eyebrow
   "Curated community living — Abu Dhabi · Dubai" is Bloom's own positioning line.
 - **Featured developments.** Bloom Living, Bloom Gardens and Soho Square, with the communities

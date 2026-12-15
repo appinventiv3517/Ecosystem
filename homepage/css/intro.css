@@ -183,7 +183,6 @@ html.is-intro .intro {
 html.is-intro .site-header__bar,
 html.is-intro .cine__ui,
 html.is-intro .hero__copy > *,
-html.is-intro .world,
-html.is-intro .world__caption {
+html.is-intro .world {
   visibility: hidden;
 }

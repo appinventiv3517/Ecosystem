@@ -1,4 +1,4 @@
-// Fold by fold: from the glimpses of Bloom World down to the footer, each section rises over the
+// Fold by fold: from the Bloom World orbit down to the footer, each section rises over the
 // one before with a rounded top, and the hand-over between them takes one of three styles, so
 // the page has a rhythm rather than one trick repeated:
 //
@@ -16,15 +16,15 @@ import { tune } from '../lib/tune.js';
 const k = tune.strength; // 1 = as designed; the #tune panel can scale it
 
 const ORDER = [
-  // [section, how the next section takes over from it]
-  ['world', 'expand'],
-  ['find', 'stack'],
-  ['recognition', 'tilt'],
-  ['communities', 'expand'],
-  ['services', 'stack'],
-  ['story', 'tilt'],
-  ['about', 'stack'],
-  ['footer', null],
+  // [section, how the next section takes over from it]. The opening holds the orbit.
+  ['.opening', 'stack'],
+  ['#find', 'stack'],
+  ['#recognition', 'tilt'],
+  ['#communities', 'expand'],
+  ['#services', 'stack'],
+  ['#story', 'tilt'],
+  ['#about', 'stack'],
+  ['#footer', null],
 ];
 
 /** The part of a section still on screen as the next one arrives: its last screen. */
@@ -62,7 +62,7 @@ function layer(section, on) {
 export function initFolds() {
   if (!motionOK) return;
   const steps = ORDER
-    .map(([id, style]) => ({ section: document.getElementById(id), style }))
+    .map(([selector, style]) => ({ section: document.querySelector(selector), style }))
     .filter(({ section }) => section && !section.hidden);
 
   steps.forEach(({ section }, i) => {

@@ -1,40 +1,21 @@
 // Bloom World orbit (the second fold, behind the cinematic opening): Bloom's seven businesses
-// as seven arches travelling round a tilted orbit, with "Seven Bloom businesses, one world" at
-// its centre. The opening's picture closes into the arch at the front, and the orbit opens. The arch at the front of the orbit is in focus;
-// the world turns to the next business every few seconds, follows a drag (with momentum),
-// tilts towards the pointer, and swings outwards as you scroll on into the glimpses below.
+// as seven arches travelling round a tilted orbit. The opening's picture closes into the arch at
+// the front, and the orbit opens. The arch at the front is in focus, and the centre of the orbit
+// shows that business: its name and brand, what it does and its website. The world turns to the
+// next business every few seconds (and waits while you read), follows a drag (with momentum),
+// tilts towards the pointer, and swings outwards as the next section rises over it.
 //
 // Every arch is placed by one render function from a few numbers (rotation, lean, tilt,
 // spread), so all of those motions combine smoothly instead of fighting over one transform.
 // Only transform and opacity change per frame.
 
-import { $, $$, clamp, emit, finePointer } from '../lib/dom.js';
+import { $, $$, clamp, finePointer, listen, pageTop } from '../lib/dom.js';
+import { scrollToY } from '../lib/scroll.js';
 import { gsap, ScrollTrigger, motionOK, EASE } from '../lib/motion.js';
 
-const STEP_SECONDS = 1.8; // how long each business stays at the front before the world turns
+const STEP_SECONDS = 3.4; // how long each business stays at the front before the world turns (time to read it)
 const TURN_SECONDS = 1.1;
 const BACK = 0.6; // scale of an arch at the far side of the orbit
-
-/** Wrap every letter of the element's text in its own span, keeping inner tags such as <em>. */
-function splitLetters(element) {
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach((node) => {
-    const fragment = document.createDocumentFragment();
-    Array.from(node.textContent).forEach((letter) => {
-      if (letter.trim() === '') {
-        fragment.append(letter);
-        return;
-      }
-      const span = document.createElement('span');
-      span.className = 'hero__char';
-      span.textContent = letter;
-      fragment.append(span);
-    });
-    node.replaceWith(fragment);
-  });
-}
 
 const wrap180 = (angle) => ((((angle + 180) % 360) + 360) % 360) - 180;
 const ellipsePath = (cx, cy, rx, ry) => `M${(cx - rx).toFixed(1)} ${cy.toFixed(1)}a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(rx * 2).toFixed(1)} 0a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(-rx * 2).toFixed(1)} 0`;
@@ -44,20 +25,12 @@ export function initHero() {
   const world = $('[data-world]', hero || document);
   if (!hero || !world) return { start() {} };
 
-  if (motionOK) {
-    const title = $('[data-hero-title]', hero);
-    title.setAttribute('aria-label', title.textContent.replace(/\s+/g, ' ').trim());
-    $$('.hero__word', hero).forEach((word) => {
-      splitLetters(word);
-      word.setAttribute('aria-hidden', 'true');
-    });
-  }
-
   const orbs = $$('[data-orb]', world);
   const buttons = orbs.map((orb) => $('button', orb));
   const orbits = $('[data-world-orbits]', world);
   const copy = $('[data-hero-content]', hero);
-  const caption = $('[data-world-caption]', hero);
+  // What each business does, shown at the centre while its arch is at the front.
+  const panels = orbs.map((orb) => document.getElementById(`biz-${orb.dataset.id}`));
   const count = orbs.length;
   const STEP = 360 / count;
 
@@ -73,13 +46,16 @@ export function initHero() {
   let focused = -1;
   let inView = true;
   let hovering = false;
+  let reading = false; // the pointer (or keyboard focus) is on the business at the centre
+  let shown = 0; // the business whose details are showing
+  let pending = null; // a business asked for while the opening's picture was still landing
   let dragging = false;
   let opened = false;
   let autoCall = null;
   let entered = false;
   // Held still while the opening's picture is on its way to the front arch (cine.js).
   let held = motionOK;
-  const copyParts = () => [$('[data-hero-eyebrow]', hero), $('[data-hero-lede]', hero), $('[data-hero-actions] .btn', hero)];
+  const copyParts = () => [$('[data-hero-eyebrow]', hero), $('[data-hero-biz]', hero)];
 
   /* ---------- Geometry ---------- */
 
@@ -124,7 +100,8 @@ export function initHero() {
       // Two words on one line, so the name can be set large.
       titleSize = clamp(Math.min(width * (tall ? 0.11 : 0.085), height * 0.13, rx * 0.24), 52, 168);
       // The proposition fills the hollow of the orbit: below the far arches, above the near one.
-      copyTop = cy - ry + (ph * BACK) / 2 + 22;
+      // (and below the names under the far arches).
+      copyTop = cy - ry + (ph * BACK) / 2 + 44;
       copyBottom = height - (cy + ry - ph * 0.55) + 16;
     }
     const pw = ph * 0.76;
@@ -205,19 +182,33 @@ export function initHero() {
     if (nearest !== focused) {
       focused = nearest;
       orbs.forEach((orb, i) => orb.classList.toggle('is-focus', i === nearest));
-      updateCaption();
+      showBusiness(nearest);
     }
   }
 
-  function updateCaption() {
-    if (!caption) return;
-    const orb = orbs[focused];
-    $('[data-caption-num]', caption).textContent = String(focused + 1).padStart(2, '0');
-    $('[data-caption-name]', caption).textContent = orb.dataset.name;
-    $('[data-caption-brand]', caption).textContent = orb.dataset.brand;
-    const go = $('[data-caption-go]', caption);
-    go.dataset.worldJump = orb.dataset.id;
-    $('span', go).textContent = `See ${orb.dataset.name} in Bloom World`;
+  /** Crossfade the centre to business i: the old one lifts away, the new one rises in, line by line. */
+  function showBusiness(i) {
+    const next = panels[i];
+    const prev = panels[shown];
+    if (!next || i === shown) return;
+    shown = i;
+    prev?.classList.remove('is-active');
+    next.classList.add('is-active');
+    next.hidden = false;
+    if (!motionOK) {
+      if (prev) prev.hidden = true;
+      return;
+    }
+    if (prev) {
+      gsap.killTweensOf(prev);
+      gsap.to(prev, {
+        autoAlpha: 0, y: -12, duration: 0.35, ease: 'power2.in',
+        onComplete: () => { if (!prev.classList.contains('is-active')) prev.hidden = true; },
+      });
+    }
+    gsap.killTweensOf([next, ...next.children]);
+    gsap.set(next, { autoAlpha: 1, y: 0 });
+    gsap.fromTo(next.children, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, delay: 0.18, stagger: 0.07, ease: 'power3.out' });
   }
 
   /* ---------- Turning ---------- */
@@ -228,7 +219,7 @@ export function initHero() {
   function schedule() {
     autoCall?.kill();
     autoCall = null;
-    if (!motionOK || !opened || held || !inView || hovering || dragging || document.hidden) return;
+    if (!motionOK || !opened || held || !inView || hovering || reading || dragging || document.hidden) return;
     autoCall = gsap.delayedCall(STEP_SECONDS, () => turnTo(Math.round(position()) + 1));
   }
 
@@ -249,24 +240,29 @@ export function initHero() {
     turnTo(Math.round(now + delta), duration, 'power3.inOut');
   }
 
-  function activate(i) {
-    emit('bloom:navigate');
-    emit('bloom:world', { id: orbs[i].dataset.id });
-  }
+  // Links anywhere on the page ("Bloom World", a business in the menu or the footer) come here:
+  // scroll to the open orbit and bring that business to the front.
+  listen('bloom:world', ({ id } = {}) => {
+    const runway = document.getElementById('world');
+    scrollToY(motionOK && runway ? pageTop(runway) : pageTop(hero));
+    const i = orbs.findIndex((orb) => orb.dataset.id === id);
+    if (i < 0) return;
+    if (held) pending = i;
+    else bring(i);
+  });
 
   /* ---------- Interaction ---------- */
 
   let suppressClick = false;
-  // With a mouse every arch is labelled, so a click goes straight there. On touch the
-  // first tap brings an arch to the front and names it; a tap on the front arch goes there.
   const directClick = finePointer();
 
+  // A click (or tap) on an arch brings that business to the front, with its details at the centre.
   buttons.forEach((button, i) => {
+    if (panels[i]) button.setAttribute('aria-controls', panels[i].id);
     button.addEventListener('click', (event) => {
       event.preventDefault();
       if (suppressClick) return;
-      if (directClick || i === focused) activate(i);
-      else bring(i);
+      if (i !== focused) bring(i);
     });
     button.addEventListener('focus', () => {
       if (i !== focused) bring(i, 0.9);
@@ -299,6 +295,16 @@ export function initHero() {
       });
     }
   });
+
+  const pause = (on) => {
+    reading = on;
+    if (on) autoCall?.kill();
+    else schedule();
+  };
+  copy.addEventListener('pointerenter', () => pause(true));
+  copy.addEventListener('pointerleave', () => pause(false));
+  copy.addEventListener('focusin', () => pause(true));
+  copy.addEventListener('focusout', (event) => { if (!copy.contains(event.relatedTarget)) pause(false); });
 
   if (motionOK) {
     // Drag (or swipe) the world round; let go and it glides on and settles on a business.
@@ -347,8 +353,8 @@ export function initHero() {
       window.addEventListener('pointercancel', up);
     });
 
-    // The world leans towards the pointer and tilts as it moves up and down; the headline
-    // drifts gently the other way, so the scene has depth.
+    // The world leans towards the pointer and tilts as it moves up and down; the centre drifts
+    // gently the other way, so the scene has depth.
     if (finePointer()) {
       const lean = gsap.quickTo(state, 'lean', { duration: 1.4, ease: 'power3.out' });
       const tilt = gsap.quickTo(state, 'tilt', { duration: 1.6, ease: 'power3.out' });
@@ -367,16 +373,6 @@ export function initHero() {
         copyX(0);
       });
     }
-
-    // Headline letters ripple when the pointer crosses a word.
-    $$('.hero__word', hero).forEach((word) => {
-      const letters = $$('.hero__char', word);
-      if (!letters.length) return;
-      word.addEventListener('pointerenter', () => {
-        if (gsap.isTweening(letters[0])) return;
-        gsap.to(letters, { keyframes: { yPercent: [0, -12, 0], ease: 'sine.inOut' }, duration: 0.7, stagger: 0.035 });
-      });
-    });
 
     // Draw every frame only while the hero is on screen.
     const tick = () => {
@@ -402,17 +398,17 @@ export function initHero() {
   measure();
 
   /**
-   * As you scroll on, the proposition lifts away and the world swings open past the edges of
-   * the screen, still turning while the glimpses of Bloom World rise over it in their arch.
+   * As the next section rises over the orbit, the business at the centre lifts away and the
+   * world swings open past the edges of the screen, still turning.
    */
   function buildRunway() {
+    const next = hero.parentElement.nextElementSibling;
+    if (!next) return;
     gsap.timeline({
-      // Measured on the wrapper: the hero itself is sticky, so its own position moves with the scroll.
-      // It starts once the opening has handed over to the orbit and you have had a moment with it.
-      scrollTrigger: { trigger: hero.parentElement, start: () => `top+=${window.innerHeight * 1.25} top`, end: () => `+=${window.innerHeight * 1.35}`, scrub: 1, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 10%', scrub: 1, invalidateOnRefresh: true },
     })
       .fromTo(state, { spread: 0, turn: 0 }, { spread: 1, turn: -STEP * 2, ease: 'power1.inOut', duration: 1 }, 0)
-      .fromTo(copy, { y: 0, autoAlpha: 1, scale: 1 }, { y: () => -window.innerHeight * 0.12, autoAlpha: 0, scale: 0.95, ease: 'none', duration: 0.45 }, 0);
+      .fromTo(copy, { y: 0, autoAlpha: 1, scale: 1 }, { y: () => -window.innerHeight * 0.1, autoAlpha: 0, scale: 0.96, ease: 'power1.in', duration: 0.55 }, 0.05);
   }
 
   /* ---------- Opening ---------- */
@@ -495,7 +491,7 @@ export function initHero() {
       buildRunway();
       if (!entered) {
         fold();
-        gsap.set([...copyParts(), ...$$('.hero__char', hero)], { autoAlpha: 0 });
+        gsap.set(copyParts(), { autoAlpha: 0 });
       }
     },
     /** Keep Real Estate at the front, still, for the opening's picture to land on. */
@@ -508,7 +504,12 @@ export function initHero() {
     release() {
       if (!held) return;
       held = false;
-      schedule();
+      if (pending !== null) {
+        bring(pending);
+        pending = null;
+      } else {
+        schedule();
+      }
     },
     /** The opening's picture is closing into the front arch: open the world round it. */
     enter() {
@@ -519,12 +520,11 @@ export function initHero() {
       gsap.to(flown.map((i) => arch[i]), { o: 1, duration: 0.5, ease: 'power1.out' });
       gsap.to(flown.filter((i) => i !== 0).map((i) => arch[i]), { b: 1, duration: 1.9, ease: 'expo.out' });
       open();
-      const [eyebrow, lede, button] = copyParts();
+      const [eyebrow, box] = copyParts();
+      gsap.set(box, { autoAlpha: 1 });
       gsap.timeline()
         .fromTo(eyebrow, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.2)
-        .fromTo($$('.hero__char', hero), { autoAlpha: 1, yPercent: 120, rotate: 8 }, { autoAlpha: 1, yPercent: 0, rotate: 0, duration: 1.15, stagger: 0.03, ease: EASE.out }, 0.25)
-        .fromTo(lede, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 0.6)
-        .fromTo(button, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'transform' }, 0.7);
+        .fromTo(panels[shown].children, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.09, ease: EASE.out }, 0.35);
     },
   };
 }

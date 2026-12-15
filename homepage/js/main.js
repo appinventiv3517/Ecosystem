@@ -17,7 +17,6 @@ import { playIntro } from './sections/intro.js';
 import { initHeader } from './sections/header.js';
 import { initHero } from './sections/hero.js';
 import { initCine } from './sections/cine.js';
-import { initWorld } from './sections/world.js';
 import { initFind } from './sections/find.js';
 import { initCommunities } from './sections/communities.js';
 import { initEcosystem } from './sections/ecosystem.js';
@@ -33,7 +32,7 @@ window.__bloomStarted = true;
  * One click handler for everything that navigates within the page.
  * Markup declares intent with data attributes:
  *   data-find (+ data-mode / data-community / data-type)  prefill the search and go to it
- *   data-world-jump  go to that business in the glimpses of Bloom World
+ *   data-world-jump  bring that business to the front of the Bloom World orbit (href="#world": the orbit)
  *   data-community-jump, data-vertical-jump, data-service-jump  go to that item in its section
  *   data-open-enquiry (+ data-interest, data-note)  open the enquiry panel
  *   data-demo="Label"  a destination outside this prototype: explain instead of navigating
@@ -65,7 +64,7 @@ function initActions() {
         run: Boolean(target.closest('.search__quick')),
         scroll: !target.closest('.search'),
       });
-    } else if (data.worldJump) {
+    } else if (data.worldJump || target.getAttribute('href') === '#world') {
       emit('bloom:world', { id: data.worldJump });
     } else if (data.communityJump) {
       emit('bloom:community', { id: data.communityJump });
@@ -87,7 +86,6 @@ async function start() {
   initHeader();
   const hero = initHero();
   const cine = initCine(hero);
-  initWorld();
   initFind();
   initCommunities();
   // The ecosystem book and Life at Bloom are hidden for now; their scripts wait until they return.
