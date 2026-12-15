@@ -101,8 +101,11 @@ Verified from bloomholding.com (13 Nov 2026) and the Website RFP, via
 - The three e-service apps and what they do; construction updates; the phone numbers,
   email, head office address and social links in the footer.
 - The six figures in About, as stated in the RFP, and the master-developer statement.
-- The Bloom wordmark (the supplied red, cream and charcoal PNGs, used unaltered) and all
-  photography, which is Bloom's own.
+- The Bloom wordmark (the supplied red, cream and charcoal PNGs, used unaltered) and the
+  photography in the sections below the orbit, which is Bloom's own.
+- **Supplied images.** The opening picture (also the loader and the Real Estate arch) and the
+  seven business arches in the orbit and the footer use the images supplied for this prototype
+  (`hero-bloom-world`, `domain-*` in the image manifest), as supplied, without the warm grade.
 
 Placeholder or unverified, and marked as such on the page:
 
@@ -110,13 +113,12 @@ Placeholder or unverified, and marked as such on the page:
   says so, under a "Prototype result" tag.
 - **Retail and Healthcare.** Bloom's site shows five businesses, not seven. The brief names
   seven, so both appear, with one line of sample copy, no brand name, a "Sample copy and
-  temporary image" tag, and a stand-in photograph (a Bloom Living town-centre render and a
-  Bloom Living landscape render) noted in the image manifest.
+  temporary image" tag; their arches use the supplied
+  Retail and Healthcare images.
 - **Life at Bloom chapter titles and copy**: written for this prototype from the discovery
   deck's audience work, not supplied by Bloom.
 - **The business at the centre of the orbit.** Each description is written for this prototype
-  from Bloom's own pages. Retail and Healthcare carry a "Stand-in image" label and their buttons
-  say the website is to come.
+  from Bloom's own pages. Retail and Healthcare's buttons say the website is to come.
 - **Opening counter.** "01 / 07 Businesses" cycles through the seven business names; the eyebrow
   "Curated community living — Abu Dhabi · Dubai" is Bloom's own positioning line.
 - **Featured developments.** Bloom Living, Bloom Gardens and Soho Square, with the communities

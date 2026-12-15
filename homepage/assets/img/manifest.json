@@ -1335,6 +1335,220 @@
         }
       ],
       "grade": false
+    },
+    {
+      "name": "hero-bloom-world",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (asset.zip, 15 Dec 2026)",
+      "source_size": [
+        1672,
+        941
+      ],
+      "alt": "Villas beside a landscaped lake with palm trees at sunset, a mosque dome in the distance",
+      "used_in": "Opening picture, loader and the Real Estate arch of the orbit",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "",
+          "ratio": null,
+          "focus": [
+            0.5,
+            0.5
+          ],
+          "widths": [
+            1600
+          ]
+        }
+      ]
+    },
+    {
+      "name": "domain-real-estate",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (asset.zip, 15 Dec 2026)",
+      "source_size": [
+        1672,
+        941
+      ],
+      "alt": "Villas beside a landscaped lake with palm trees at sunset",
+      "used_in": "Footer business arch (the orbit uses hero-bloom-world)",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.22,
+            0.5
+          ],
+          "widths": [
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "name": "domain-education",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (asset.zip, 15 Dec 2026)",
+      "source_size": [
+        1024,
+        1536
+      ],
+      "alt": "A bright school library with reading tables and tall windows",
+      "used_in": "Bloom World orbit arch and footer business arch",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.5,
+            0.5
+          ],
+          "widths": [
+            900,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "name": "domain-hospitality",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (asset.zip, 15 Dec 2026)",
+      "source_size": [
+        1024,
+        1536
+      ],
+      "alt": "A hotel bedroom with a city view through floor-to-ceiling windows",
+      "used_in": "Bloom World orbit arch and footer business arch",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.5,
+            0.5
+          ],
+          "widths": [
+            900,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "name": "domain-retail",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (asset.zip, 15 Dec 2026)",
+      "source_size": [
+        1024,
+        1536
+      ],
+      "alt": "A shaded shopping street lined with palms and shopfronts",
+      "used_in": "Bloom World orbit arch and footer business arch",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.5,
+            0.5
+          ],
+          "widths": [
+            900,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "name": "domain-healthcare",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (asset.zip, 15 Dec 2026)",
+      "source_size": [
+        1024,
+        1536
+      ],
+      "alt": "A clinic examination room with a view of a mosque through the window",
+      "used_in": "Bloom World orbit arch and footer business arch",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.5,
+            0.5
+          ],
+          "widths": [
+            900,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "name": "domain-facilities-management",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (asset.zip, 15 Dec 2026)",
+      "source_size": [
+        1024,
+        1536
+      ],
+      "alt": "A plant room with pumps, pipework and control panels",
+      "used_in": "Bloom World orbit arch and footer business arch",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.5,
+            0.5
+          ],
+          "widths": [
+            900,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "name": "domain-landscaping",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (asset.zip, 15 Dec 2026)",
+      "source_size": [
+        1024,
+        1536
+      ],
+      "alt": "A planted garden path under trees in a residential community",
+      "used_in": "Bloom World orbit arch and footer business arch",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.5,
+            0.5
+          ],
+          "widths": [
+            900,
+            560
+          ]
+        }
+      ]
     }
   ]
 }

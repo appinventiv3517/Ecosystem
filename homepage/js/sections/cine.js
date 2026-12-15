@@ -74,7 +74,7 @@ export function initCine(hero) {
   const geo = { vw: 0, vh: 0, fl: 0, ft: 0, fw: 0, fh: 0, il: 0, it: 0, iw: 0, ih: 0 };
   // The picture's own proportions: it is laid out uncropped, so that at the end it can fill the
   // orbit's arch exactly as the arch's own copy of it does (centred, cover, 10% bleed).
-  const ratio = () => (image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 2400 / 1359);
+  const ratio = () => (image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 1600 / 900);
   const ORB_BLEED = 1.1; // hero.css: .orb__body img is 110% of the arch
 
   function measure() {
