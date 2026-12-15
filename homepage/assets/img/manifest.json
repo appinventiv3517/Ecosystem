@@ -286,15 +286,15 @@
     },
     {
       "name": "community-zayed-city",
-      "source_url": "https://bloomholding.com/application/files/cache/thumbnails/674b7c3108e43a820ba1f109817e79b7.jpg",
-      "source_page": "https://bloomholding.com/what-we-do/properties/bloom-living",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (Website.zip, 15 Dec 2026)",
       "source_size": [
-        2000,
-        1333
+        1672,
+        941
       ],
-      "alt": "Waterfront plaza framed by mid-rise buildings at Bloom Living, Zayed City (architectural render)",
+      "alt": "Villas with arched windows around a flowering garden court at Zayed City",
       "used_in": "Communities, Zayed City; hero wheel card",
-      "status": "Bloom photography from bloomholding.com",
+      "status": "Supplied image (used as supplied, no grade)",
       "variants": [
         {
           "suffix": "",
@@ -320,19 +320,20 @@
             560
           ]
         }
-      ]
+      ],
+      "grade": false
     },
     {
       "name": "community-saadiyat",
-      "source_url": "https://bloomholding.com/application/files/cache/thumbnails/ffc24c837341fd762938d204f42e3faf.jpg",
-      "source_page": "https://bloomholding.com/what-we-do/properties/soho-square",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (Website.zip, 15 Dec 2026)",
       "source_size": [
-        2000,
-        1333
+        1672,
+        941
       ],
-      "alt": "Apartment buildings behind a landscaped podium on Saadiyat Island",
+      "alt": "Low-rise apartments beside landscaped dunes and the beach on Saadiyat Island",
       "used_in": "Communities, Saadiyat Island; hero wheel card",
-      "status": "Bloom photography from bloomholding.com",
+      "status": "Supplied image (used as supplied, no grade)",
       "variants": [
         {
           "suffix": "",
@@ -358,19 +359,20 @@
             560
           ]
         }
-      ]
+      ],
+      "grade": false
     },
     {
       "name": "community-al-bateen",
-      "source_url": "https://bloomholding.com/application/files/cache/thumbnails/79de589018e985ac52b2cae9dba8739b.jpg",
-      "source_page": "https://bloomholding.com/our-communities/al-bateen-marina",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (Website.zip, 15 Dec 2026)",
       "source_size": [
-        2000,
-        1499
+        1672,
+        941
       ],
-      "alt": "Aerial view of the marina and waterfront buildings at Al Bateen",
+      "alt": "Waterfront apartments and moored yachts along the marina at Al Bateen at sunset",
       "used_in": "Communities, Al Bateen Marina; hero wheel card",
-      "status": "Bloom photography from bloomholding.com",
+      "status": "Supplied image (used as supplied, no grade)",
       "variants": [
         {
           "suffix": "",
@@ -386,7 +388,7 @@
         },
         {
           "focus": [
-            0.62,
+            0.4,
             0.5
           ],
           "ratio": 0.74,
@@ -396,19 +398,20 @@
             560
           ]
         }
-      ]
+      ],
+      "grade": false
     },
     {
       "name": "community-jvc",
-      "source_url": "https://bloomholding.com/application/files/cache/thumbnails/b6508052658f71c85b4f59cbb7965c10.jpg",
-      "source_page": "https://bloomholding.com/our-communities/jumeirah-village-circle",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (Website.zip, 15 Dec 2026)",
       "source_size": [
-        2000,
-        1334
+        1672,
+        941
       ],
-      "alt": "Two residential towers seen through palm fronds in Jumeirah Village Circle",
+      "alt": "Townhouses along a curving garden path and lawn in Jumeirah Village Circle",
       "used_in": "Communities, Jumeirah Village Circle; hero wheel card",
-      "status": "Bloom photography from bloomholding.com",
+      "status": "Supplied image (used as supplied, no grade)",
       "variants": [
         {
           "suffix": "",
@@ -434,19 +437,20 @@
             560
           ]
         }
-      ]
+      ],
+      "grade": false
     },
     {
       "name": "community-eastern-mangrove",
-      "source_url": "https://bloomholding.com/application/files/cache/thumbnails/46005d1b4800c73d2ae28aca36e70110.jpg",
-      "source_page": "https://bloomholding.com/what-we-do/properties/bloom-gardens",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (Website.zip, 15 Dec 2026)",
       "source_size": [
-        1800,
-        1201
+        1672,
+        941
       ],
-      "alt": "Mediterranean-style villa with arches and bougainvillea at Bloom Gardens",
+      "alt": "Villas along a waterway lined with mangroves on the Eastern Mangrove Corniche at sunset",
       "used_in": "Communities, Eastern Mangrove Corniche; hero wheel card",
-      "status": "Bloom photography from bloomholding.com",
+      "status": "Supplied image (used as supplied, no grade)",
       "variants": [
         {
           "suffix": "",
@@ -472,7 +476,8 @@
             560
           ]
         }
-      ]
+      ],
+      "grade": false
     },
     {
       "name": "ecosystem-real-estate",
@@ -1549,6 +1554,60 @@
           ]
         }
       ]
+    },
+    {
+      "name": "dev-bloom-gardens",
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.72,
+            0.5
+          ],
+          "widths": [
+            900,
+            560
+          ]
+        }
+      ],
+      "used_in": "Find a Home, featured development; Our Story, 2008",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (Website.zip, 15 Dec 2026)",
+      "source_size": [
+        1672,
+        941
+      ],
+      "alt": "Arched villa entrance with bougainvillea and a garden path at Bloom Gardens",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false
+    },
+    {
+      "name": "dev-soho-square",
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.5,
+            0.5
+          ],
+          "widths": [
+            900,
+            560
+          ]
+        }
+      ],
+      "used_in": "Find a Home, featured development; Our Story, 2015",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (Website.zip, 15 Dec 2026)",
+      "source_size": [
+        1672,
+        941
+      ],
+      "alt": "Apartment buildings around a landscaped lawn at Soho Square",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false
     }
   ]
 }

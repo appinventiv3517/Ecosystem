@@ -102,10 +102,12 @@ Verified from bloomholding.com (13 Nov 2026) and the Website RFP, via
   email, head office address and social links in the footer.
 - The six figures in About, as stated in the RFP, and the master-developer statement.
 - The Bloom wordmark (the supplied red, cream and charcoal PNGs, used unaltered) and the
-  photography in the sections below the orbit, which is Bloom's own.
+  remaining photography, which is Bloom's own.
 - **Supplied images.** The opening picture (also the loader and the Real Estate arch) and the
   seven business arches in the orbit and the footer use the images supplied for this prototype
   (`hero-bloom-world`, `domain-*` in the image manifest), as supplied, without the warm grade.
+  So do the five communities (`community-*`) and the Bloom Gardens and Soho Square cards
+  (`dev-*`, in Featured developments and in Our Story's 2008 and 2015).
 
 Placeholder or unverified, and marked as such on the page:
 
