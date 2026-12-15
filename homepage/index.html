@@ -43,7 +43,15 @@
       root.classList.add('js');
       if (!reduce) {
         root.classList.add('motion');
-        if (params.get('intro') !== 'off') root.classList.add('is-intro', 'is-locked');
+        if (params.get('intro') !== 'off') {
+          root.classList.add('is-intro', 'is-locked');
+          // The loader ends on the opening picture, so a reload always starts at the top
+          // (unless the address asks for a section).
+          if (!location.hash && 'scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+            window.scrollTo(0, 0);
+          }
+        }
       }
       window.setTimeout(function () {
         if (!window.__bloomStarted) root.classList.remove('motion', 'is-intro', 'is-locked');

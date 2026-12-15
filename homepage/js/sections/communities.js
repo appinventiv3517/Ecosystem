@@ -287,7 +287,10 @@ export function initCommunities() {
 
   const firstCopy = [...copies[0].children].slice(1);
   gsap.set(letters[0], { yPercent: 118 });
-  gsap.set([...firstCopy, ...$$('.stage__tab', stage), peek], { autoAlpha: 0 });
+  // The index panel (its frosted backdrop) waits too: shown early, it sat as an empty grey box
+  // outside the arch while the picture was still opening.
+  const tabList = $('[data-stage-tabs]', stage);
+  gsap.set([...firstCopy, ...$$('.stage__tab', stage), peek, tabList].filter(Boolean), { autoAlpha: 0 });
   ScrollTrigger.create({
     trigger: stage,
     start: 'top 45%',
@@ -296,7 +299,8 @@ export function initCommunities() {
       gsap.timeline({ onComplete: () => startDrift(0) })
         .to(letters[0], { yPercent: 0, duration: 1.1, stagger: 0.025, ease: EASE.out }, 0)
         .fromTo(firstCopy, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.08, ease: EASE.soft }, 0.3)
-        .fromTo($$('.stage__tab', stage), { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0, duration: 0.7, stagger: 0.06, ease: EASE.soft }, 0.2)
+        .fromTo(tabList, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: EASE.soft }, 0.15)
+        .fromTo($$('.stage__tab', stage), { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0, duration: 0.7, stagger: 0.06, ease: EASE.soft }, 0.3)
         .fromTo(peek, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: EASE.out }, 0.5);
     },
   });

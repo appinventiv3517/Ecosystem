@@ -163,8 +163,18 @@ export function initCine(hero) {
 
   /* ---------- The scroll ---------- */
 
+  let welcomed = false; // the words have made their entrance
+  const words = '[data-cine-scroll], [data-cine-lede], [data-cine-go], [data-cine-eyebrow], [data-cine-count]';
   const scrub = gsap.timeline({
     defaults: { ease: 'none', immediateRender: false },
+    // Back at the top, the words are always fully there. (Rewinding restores what was there
+    // before the scroll first moved them, which can be the entrance's starting point if the
+    // page loaded part-way down.)
+    onReverseComplete: () => {
+      if (!welcomed) return;
+      gsap.set(words, { y: 0, autoAlpha: 1 });
+      gsap.set(lines, { y: 0, yPercent: 0, autoAlpha: 1 });
+    },
     scrollTrigger: {
       trigger: track,
       start: 'top top',
@@ -224,7 +234,7 @@ export function initCine(hero) {
   return {
     /** Entrance of the words, after the loader (or straight away without it). */
     intro() {
-      const timeline = gsap.timeline({ paused: true, onComplete: loop });
+      const timeline = gsap.timeline({ paused: true, onComplete: () => { welcomed = true; loop(); } });
       timeline
         .add(() => drifting.play(), 0.6)
         .fromTo('[data-cine-eyebrow]', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: EASE.soft }, 0.15)
