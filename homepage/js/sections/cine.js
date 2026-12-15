@@ -212,7 +212,11 @@ export function initCine(hero) {
   });
 
   // A slow drift on the picture while it waits (it fades out of the move as the arch closes).
-  gsap.fromTo(drift, { d: -1 }, { d: 1, duration: 14, ease: 'sine.inOut', repeat: -1, yoyo: true, onUpdate: () => { if (cam.p < 0.999) render(); } });
+  // It starts from rest once the welcome has begun, so the loader hands over to a still picture.
+  const drifting = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: 'sine.inOut' }, onUpdate: () => { if (cam.p < 0.999) render(); } })
+    .to(drift, { d: 1, duration: 7 })
+    .to(drift, { d: -1, duration: 14 })
+    .to(drift, { d: 0, duration: 7 });
 
   document.addEventListener('visibilitychange', loop);
   window.addEventListener('resize', () => ScrollTrigger.refresh());
@@ -222,6 +226,7 @@ export function initCine(hero) {
     intro() {
       const timeline = gsap.timeline({ paused: true, onComplete: loop });
       timeline
+        .add(() => drifting.play(), 0.6)
         .fromTo('[data-cine-eyebrow]', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: EASE.soft }, 0.15)
         .fromTo('[data-cine-count]', { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: EASE.soft }, 0.25)
         .fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 1.3, stagger: 0.12, ease: EASE.out }, 0.2)

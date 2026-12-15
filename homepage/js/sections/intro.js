@@ -2,9 +2,10 @@
 // rounded ring is drawn round it as the page loads, with the percentage under the logo and
 // "Entering Bloom World" beneath the circle. The progress is real: it follows the key pictures
 // and the fonts arriving, never faster than a short minimum so it can be seen. At 100% the logo
-// glides up into the header, the opening picture appears in the same circle, and the circle grows
-// (the picture holding still inside it) until the picture fills the screen; the loader then
-// dissolves into the opening and the welcome rises over it.
+// and the words ease away, the opening picture appears in the same circle, and the circle grows
+// (the picture holding still inside it, its dusk shade deepening) until the picture fills the
+// screen exactly as the opening shows it; the loader then dissolves into the opening, with the
+// header and the welcome rising over it. Every step overlaps the next: there are no stops.
 
 import { $, $$ } from '../lib/dom.js';
 import { gsap, motionOK } from '../lib/motion.js';
@@ -40,7 +41,6 @@ export async function playIntro(cine) {
     return;
   }
 
-  const brand = $('[data-brand]');
 
   if (!root.classList.contains('is-intro')) {
     overlay?.remove();
@@ -51,16 +51,16 @@ export async function playIntro(cine) {
 
   const disc = $('[data-intro-disc]', overlay);
   const photo = $('[data-intro-photo]', overlay);
-  const photoImg = $('[data-intro-photo-img]', overlay);
+  const scene = $('[data-intro-scene]', overlay);
+  const shade = $('[data-intro-shade]', overlay);
   const ring = $('[data-intro-ring]', overlay);
   const ringSvg = ring.ownerSVGElement;
   const mark = $('[data-intro-mark]', overlay);
   const count = $('[data-intro-count]', overlay);
   const words = $('[data-intro-words]', overlay);
 
-  const header = headerTimeline({ withBrand: false }).pause();
+  const header = headerTimeline().pause();
   const welcome = cine.intro(); // paused, its words already set to where they start
-  gsap.set(brand, { autoAlpha: 0 });
 
   /* ---------- What counts as loaded ---------- */
 
@@ -107,43 +107,42 @@ export async function playIntro(cine) {
 
   /* ---------- 100%: the picture in the circle, then the circle fills the screen ---------- */
 
-  // Where the logo has to travel to sit exactly on the header logo.
-  const fromMark = mark.getBoundingClientRect();
-  const toMark = brand.getBoundingClientRect();
   // How far the circle must grow to cover the whole screen, corners included.
   const box = disc.getBoundingClientRect();
   const cover = (Math.hypot(window.innerWidth, window.innerHeight) / box.width) * 1.04;
-  // s: how far the circle has grown; z: the picture's own settling zoom.
-  const grow = { s: 1, z: 1.25 };
+  // s: how far the circle has grown. z: the picture's own zoom, settling to the opening's 3%.
+  const grow = { s: 1, z: 1.22 };
   const setGrow = () => {
     gsap.set(photo, { scale: grow.s });
     // The picture holds still while the circle grows round it.
-    gsap.set(photoImg, { scale: grow.z / grow.s });
+    gsap.set(scene, { scale: grow.z / grow.s });
   };
   setGrow();
 
   await new Promise((resolve) => {
-    gsap.timeline({ onComplete: resolve })
-      // The logo glides up into the header; the count and the words step away.
-      .to([count, words], { autoAlpha: 0, y: 8, duration: 0.35, ease: 'power2.in' }, 0)
-      .to(mark, { x: toMark.left - fromMark.left, y: toMark.top - fromMark.top, scale: toMark.width / fromMark.width, duration: 1.1, ease: 'power3.inOut' }, 0.05)
-      .add(header.play(), 0.45)
-      // The header's own logo waits underneath; the two cross over as the loader dissolves.
-      .set(brand, { autoAlpha: 1 }, 1.1)
-      // The opening picture appears in the circle, settling from a slight zoom.
-      .to(photo, { autoAlpha: 1, duration: 0.6, ease: 'power1.out' }, 0.25)
-      .to(grow, { z: 1, duration: 1.1, ease: 'power3.out', onUpdate: setGrow }, 0.25)
-      .to(ringSvg, { autoAlpha: 0, scale: 1.08, transformOrigin: '50% 50%', duration: 0.5, ease: 'power2.in' }, 0.5)
-      // Then the circle grows until the picture fills the screen.
-      .to(grow, { s: cover, duration: 1.15, ease: 'power3.inOut', onUpdate: setGrow }, 1)
+    gsap.timeline({ onComplete: resolve, defaults: { ease: 'power2.inOut' } })
+      // The logo, the count and the words ease away inside the circle.
+      .to([count, words], { autoAlpha: 0, y: 6, duration: 0.45 }, 0)
+      .to(mark, { autoAlpha: 0, scale: 0.94, duration: 0.55 }, 0.05)
+      .to(ringSvg, { autoAlpha: 0, duration: 0.6 }, 0.1)
+      // The opening picture fades up in the same circle, settling from a slight zoom.
+      .to(photo, { autoAlpha: 1, duration: 0.7, ease: 'sine.inOut' }, 0.3)
+      .to(grow, { z: 1.03, duration: 1.9, ease: 'power3.out', onUpdate: setGrow }, 0.3)
+      // The circle grows until the picture fills the screen, its dusk shade deepening to the
+      // opening's own as it goes.
+      .to(grow, { s: cover, duration: 1.35, ease: 'power3.inOut', onUpdate: setGrow }, 0.75)
+      .to(shade, { autoAlpha: 1, duration: 1.1, ease: 'sine.inOut' }, 0.95)
+      .to('.intro__glow', { autoAlpha: 0, duration: 0.8 }, 0.75)
       .add(() => {
         root.classList.remove('is-intro');
         overlay.style.display = 'block';
         root.classList.remove('is-locked');
-      }, 1.9)
-      // The loader dissolves into the opening, whose words rise over the picture.
-      .to(overlay, { autoAlpha: 0, duration: 0.45, ease: 'power1.inOut' }, 2.15)
-      .add(welcome.play(), 2.05);
+      }, 2)
+      // The loader gives way to the identical opening underneath; the header and the welcome
+      // rise over it.
+      .to(overlay, { autoAlpha: 0, duration: 0.5, ease: 'sine.inOut' }, 2.05)
+      .add(header.play(), 2.05)
+      .add(welcome.play(), 2.1);
   });
   overlay.remove();
 }

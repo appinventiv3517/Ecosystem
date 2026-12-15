@@ -42,7 +42,8 @@ html.is-intro .intro {
 }
 
 /* The opening picture, laid out at full-screen size and centred on the circle, so the circle
-   can grow round it while it holds still. */
+   can grow round it while it holds still. It is framed and shaded exactly as the opening shows
+   it, so the moment the loader gives way cannot be seen. */
 .intro__photo {
   position: absolute;
   inset: 0;
@@ -53,16 +54,34 @@ html.is-intro .intro {
   will-change: transform;
 }
 
-.intro__photo img {
+.intro__scene {
   position: absolute;
   left: calc(50% - 50vw);
   top: calc(50% - 50vh);
   width: 100vw;
   height: 100vh;
+  will-change: transform;
+}
+
+.intro__scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   max-width: none;
   object-fit: cover;
   object-position: 50% 62%;
-  will-change: transform;
+}
+
+/* The same warm dusk shade as the opening (cine.css), eased in as the circle grows. */
+.intro__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(20, 12, 8, 0.52) 0%, rgba(20, 12, 8, 0.08) 30%, rgba(20, 12, 8, 0.05) 50%, rgba(20, 12, 8, 0.62) 100%),
+    linear-gradient(90deg, rgba(36, 16, 10, 0.5) 0%, rgba(36, 16, 10, 0) 58%),
+    linear-gradient(0deg, rgba(150, 70, 30, 0.16), rgba(150, 70, 30, 0.16));
+  opacity: 0;
 }
 
 /* The loading ring: a rounded line drawn round the circle. */
@@ -94,7 +113,7 @@ html.is-intro .intro {
 .intro__inner {
   position: absolute;
   inset: 0;
-  z-index: 4; /* above the picture, so the logo stays in view as it leaves */
+  z-index: 1;
   display: grid;
   place-content: center;
   justify-items: center;
@@ -107,7 +126,6 @@ html.is-intro .intro {
   width: calc(var(--d) * 0.66);
   height: auto;
   max-width: none;
-  transform-origin: 0 0;
 }
 
 .intro__count {
