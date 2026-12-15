@@ -1,0 +1,308 @@
+/* Loader. A large Bloom arch in the middle of the screen: its outline is drawn round it and the
+   opening picture rises inside it as the page loads. Seven small arches, one per business, sit
+   in a crown above it and light up in turn; a large faint percentage runs behind everything.
+   At 100% the seven fly into the arch, which grows into the opening picture
+   (js/sections/intro.js). Only transform and opacity animate. */
+
+.intro {
+  --ah: min(48vh, 78vw * 1.3); /* height of the large arch */
+  --aw: calc(var(--ah) * 0.76);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-intro);
+  display: none;
+  background: var(--cream);
+  color: var(--ink);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+html.is-intro .intro {
+  display: block;
+}
+
+.intro__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40% 46% at 50% 54%, rgba(224, 170, 120, 0.28), rgba(224, 170, 120, 0) 70%),
+    radial-gradient(70% 50% at 50% 110%, rgba(150, 43, 35, 0.08), rgba(150, 43, 35, 0) 70%);
+}
+
+/* The running percentage, huge and faint behind the arch. */
+.intro__big {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: min(46vw, 64vh);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: rgba(150, 43, 35, 0.1);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  user-select: none;
+}
+
+.intro__mark {
+  position: absolute;
+  left: 50%;
+  top: 6vh;
+  width: clamp(7.5rem, 10vw, 10rem);
+  height: auto;
+  margin-left: calc(clamp(7.5rem, 10vw, 10rem) / -2);
+  transform-origin: 0 0;
+  animation: intro-mark 900ms var(--ease-out) both;
+}
+
+@keyframes intro-mark {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.75rem;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 -10% 0);
+    translate: 0 0;
+  }
+}
+
+/* ---------- The stage: the arch, its outline and the crown ---------- */
+
+.intro__stage {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: var(--aw);
+  height: var(--ah);
+  transform: translate(-50%, -50%);
+}
+
+.intro__arch--centre {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: 999px 999px 1.375rem 1.375rem;
+  background: var(--sand);
+  box-shadow: 0 30px 60px -30px rgba(74, 38, 24, 0.45);
+}
+
+.intro__arch--centre img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The picture rises from the foot of the arch as the page loads: the veil shrinks upwards. */
+.intro__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #EFE7D6, #E6DCC6);
+  transform-origin: 50% 0%;
+  transform: scaleY(1);
+}
+
+/* The arch's outline, drawn round it as the page loads. */
+.intro__ring {
+  position: absolute;
+  inset: -0.75rem -0.75rem -0.375rem;
+  width: calc(100% + 1.5rem);
+  height: calc(100% + 1.125rem);
+  max-width: none; /* base.css caps images and svgs at their container */
+  overflow: visible;
+  fill: none;
+}
+
+/* The outline's box has the arch's own proportions, so its strokes scale evenly with it. */
+.intro__ring path {
+  stroke-linecap: round;
+}
+
+.intro__ring-track {
+  stroke: rgba(150, 43, 35, 0.18);
+  stroke-width: 0.35;
+}
+
+.intro__ring-draw {
+  stroke: var(--red);
+  stroke-width: 0.7;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* Seven small arches in a crown above the large one. */
+.intro__crown {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--aw) * 0.5);
+  width: 0;
+  height: 0;
+}
+
+.intro__bud {
+  --size: calc(var(--aw) * 0.2);
+  --angle: calc((var(--k) - 3) * 24deg);
+  --r: calc(var(--aw) * 0.86);
+  position: absolute;
+  left: calc(sin(var(--angle)) * var(--r) - var(--size) / 2);
+  top: calc(cos(var(--angle)) * var(--r) * -1 - var(--size) / 0.76 / 2);
+  width: var(--size);
+  aspect-ratio: 0.76;
+  border-radius: 999px 999px 0.375rem 0.375rem;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(150, 43, 35, 0.3);
+  background: rgba(255, 253, 247, 0.6);
+  transform: rotate(calc(var(--angle) * 0.35));
+}
+
+.intro__bud img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.4);
+  transition: opacity 0.7s var(--ease-out), transform 1s var(--ease-out);
+}
+
+.intro__bud.is-on {
+  box-shadow: 0 0 0 2px var(--cream), 0 10px 20px -10px rgba(74, 38, 24, 0.5);
+}
+
+.intro__bud.is-on img {
+  opacity: 1;
+  transform: none;
+}
+
+/* Which business is loading, under the arch. */
+.intro__now {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1.5rem);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.intro__now span {
+  color: var(--red);
+}
+
+.intro__now b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.25rem;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+/* ---------- The foot: the welcome, the count, the place ---------- */
+
+.intro__foot {
+  position: absolute;
+  left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  bottom: 1.75rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 1rem;
+}
+
+.intro__words,
+.intro__place {
+  margin: 0;
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.intro__words span {
+  display: inline-block;
+}
+
+.intro__place {
+  justify-self: end;
+  color: var(--muted);
+}
+
+.intro__count {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.4vw, 4rem);
+  line-height: 1;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+
+.intro__count small {
+  font-size: 0.4em;
+  font-style: italic;
+  margin-left: 0.1em;
+}
+
+.intro__bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: var(--sand);
+}
+
+.intro__bar i {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+
+@media (max-width: 760px) {
+  .intro {
+    --ah: min(40vh, 68vw * 1.3);
+  }
+
+  .intro__stage {
+    top: 55%;
+  }
+
+  .intro__foot {
+    grid-template-columns: 1fr auto;
+    bottom: 1.25rem;
+  }
+
+  .intro__place {
+    display: none;
+  }
+
+  .intro__words {
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+  }
+
+  .intro__now b {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Until the intro hands over, keep the page chrome out of sight. */
+html.is-intro .site-header__bar,
+html.is-intro .cine__ui,
+html.is-intro .hero__copy > *,
+html.is-intro .world,
+html.is-intro .world__caption {
+  visibility: hidden;
+}
