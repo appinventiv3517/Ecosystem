@@ -107,7 +107,8 @@ Verified from bloomholding.com (13 Nov 2026) and the Website RFP, via
   seven business arches in the orbit and the footer use the images supplied for this prototype
   (`hero-bloom-world`, `domain-*` in the image manifest), as supplied, without the warm grade.
   So do the five communities (`community-*`) and the Bloom Gardens and Soho Square cards
-  (`dev-*`, in Featured developments and in Our Story's 2008 and 2015).
+  (`dev-*`, in Featured developments and in Our Story's 2008 and 2015), and the two
+  classrooms in Our Story's 2011 and 2018 (`story-*`).
 
 Placeholder or unverified, and marked as such on the page:
 

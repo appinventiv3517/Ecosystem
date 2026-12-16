@@ -1608,6 +1608,60 @@
       "alt": "Apartment buildings around a landscaped lawn at Soho Square",
       "status": "Supplied image (used as supplied, no grade)",
       "grade": false
+    },
+    {
+      "name": "story-brighton-al-ain",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (chat upload, 16 Dec 2026)",
+      "source_size": [
+        1672,
+        941
+      ],
+      "alt": "Pupils at their desks in a classroom with palms and the Al Ain mountains outside the window",
+      "used_in": "Our Story, 2011 Brighton College Al Ain",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.3,
+            0.5
+          ],
+          "widths": [
+            690,
+            560
+          ]
+        }
+      ]
+    },
+    {
+      "name": "story-dubai-schools",
+      "source_url": "supplied",
+      "source_page": "Supplied for this prototype (chat upload, 16 Dec 2026)",
+      "source_size": [
+        1672,
+        941
+      ],
+      "alt": "Young pupils at their desks in a bright classroom with the Burj Khalifa beyond the window",
+      "used_in": "Our Story, 2018 Schools open in Dubai",
+      "status": "Supplied image (used as supplied, no grade)",
+      "grade": false,
+      "variants": [
+        {
+          "suffix": "-card",
+          "ratio": 0.74,
+          "focus": [
+            0.3,
+            0.5
+          ],
+          "widths": [
+            690,
+            560
+          ]
+        }
+      ]
     }
   ]
 }
