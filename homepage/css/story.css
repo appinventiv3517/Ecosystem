@@ -90,9 +90,10 @@ html.motion .story__stage {
 }
 
 .story__reel {
+  --reel-gap: clamp(3rem, 7vw, 7rem);
   display: flex;
   align-items: center;
-  gap: clamp(3rem, 7vw, 7rem);
+  gap: var(--reel-gap);
   height: 100%;
   margin: 0;
   padding: 0;
@@ -106,7 +107,9 @@ html.motion .story__stage {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(1.5rem, 4vw, 4rem);
-  width: min(66vw, 62rem);
+  /* Each year fills the screen but for a sliver at the right edge, where the next one
+     peeks in (only its first digits show), and its arch sits towards the right. */
+  width: calc(100vw - var(--gutter) - var(--reel-gap) - 11vw);
   opacity: 0.22;
   transition: opacity 700ms var(--ease-out);
 }
