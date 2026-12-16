@@ -78,8 +78,8 @@ html.is-intro .intro {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(20, 12, 8, 0.52) 0%, rgba(20, 12, 8, 0.08) 30%, rgba(20, 12, 8, 0.05) 50%, rgba(20, 12, 8, 0.62) 100%),
-    linear-gradient(90deg, rgba(36, 16, 10, 0.5) 0%, rgba(36, 16, 10, 0) 58%),
+    linear-gradient(180deg, rgba(20, 12, 8, 0.5) 0%, rgba(20, 12, 8, 0.06) 26%, rgba(20, 12, 8, 0.1) 52%, rgba(20, 12, 8, 0.7) 100%),
+    radial-gradient(70% 55% at 50% 72%, rgba(36, 16, 10, 0.42), rgba(36, 16, 10, 0) 100%),
     linear-gradient(0deg, rgba(150, 70, 30, 0.16), rgba(150, 70, 30, 0.16));
   opacity: 0;
 }
@@ -145,30 +145,39 @@ html.is-intro .intro {
 
 /* ---------- Entering Bloom World ---------- */
 
+/* "Entering" on top, "Bloom World" below it, both on the circle's centre line. */
 .intro__words {
   position: absolute;
   left: 50%;
-  top: calc(50% + var(--d) / 2 + var(--d) * 0.045 + 2rem);
+  top: calc(50% + var(--d) / 2 + var(--d) * 0.045 + 1.75rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 2.4vw, 2.25rem);
-  line-height: 1.2;
+  line-height: 1.1;
+  text-align: center;
   white-space: nowrap;
   transform: translateX(-50%);
 }
 
 .intro__words span {
+  display: block;
   font-family: var(--font-body);
   font-size: 0.5em;
   font-weight: 700;
+  /* The tracking adds space after the last letter too: pad the start to match, so the word
+     sits exactly on the centre line. */
   letter-spacing: var(--tracking-label);
+  padding-left: var(--tracking-label);
   text-transform: uppercase;
   color: var(--muted);
-  vertical-align: 0.3em;
-  margin-right: 0.5em;
 }
 
 .intro__words em {
+  display: block;
   font-style: italic;
   color: var(--red);
 }

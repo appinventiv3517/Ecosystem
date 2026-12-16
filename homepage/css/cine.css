@@ -91,8 +91,8 @@ html.motion .cine__img {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(20, 12, 8, 0.52) 0%, rgba(20, 12, 8, 0.08) 30%, rgba(20, 12, 8, 0.05) 50%, rgba(20, 12, 8, 0.62) 100%),
-    linear-gradient(90deg, rgba(36, 16, 10, 0.5) 0%, rgba(36, 16, 10, 0) 58%),
+    linear-gradient(180deg, rgba(20, 12, 8, 0.5) 0%, rgba(20, 12, 8, 0.06) 26%, rgba(20, 12, 8, 0.1) 52%, rgba(20, 12, 8, 0.7) 100%),
+    radial-gradient(70% 55% at 50% 72%, rgba(36, 16, 10, 0.42), rgba(36, 16, 10, 0) 100%),
     linear-gradient(0deg, rgba(150, 70, 30, 0.16), rgba(150, 70, 30, 0.16));
   pointer-events: none;
 }
@@ -108,22 +108,29 @@ html.motion .cine__shade {
 /* ---------- The words ---------- */
 
 .cine__ui {
+  /* A centred composition: the place line at the top, the welcome low on the picture's
+     centre line with the line about Bloom and the button beneath it, and a footer row
+     with the business counter on the left and the scroll cue on the right. */
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40rem) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "eyebrow count"
-    "title   title"
-    "foot    foot";
+    "eyebrow eyebrow eyebrow"
+    ".       .       ."
+    "title   title   title"
+    "count   foot    scroll";
+  column-gap: 2rem;
   height: 100%;
   padding-top: calc(var(--header-h) + clamp(1.25rem, 4vh, 3rem));
   padding-bottom: clamp(1.75rem, 5vh, 3.25rem);
+  text-align: center;
 }
 
 .cine__eyebrow {
   grid-area: eyebrow;
+  justify-self: center;
   display: flex;
   align-items: center;
   gap: 0.875rem;
@@ -142,16 +149,29 @@ html.motion .cine__shade {
   opacity: 0.7;
 }
 
+/* A matching rule after the words, so the line is symmetrical. */
+.cine__eyebrow::after {
+  content: "";
+  width: 2.5rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
 .cine__sep {
   opacity: 0.6;
 }
 
+/* The counter, bottom left, on one line: 02 / 07 · Businesses · Education */
 .cine__count {
   grid-area: count;
-  display: grid;
-  justify-items: end;
-  gap: 0.25rem;
-  text-align: right;
+  align-self: end;
+  justify-self: start;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-bottom: 0.875rem;
+  text-align: left;
 }
 
 .cine__count-num {
@@ -160,6 +180,7 @@ html.motion .cine__shade {
   letter-spacing: var(--tracking-label);
   color: rgba(248, 246, 234, 0.7);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .cine__count-num b {
@@ -176,24 +197,30 @@ html.motion .cine__shade {
 
 .cine__count-name {
   display: block;
-  min-width: 10ch;
+  min-width: 12ch;
   font-family: var(--font-display);
   font-style: italic;
   font-size: clamp(1.125rem, 1.5vw, 1.5rem);
   color: var(--cream);
 }
 
+/* "Welcome to" small and italic above "Bloom World" on one wide line. */
 .cine__title {
-  --cine-fs: clamp(3.5rem, min(11.4vw, 17.5vh), 12rem);
+  --cine-fs: clamp(3rem, min(13.5vw, 19vh), 13rem);
   grid-area: title;
-  align-self: center;
   display: grid;
-  margin: 0;
+  grid-template-columns: auto auto;
+  grid-template-areas:
+    "one   one"
+    "two   three";
+  justify-content: center;
+  column-gap: 0.22em;
+  margin: 0 0 clamp(1rem, 3vh, 2rem);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--cine-fs);
   line-height: 0.94;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   color: var(--cream);
   text-shadow: 0 2px 40px rgba(20, 10, 6, 0.25);
 }
@@ -202,8 +229,8 @@ html.motion .cine__shade {
   display: block;
   overflow: hidden;
   /* Room for descenders and the italic overhang inside the mask. */
-  padding: 0.04em 0.12em 0.1em 0;
-  margin-bottom: -0.1em;
+  padding: 0.04em 0.12em 0.1em;
+  margin: 0 -0.12em -0.1em;
 }
 
 .cine__words {
@@ -212,17 +239,21 @@ html.motion .cine__shade {
 }
 
 .cine__line--1 {
-  font-size: 0.56em;
-  letter-spacing: -0.015em;
-  margin-bottom: 0.02em;
+  grid-area: one;
+  justify-self: center;
+  font-size: 0.3em;
+  font-style: italic;
+  letter-spacing: 0;
+  color: rgba(248, 246, 234, 0.9);
+  margin-bottom: 0.15em;
 }
 
 .cine__line--2 {
-  padding-left: 0.62em;
+  grid-area: two;
 }
 
 .cine__line--3 {
-  padding-left: 1.9em;
+  grid-area: three;
 }
 
 .cine__title em {
@@ -233,9 +264,9 @@ html.motion .cine__shade {
 .cine__foot {
   grid-area: foot;
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2rem;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 2.6vh, 1.5rem);
 }
 
 .cine__lede {
@@ -243,12 +274,14 @@ html.motion .cine__shade {
   margin: 0;
   font-size: var(--text-lede);
   line-height: 1.5;
+  text-wrap: balance;
   color: rgba(248, 246, 234, 0.88);
 }
 
 /* Outlined, light: the picture is the hero, the button only points onwards. */
 .cine__go {
   position: relative;
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 0.875rem;
@@ -305,20 +338,18 @@ html.motion .cine__shade {
   transform: translate(2px, -2px);
 }
 
-/* A slow line falls down the right edge: scroll on. */
+/* Bottom right, on one line: "Scroll" and a short line that fills from left to right. */
 .cine__scroll {
-  position: absolute;
-  right: max(var(--gutter), env(safe-area-inset-right, 0px));
-  top: 50%;
+  grid-area: scroll;
+  align-self: end;
+  justify-self: end;
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 0.875rem;
-  transform: translate(50%, -50%);
+  padding-bottom: 1.1rem;
 }
 
 .cine__scroll-text {
-  writing-mode: vertical-rl;
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.32em;
@@ -328,8 +359,8 @@ html.motion .cine__shade {
 
 .cine__scroll-line {
   position: relative;
-  width: 1px;
-  height: 4.5rem;
+  width: 4.5rem;
+  height: 1px;
   background: rgba(248, 246, 234, 0.25);
   overflow: hidden;
 }
@@ -339,14 +370,14 @@ html.motion .cine__shade {
   position: absolute;
   inset: 0;
   background: var(--cream);
-  transform: translateY(-100%);
+  transform: translateX(-100%);
   animation: cine-scroll 2.4s var(--ease-in-out) infinite;
 }
 
 @keyframes cine-scroll {
-  0% { transform: translateY(-100%); }
-  55% { transform: translateY(0); }
-  100% { transform: translateY(100%); }
+  0% { transform: translateX(-100%); }
+  55% { transform: translateX(0); }
+  100% { transform: translateX(100%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -356,69 +387,79 @@ html.motion .cine__shade {
   }
 }
 
-/* Tall screens (tablets upright): the welcome sits a little higher. */
+/* Narrower laptops and tablets: the counter and the scroll cue make room for the words. */
+@media (max-width: 1100px) {
+  .cine__ui {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "eyebrow"
+      "."
+      "title"
+      "foot";
+  }
+
+  .cine__count {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--header-h) + clamp(1.25rem, 4vh, 3rem) + 2.25rem);
+    transform: translateX(-50%);
+    padding: 0;
+  }
+
+  .cine__scroll {
+    display: none;
+  }
+}
+
+/* Tall screens (tablets upright): a little larger, and a little higher. */
 @media (min-width: 761px) and (max-aspect-ratio: 4/5) {
   .cine__title {
-    --cine-fs: clamp(3.5rem, 15vw, 9rem);
-    align-self: end;
-    margin-bottom: 3rem;
+    --cine-fs: clamp(3.5rem, 14vw, 9rem);
+    margin-bottom: 2.5rem;
   }
 }
 
 @media (max-width: 760px) {
   .cine__ui {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "eyebrow"
-      "count"
-      "title"
-      "foot";
     padding-top: calc(var(--header-h) + 1.25rem);
     padding-bottom: 1.5rem;
   }
 
   .cine__eyebrow {
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.25rem 0.625rem;
     font-size: 0.6875rem;
     letter-spacing: 0.14em;
   }
 
-  .cine__rule {
-    width: 1.5rem;
+  .cine__rule,
+  .cine__sep,
+  .cine__eyebrow::after {
+    display: none;
   }
 
   .cine__count {
-    justify-items: start;
-    grid-auto-flow: column;
-    align-items: baseline;
-    justify-content: start;
-    gap: 0.625rem;
-    margin-top: 0.875rem;
-    text-align: left;
+    top: calc(var(--header-h) + 4.25rem);
+    gap: 0.5rem;
+    white-space: nowrap;
   }
 
   .cine__count-name {
+    min-width: 0;
     font-size: 1.0625rem;
   }
 
   .cine__title {
-    --cine-fs: clamp(3.25rem, 19vw, 6rem);
-    align-self: end;
-    margin-bottom: 1.5rem;
+    --cine-fs: clamp(2.75rem, 15vw, 5rem);
+    margin-bottom: 1.25rem;
   }
 
-  .cine__line--2 {
-    padding-left: 0.4em;
-  }
-
-  .cine__line--3 {
-    padding-left: 1.1em;
+  .cine__line--1 {
+    font-size: 0.38em;
   }
 
   .cine__foot {
-    flex-direction: column;
     align-items: stretch;
     gap: 1.25rem;
   }
@@ -430,12 +471,4 @@ html.motion .cine__shade {
   .cine__go {
     justify-content: center;
   }
-
-  .cine__scroll {
-    display: none;
-  }
-}
-
-.cine__go {
-  flex: none;
 }

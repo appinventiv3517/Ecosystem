@@ -95,14 +95,20 @@ export function initFolds() {
     });
     // Promote both sections to their own layers a little before the hand-over starts (and drop
     // them after), so the first frame of the move never hitches.
+    // The section behind drops its layer once it is covered; the arriving one keeps its layer
+    // until it has scrolled away, so the switch never happens on screen (a re-draw of a whole
+    // section can show as a one-frame flash).
     ScrollTrigger.create({
       trigger: next,
       start: 'top bottom+=50%',
       end: 'top top-=20%',
-      onToggle: (self) => {
-        layer(section, self.isActive);
-        layer(next, self.isActive);
-      },
+      onToggle: (self) => layer(section, self.isActive),
+    });
+    ScrollTrigger.create({
+      trigger: next,
+      start: 'top bottom+=50%',
+      end: 'bottom top',
+      onToggle: (self) => layer(next, self.isActive),
     });
     (STYLES[style] || STYLES.stack)(section, next, shade, timeline);
   });
